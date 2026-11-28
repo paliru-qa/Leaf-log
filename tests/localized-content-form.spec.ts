@@ -1,7 +1,8 @@
 import { test, expect, makePlant, captureDialogs, daysAgo, TODAY, type LeafLog } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Feature: англійська версія назви й інструкцій, етап «форма» (LC-020 … LC-043, AC-LC-05 … 12, 14).
+// Feature: English version of plant name and instructions, stage "form" (LC-020 … LC-043, AC-LC-05 … 12, 14).
+// Ukrainian strings in values are test data (plant names, instructions) or the app's real UI text.
 
 const monstera = () =>
   makePlant({
@@ -24,8 +25,8 @@ async function saveForm(app: LeafLog, backend: { plantWrites: unknown[] }) {
   await expect.poll(() => backend.plantWrites.length).toBeGreaterThan(before);
 }
 
-test.describe('EN-версія: форма редагування', () => {
-  test('LC-023: EN-форма підставляє nameEn / instructionsEn', async ({ openApp, app, page }) => {
+test.describe('English version: edit form', () => {
+  test('LC-023: EN form prefills nameEn / instructionsEn', async ({ openApp, app, page }) => {
     await openApp({ lang: 'en', plants: [monstera()] });
 
     await openEditForm(app, page, 'Monstera');
@@ -34,7 +35,7 @@ test.describe('EN-версія: форма редагування', () => {
     await expect(page.locator('#instructionsInput')).toHaveValue('Water when the soil is dry');
   });
 
-  test('LC-023: без англійської версії EN-форма підставляє оригінал', async ({ openApp, app, page }) => {
+  test('LC-023: EN form prefills the original when there is no English version', async ({ openApp, app, page }) => {
     await openApp({
       lang: 'en',
       plants: [makePlant({ name: 'Фікус', instructions: 'Не переливати' })],
@@ -46,7 +47,7 @@ test.describe('EN-версія: форма редагування', () => {
     await expect(page.locator('#instructionsInput')).toHaveValue('Не переливати');
   });
 
-  test('LC-022: UA-форма підставляє оригінал навіть якщо англійська версія є', async ({ openApp, app, page }) => {
+  test('LC-022: UA form prefills the original even when an English version exists', async ({ openApp, app, page }) => {
     await openApp({ lang: 'uk', plants: [monstera()] });
 
     await openEditForm(app, page, 'Монстера');
@@ -55,7 +56,7 @@ test.describe('EN-версія: форма редагування', () => {
     await expect(page.locator('#instructionsInput')).toHaveValue('Поливати після підсихання ґрунту');
   });
 
-  test('AC-LC-06: нова назва в EN-формі пишеться в nameEn, оригінал не змінюється', async ({
+  test('AC-LC-06: a new name in the EN form is saved to nameEn, the original is unchanged', async ({
     openApp, backend, listId, app, page,
   }) => {
     const plant = makePlant({ name: 'Фікус' });
@@ -79,7 +80,7 @@ test.describe('EN-версія: форма редагування', () => {
     await expect(app.cardNames()).toHaveText(['Фікус']);
   });
 
-  test('AC-LC-07: в EN-формі назву можна очистити, тоді знову показується оригінал', async ({
+  test('AC-LC-07: the name can be cleared in the EN form, then the original is shown again', async ({
     openApp, backend, listId, app, page,
   }) => {
     await openApp({ lang: 'en', plants: [monstera()] });
@@ -97,7 +98,7 @@ test.describe('EN-версія: форма редагування', () => {
     await expect(app.cardNames()).toHaveText(['Монстера']);
   });
 
-  test('AC-LC-08: збереження EN-форми без змін не створює англійських полів', async ({
+  test('AC-LC-08: saving the EN form without changes does not create English fields', async ({
     openApp, backend, listId, app, page,
   }) => {
     await openApp({
@@ -114,7 +115,7 @@ test.describe('EN-версія: форма редагування', () => {
     expect(saved).not.toHaveProperty('instructionsEn');
   });
 
-  test('LC-024: значення, що збігається з оригіналом, не зберігається як англійська версія', async ({
+  test('LC-024: a value equal to the original is not saved as an English version', async ({
     openApp, backend, listId, app, page,
   }) => {
     await openApp({ lang: 'en', plants: [monstera()] });
@@ -128,8 +129,8 @@ test.describe('EN-версія: форма редагування', () => {
   });
 });
 
-test.describe('EN-версія: збереження не губить англійські поля', () => {
-  test('AC-LC-05: редагування в UA-формі лишає англійську версію (і після reload)', async ({
+test.describe('English version: other saves do not lose English fields', () => {
+  test('AC-LC-05: editing in the UA form keeps the English version (also after reload)', async ({
     openApp, backend, listId, app, page,
   }) => {
     await openApp({ lang: 'uk', plants: [monstera()] });
@@ -146,14 +147,14 @@ test.describe('EN-версія: збереження не губить англ�
       instructionsEn: 'Water when the soil is dry',
     });
 
-    // Після reload мова знову українська (її виставляє openApp), перемикаємо вручну.
+    // After reload the language is Ukrainian again (openApp sets it), so switch manually.
     await page.reload();
     await expect(app.cardNames()).toHaveText(['Монстера велика']);
     await app.langButton().click();
     await expect(app.cardNames()).toHaveText(['Monstera']);
   });
 
-  test('LC-027: «Полито» з деталей не губить англійські поля', async ({ openApp, backend, listId, app, page }) => {
+  test('LC-027: "Полито" (Watered) from the detail view does not lose English fields', async ({ openApp, backend, listId, app, page }) => {
     await openApp({ lang: 'en', plants: [{ ...monstera(), lastWatered: daysAgo(10) }] });
 
     await app.openCard('Monstera');
@@ -164,7 +165,7 @@ test.describe('EN-версія: збереження не губить англ�
     expect(backend.plants(listId)[0]).toMatchObject({ nameEn: 'Monstera', instructionsEn: 'Water when the soil is dry' });
   });
 
-  test('LC-027: швидка дія Caretaker не губить англійські поля', async ({ openApp, backend, listId, app }) => {
+  test('LC-027: a Caretaker quick action does not lose English fields', async ({ openApp, backend, listId, app }) => {
     await openApp({ lang: 'en', plants: [{ ...monstera(), lastWatered: daysAgo(10) }] });
     await app.caretakerToggle().click();
 
@@ -175,7 +176,7 @@ test.describe('EN-версія: збереження не губить англ�
     expect(backend.plants(listId)[0]).toMatchObject({ nameEn: 'Monstera', instructionsEn: 'Water when the soil is dry' });
   });
 
-  test('LC-027: bulk-дія не губить англійські поля', async ({ openApp, backend, listId, app, page }) => {
+  test('LC-027: a bulk action does not lose English fields', async ({ openApp, backend, listId, app, page }) => {
     await openApp({ lang: 'en', plants: [{ ...monstera(), lastWatered: daysAgo(10) }] });
 
     await app.bulkToggle().click();
@@ -188,7 +189,7 @@ test.describe('EN-версія: збереження не губить англ�
     expect(backend.plants(listId)[0]).toMatchObject({ nameEn: 'Monstera', instructionsEn: 'Water when the soil is dry' });
   });
 
-  test('LC-028: видалення рослини прибирає її разом з англійськими полями', async ({
+  test('LC-028: deleting a plant removes it together with its English fields', async ({
     openApp, backend, listId, app, page,
   }) => {
     captureDialogs(page, true);
@@ -202,8 +203,8 @@ test.describe('EN-версія: збереження не губить англ�
   });
 });
 
-test.describe('EN-версія: нова рослина', () => {
-  test('AC-LC-09: у EN-інтерфейсі введене стає і оригіналом, і англійською версією', async ({
+test.describe('English version: new plant', () => {
+  test('AC-LC-09: in the EN UI the entered value becomes both the original and the English version', async ({
     openApp, backend, listId, app,
   }) => {
     await openApp({ lang: 'en' });
@@ -219,7 +220,7 @@ test.describe('EN-версія: нова рослина', () => {
     await expect(app.cardNames()).toHaveText(['Monstera']);
   });
 
-  test('LC-025: у UA-інтерфейсі нова рослина не отримує англійських полів', async ({ openApp, backend, listId, app }) => {
+  test('LC-025: in the UA UI a new plant gets no English fields', async ({ openApp, backend, listId, app }) => {
     await openApp({ lang: 'uk' });
     await app.addPlantButton().click();
 
@@ -232,7 +233,7 @@ test.describe('EN-версія: нова рослина', () => {
     expect(saved).not.toHaveProperty('instructionsEn');
   });
 
-  test('LC-026: у EN-формі додавання назва лишається обов\'язковою', async ({ openApp, backend, app }) => {
+  test('LC-026: the name stays required in the EN add form', async ({ openApp, backend, app }) => {
     await openApp({ lang: 'en' });
     await app.addPlantButton().click();
 
@@ -246,8 +247,8 @@ test.describe('EN-версія: нова рослина', () => {
   });
 });
 
-test.describe('EN-версія: підказка при зміні назви (LC-030 … LC-032)', () => {
-  test('AC-LC-10: UA-форма — підказка з\'являється при зміні й зникає при поверненні значення', async ({
+test.describe('English version: name hint (LC-030 … LC-032)', () => {
+  test('AC-LC-10: UA form — the hint appears on change and disappears when the value is restored', async ({
     openApp, app, page,
   }) => {
     await openApp({ lang: 'uk', plants: [monstera()] });
@@ -257,13 +258,13 @@ test.describe('EN-версія: підказка при зміні назви (L
 
     await app.nameInput().fill('Монстера велика');
     await expect(hint).toBeVisible();
-    await expect(hint).toHaveText('Зміна застосується лише до української версії');
+    await expect(hint).toHaveText('Зміна застосується лише до української версії'); // UI hint: "This change applies to the Ukrainian version only"
 
     await app.nameInput().fill('Монстера');
     await expect(hint).toBeHidden();
   });
 
-  test('AC-LC-10: EN-форма — підказка англійською', async ({ openApp, app, page }) => {
+  test('AC-LC-10: EN form — the hint is in English', async ({ openApp, app, page }) => {
     await openApp({ lang: 'en', plants: [monstera()] });
     await openEditForm(app, page, 'Monstera');
 
@@ -272,7 +273,7 @@ test.describe('EN-версія: підказка при зміні назви (L
     await expect(page.locator('#nameLangHint')).toHaveText('This change applies to the English version only');
   });
 
-  test('AC-LC-10: у формі додавання підказки немає', async ({ openApp, app, page }) => {
+  test('AC-LC-10: no hint in the add form', async ({ openApp, app, page }) => {
     await openApp({ lang: 'uk' });
     await app.addPlantButton().click();
 
@@ -281,7 +282,7 @@ test.describe('EN-версія: підказка при зміні назви (L
     await expect(page.locator('#nameLangHint')).toBeHidden();
   });
 
-  test('підказка не лишається після повторного відкриття форми', async ({ openApp, app, page }) => {
+  test('the hint does not persist after the form is reopened', async ({ openApp, app, page }) => {
     await openApp({ lang: 'uk', plants: [monstera()] });
     await openEditForm(app, page, 'Монстера');
     await app.nameInput().fill('Інша назва');
@@ -294,19 +295,19 @@ test.describe('EN-версія: підказка при зміні назви (L
     await expect(page.locator('#nameLangHint')).toBeHidden();
   });
 
-  test('AC-LC-11: зміна мови при відкритій формі не міняє поля і ціль збереження', async ({
+  test('AC-LC-11: switching the language with the form open changes neither the fields nor the save target', async ({
     openApp, backend, listId, app, page,
   }) => {
     await openApp({ lang: 'uk', plants: [monstera()] });
     await openEditForm(app, page, 'Монстера');
 
-    // Форма перекриває шапку, тому подія надсилається напряму.
+    // The form covers the header, so the event is dispatched directly.
     await app.langButton().dispatchEvent('click');
     await expect(app.langButton()).toHaveText('EN');
     await expect(app.nameInput()).toHaveValue('Монстера');
 
     await app.nameInput().fill('Монстера 2');
-    await expect(page.locator('#nameLangHint')).toHaveText('Зміна застосується лише до української версії');
+    await expect(page.locator('#nameLangHint')).toHaveText('Зміна застосується лише до української версії'); // UI hint: "This change applies to the Ukrainian version only"
     await saveForm(app, backend);
 
     expect(backend.plants(listId)[0]).toMatchObject({ name: 'Монстера 2', nameEn: 'Monstera' });
@@ -314,10 +315,10 @@ test.describe('EN-версія: підказка при зміні назви (L
   });
 });
 
-test.describe('EN-версія: AI (LC-040 … LC-042)', () => {
+test.describe('English version: AI (LC-040 … LC-042)', () => {
   const aiResult = { instructions: 'Water when dry', waterDays: 5, fertDays: 21 };
 
-  test('AC-LC-12: «Generate with AI» в EN-формі редагування заповнює англійські інструкції', async ({
+  test('AC-LC-12: "Generate with AI" in the EN edit form fills the English instructions', async ({
     openApp, backend, listId, app, page,
   }) => {
     const dialogs = captureDialogs(page, true);
@@ -332,7 +333,7 @@ test.describe('EN-версія: AI (LC-040 … LC-042)', () => {
     await page.locator('#aiGenerateBtn').click();
 
     await expect(page.locator('#instructionsInput')).toHaveValue('Water when dry');
-    expect(dialogs[0].type).toBe('confirm'); // LC-042: поле було непорожнім
+    expect(dialogs[0].type).toBe('confirm'); // LC-042: the field was not empty
     expect(body).toMatchObject({ name: 'Monstera', lang: 'en' });
 
     await saveForm(app, backend);
@@ -344,7 +345,7 @@ test.describe('EN-версія: AI (LC-040 … LC-042)', () => {
     await expect(page.locator('#detailInstructions')).toHaveText('Water when dry');
   });
 
-  test('LC-042: Cancel у confirm лишає інструкції без змін', async ({ openApp, app, page }) => {
+  test('LC-042: Cancel in the confirm dialog leaves the instructions unchanged', async ({ openApp, app, page }) => {
     captureDialogs(page, false);
     let called = false;
     await page.route('**/api/generate-instructions', (route) => {
@@ -360,7 +361,7 @@ test.describe('EN-версія: AI (LC-040 … LC-042)', () => {
     expect(called).toBe(false);
   });
 
-  test('LC-041: автопідбір після виходу з поля назви в EN-формі додавання', async ({
+  test('LC-041: auto-suggest after leaving the name field in the EN add form', async ({
     openApp, backend, listId, app, page,
   }) => {
     let body: Record<string, string> | undefined;
@@ -386,7 +387,7 @@ test.describe('EN-версія: AI (LC-040 … LC-042)', () => {
     });
   });
 
-  test('LC-040: у UA-формі запит іде з lang=uk і результат лишається оригіналом', async ({
+  test('LC-040: in the UA form the request is sent with lang=uk and the result stays the original', async ({
     openApp, backend, listId, app, page,
   }) => {
     captureDialogs(page, true);
@@ -410,8 +411,8 @@ test.describe('EN-версія: AI (LC-040 … LC-042)', () => {
   });
 });
 
-test.describe('EN-версія: спільний список (AC-LC-14)', () => {
-  test('англійські поля бачить інший браузер, що відкрив той самий список', async ({
+test.describe('English version: shared list (AC-LC-14)', () => {
+  test('another browser that opens the same list sees the English fields', async ({
     openApp, backend, listId, app, page, context,
   }) => {
     await openApp({ lang: 'en' });

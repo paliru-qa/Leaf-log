@@ -1,10 +1,10 @@
 import { test, expect, makePlant } from './fixtures';
 
-test.describe('Локалізація', () => {
-  test('L1: перемикання UA → EN', { tag: '@smoke' }, async ({ page }) => {
+test.describe('Localization', () => {
+  test('L1: switching UA → EN', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/?id=rycu0sei');
 
-    await page.getByRole('button', { name: 'Змінити мову' }).click();
+    await page.getByRole('button', { name: 'Змінити мову' }).click(); // UI label: "Change language"
 
     const langButton = page.getByRole('button', { name: 'Change language' });
     await expect(langButton).toBeVisible();
@@ -13,26 +13,26 @@ test.describe('Локалізація', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
-  test('L2: перемикання EN → UA', { tag: '@smoke' }, async ({ page }) => {
-    // Стартуємо одразу з англійської, не залежачи від L1
+  test('L2: switching EN → UA', { tag: '@smoke' }, async ({ page }) => {
+    // Start in English right away, independent of L1
     await page.addInitScript(() => {
       localStorage.setItem('leaflog_lang', 'en');
     });
     await page.goto('/?id=rycu0sei');
 
-    // Передумова: сторінка справді відкрилась англійською
+    // Precondition: the page really opened in English
     await expect(page.getByRole('button', { name: 'Change language' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Change language' }).click();
 
-    const langButton = page.getByRole('button', { name: 'Змінити мову' });
+    const langButton = page.getByRole('button', { name: 'Змінити мову' }); // UI label: "Change language"
     await expect(langButton).toBeVisible();
     await expect(langButton).toHaveText('UA');
-    await expect(page.getByRole('button', { name: 'Відмітити кілька' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Відмітити кілька' })).toBeVisible(); // UI label: "Select multiple"
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   });
 
-  test('L3: мова зберігається після reload', async ({ openApp, app, page }) => {
+  test('L3: language is kept after reload', async ({ openApp, app, page }) => {
     await openApp();
 
     await app.langButton().click();
@@ -46,9 +46,9 @@ test.describe('Локалізація', () => {
     await expect(app.bulkToggle()).toContainText('Select multiple');
   });
 
-  test('L4: легенда, футер і підписи на картках змінюють мову', async ({ openApp, app, page }) => {
+  test('L4: legend, footer and card captions change language', async ({ openApp, app, page }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера', waterFreq: 7, fertFreq: 30 })] });
-    await expect(app.card('Монстера')).toContainText('Полив кожні 7 дн.');
+    await expect(app.card('Монстера')).toContainText('Полив кожні 7 дн.'); // UI text: "Water every 7 days"
 
     await app.langButton().click();
 
@@ -62,14 +62,14 @@ test.describe('Локалізація', () => {
     await expect(app.card('Монстера')).toContainText('Fertilize every 30 days');
   });
 
-  test('L5: відкрита деталь рослини перемальовується на новій мові', async ({ openApp, app, page }) => {
+  test('L5: an open plant detail is re-rendered in the new language', async ({ openApp, app, page }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.openCard('Монстера');
-    await expect(page.locator('#waterBtn')).toHaveText('Полито');
+    await expect(page.locator('#waterBtn')).toHaveText('Полито'); // UI label: "Watered"
 
-    // Деталь — модальне вікно, воно перекриває шапку, тому звичайний click
-    // на кнопці мови не пройде. Надсилаємо подію напряму: перевіряємо
-    // саме логіку перемальовування, а не клікабельність.
+    // The detail is a modal that covers the header, so a regular click
+    // on the language button would not work. We dispatch the event directly: we check
+    // the re-rendering logic itself, not clickability.
     await app.langButton().dispatchEvent('click');
 
     await expect(page.locator('#waterBtn')).toHaveText('Watered');
@@ -81,7 +81,7 @@ test.describe('Локалізація', () => {
     await expect(app.detail()).toBeVisible();
   });
 
-  test('L6: назва рослини, введена користувачем, не перекладається', async ({ openApp, app }) => {
+  test('L6: a user-entered plant name is not translated', async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Моя улюблена Монстера' })] });
     await expect(app.cardNames()).toHaveText(['Моя улюблена Монстера']);
 
@@ -91,13 +91,13 @@ test.describe('Локалізація', () => {
     await expect(app.cardNames()).toHaveText(['Моя улюблена Монстера']);
   });
 
-  test('L7: лічильник у bulk-панелі змінює мову', async ({ openApp, app }) => {
+  test('L7: the counter in the bulk bar changes language', async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Ліна' }), makePlant({ name: 'Мона' })] });
 
     await app.bulkToggle().click();
     await app.card('Ліна').click();
     await app.card('Мона').click();
-    await expect(app.bulkCount()).toHaveText('2 обрано · застосується: нічого не вибрано');
+    await expect(app.bulkCount()).toHaveText('2 обрано · застосується: нічого не вибрано'); // UI text: "2 selected · will apply: nothing selected"
 
     await app.langButton().click();
 

@@ -1,15 +1,15 @@
 import { test, expect, makePlant } from './fixtures';
 
-// Швидкі базові перевірки: застосунок завантажується і основні елементи на місці.
-// Глибші сценарії — в окремих спеках (crud, filters, bulk …).
+// Quick basic checks: the app loads and the main elements are in place.
+// Deeper scenarios live in separate specs (crud, filters, bulk …).
 test.describe('Smoke', () => {
-  test('S0: заголовок сторінки містить LeafLOG', { tag: '@smoke' }, async ({ openApp, page }) => {
+  test('S0: page title contains LeafLOG', { tag: '@smoke' }, async ({ openApp, page }) => {
     await openApp();
 
     await expect(page).toHaveTitle(/LeafLOG/);
   });
 
-  test('SM1: під час завантаження немає помилок у консолі', { tag: '@smoke' }, async ({ openApp, page }) => {
+  test('SM1: no console errors during page load', { tag: '@smoke' }, async ({ openApp, page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -19,7 +19,7 @@ test.describe('Smoke', () => {
     expect(errors).toEqual([]);
   });
 
-  test('SM2: порожній список — показується порожній стан без карток', { tag: '@smoke' }, async ({ openApp, app }) => {
+  test('SM2: empty list shows the empty state with no cards', { tag: '@smoke' }, async ({ openApp, app }) => {
     await openApp();
 
     await expect(app.emptyState()).toBeVisible();
@@ -27,7 +27,7 @@ test.describe('Smoke', () => {
     await expect(app.addPlantButton()).toBeVisible();
   });
 
-  test('SM3: рослини зі списку відображаються картками', { tag: '@smoke' }, async ({ openApp, app }) => {
+  test('SM3: plants from the list are rendered as cards', { tag: '@smoke' }, async ({ openApp, app }) => {
     await openApp({
       plants: [makePlant({ name: 'Монстера' }), makePlant({ name: 'Фікус' }), makePlant({ name: 'Алое' })],
     });
@@ -36,7 +36,7 @@ test.describe('Smoke', () => {
     await expect(app.cardNames()).toHaveText(['Монстера', 'Фікус', 'Алое']);
   });
 
-  test('SM4: кнопки шапки на місці', { tag: '@smoke' }, async ({ openApp, app }) => {
+  test('SM4: header buttons are in place', { tag: '@smoke' }, async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
     await expect(app.logo()).toBeVisible();
@@ -46,7 +46,7 @@ test.describe('Smoke', () => {
     await expect(app.bulkToggle()).toBeVisible();
   });
 
-  test('SM5: «Додати рослину» відкриває форму, закриття ховає її', { tag: '@smoke' }, async ({ openApp, app }) => {
+  test('SM5: "Додати рослину" (Add plant) opens the form, closing hides it', { tag: '@smoke' }, async ({ openApp, app }) => {
     await openApp();
 
     await app.addPlantButton().click();
@@ -57,7 +57,7 @@ test.describe('Smoke', () => {
     await expect(app.form()).toBeHidden();
   });
 
-  test('SM6: клік по картці відкриває деталі, закриття повертає до списку', { tag: '@smoke' }, async ({ openApp, app }) => {
+  test('SM6: clicking a card opens the details, closing returns to the list', { tag: '@smoke' }, async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
     await app.openCard('Монстера');
@@ -67,7 +67,7 @@ test.describe('Smoke', () => {
     await expect(app.cards()).toHaveCount(1);
   });
 
-  test('SM7: футер показує підпис і кнопку нового списку', { tag: '@smoke' }, async ({ openApp, page }) => {
+  test('SM7: footer shows the tagline and the new-list button', { tag: '@smoke' }, async ({ openApp, page }) => {
     await openApp();
 
     await expect(page.locator('.footer-tagline')).toBeVisible();
