@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-// Хендлери Vercel-функцій імпортуємо напряму і викликаємо з підробленими req/res.
-// Groq замоканий через глобальний fetch: реальний API не чіпаємо.
+// The Vercel function handlers are imported directly and called with fake req/res.
+// Groq is mocked through the global fetch: the real API is never called.
 import diagnose from '../api/diagnose.js';
 import generateInstructions from '../api/generate-instructions.js';
 
@@ -48,20 +48,20 @@ async function callHandler(
 
 const plantBody = { name: 'Монстера', latin: 'Monstera deliciosa', room: 'Вітальня' };
 
-test.describe('AI: мова відповіді (BR-003)', () => {
-  test('diagnose: lang=en — просить відповідати англійською', async () => {
+test.describe('AI: answer language (BR-003)', () => {
+  test('diagnose: lang=en — asks the model to answer in English', async () => {
     const r = await callHandler(diagnose, { ...plantBody, question: 'Leaves are turning yellow', lang: 'en' }, 'Overwatering.');
 
     expect(r.status).toBe(200);
     expect(r.json).toEqual({ answer: 'Overwatering.' });
     expect(r.groqCalls).toHaveLength(1);
-    expect(r.groqCalls[0].system).toContain('Відповідай англійською');
-    expect(r.groqCalls[0].system).not.toContain('Відповідай українською');
+    expect(r.groqCalls[0].system).toContain('Відповідай англійською'); // prompt text: "Answer in English"
+    expect(r.groqCalls[0].system).not.toContain('Відповідай українською'); // prompt text: "Answer in Ukrainian"
     expect(r.groqCalls[0].user).toContain('write the whole answer in English');
   });
 
   for (const lang of ['uk', undefined, 'fr', 'EN']) {
-    test(`diagnose: lang=${String(lang)} — лишається українською`, async () => {
+    test(`diagnose: lang=${String(lang)} — stays in Ukrainian`, async () => {
       const r = await callHandler(diagnose, { ...plantBody, question: 'Жовтіє листя', lang }, 'Перелив.');
 
       expect(r.status).toBe(200);
@@ -70,7 +70,7 @@ test.describe('AI: мова відповіді (BR-003)', () => {
     });
   }
 
-  test('generate-instructions: lang=en — англійський результат і переклад назв добрив', async () => {
+  test('generate-instructions: lang=en — English result and translation of fertilizer names', async () => {
     const r = await callHandler(
       generateInstructions,
       { ...plantBody, lang: 'en' },
@@ -92,7 +92,7 @@ test.describe('AI: мова відповіді (BR-003)', () => {
   });
 
   for (const lang of ['uk', undefined]) {
-    test(`generate-instructions: lang=${String(lang)} — промпт без змін, українською`, async () => {
+    test(`generate-instructions: lang=${String(lang)} — prompt unchanged, in Ukrainian`, async () => {
       const r = await callHandler(
         generateInstructions,
         { ...plantBody, lang },

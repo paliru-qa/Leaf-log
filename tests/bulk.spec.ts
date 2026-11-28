@@ -8,7 +8,7 @@ const plants = () => [
 ];
 
 test.describe('Bulk', () => {
-  test('B1: панель видима лише при ≥1 вибраній рослині', async ({ openApp, app }) => {
+  test('B1: the bar is visible only when at least 1 plant is selected', async ({ openApp, app }) => {
     await openApp({ plants: plants() });
 
     await app.bulkToggle().click();
@@ -16,13 +16,13 @@ test.describe('Bulk', () => {
 
     await app.card('Ліна').click();
     await expect(app.bulkBar()).toBeVisible();
-    await expect(app.bulkCount()).toContainText('1 обрано');
+    await expect(app.bulkCount()).toContainText('1 обрано'); // UI label: "1 selected"
 
     await app.card('Ліна').click();
     await expect(app.bulkBar()).toBeHidden();
   });
 
-  test('B2: «Удобрено» автоматично вмикає «Полито»', async ({ openApp, app, page }) => {
+  test('B2: "Удобрено" (Fertilized) automatically turns on "Полито" (Watered)', async ({ openApp, app, page }) => {
     await openApp({ plants: plants() });
     await app.bulkToggle().click();
     await app.card('Ліна').click();
@@ -31,10 +31,10 @@ test.describe('Bulk', () => {
 
     await expect(page.locator('#bulkFertToggle')).toHaveClass(/active/);
     await expect(page.locator('#bulkWaterToggle')).toHaveClass(/active/);
-    await expect(app.bulkCount()).toContainText('полив і добриво');
+    await expect(app.bulkCount()).toContainText('полив і добриво'); // UI label: "watering and fertilizer"
   });
 
-  test('B3: «Застосувати» без вибору дії — alert, popover не відкривається', async ({ openApp, app, page }) => {
+  test('B3: "Застосувати" (Apply) with no action chosen — alert, the popover does not open', async ({ openApp, app, page }) => {
     const dialogs = captureDialogs(page, true);
     await openApp({ plants: plants() });
     await app.bulkToggle().click();
@@ -45,7 +45,7 @@ test.describe('Bulk', () => {
     await expect.poll(() => dialogs.length).toBe(1);
     expect(dialogs[0]).toMatchObject({
       type: 'alert',
-      message: 'Обери хоча б одне — «Полито» або «Удобрено» — перед застосуванням.',
+      message: 'Обери хоча б одне — «Полито» або «Удобрено» — перед застосуванням.', // UI alert: "Choose at least one action before applying"
     });
     await expect(app.popover()).toBeHidden();
   });
@@ -59,7 +59,7 @@ test.describe('Bulk', () => {
     await app.confirmPopover();
   }
 
-  test('B4: «Застосувати» з датою — усі вибрані оновились, інші ні', async ({ openApp, app, backend, listId, page }) => {
+  test('B4: "Застосувати" (Apply) with a date — all selected plants updated, the others not', async ({ openApp, app, backend, listId, page }) => {
     await openApp({ plants: plants() });
 
     await applyWaterToTwo(app, page);
@@ -69,13 +69,13 @@ test.describe('Bulk', () => {
     await expect(app.waterBadge('Нора')).toHaveText('Полити');
     await expect(app.bulkBar()).toBeHidden();
     await expect(app.bulkToggle()).not.toHaveClass(/active/);
-    await expect(app.undoToast()).toContainText('Оновлено полив для 2 рослин');
+    await expect(app.undoToast()).toContainText('Оновлено полив для 2 рослин'); // UI label: "Watering updated for 2 plants"
     await expect.poll(() => backend.plant(listId, 'Ліна')?.lastWatered).toBe(TODAY);
     expect(backend.plant(listId, 'Мона')?.lastWatered).toBe(TODAY);
     expect(backend.plant(listId, 'Нора')?.lastWatered).toBe(OLD);
   });
 
-  test('B5: Undo повертає старі дати', async ({ openApp, app, backend, listId, page }) => {
+  test('B5: Undo restores the old dates', async ({ openApp, app, backend, listId, page }) => {
     await openApp({ plants: plants() });
     await applyWaterToTwo(app, page);
     await expect(app.waterBadge('Ліна')).toHaveText('Полито');
@@ -89,7 +89,7 @@ test.describe('Bulk', () => {
     expect(backend.plant(listId, 'Мона')?.lastWatered).toBe(OLD);
   });
 
-  test('B6: тост зникає через 15 с', async ({ openApp, app, page }) => {
+  test('B6: the toast disappears after 15 s', async ({ openApp, app, page }) => {
     await openApp({ plants: plants() });
     await applyWaterToTwo(app, page);
     await expect(app.undoToast()).toBeVisible();

@@ -1,31 +1,31 @@
 import { test, expect, makePlant, captureDialogs, PNG_1X1, PNG_DATA_URL, TODAY } from './fixtures';
 
-test.describe('CRUD і фото', () => {
-  test('C1: додати рослину лише з назвою', { tag: '@smoke' }, async ({ openApp, app, backend, listId }) => {
+test.describe('CRUD and photos', () => {
+  test('C1: add a plant with a name only', { tag: '@smoke' }, async ({ openApp, app, backend, listId }) => {
     await openApp();
     await expect(app.emptyState()).toBeVisible();
 
     await app.addPlantButton().click();
-    await expect(app.formTitle()).toHaveText('Додати рослину');
+    await expect(app.formTitle()).toHaveText('Додати рослину'); // UI label: "Add plant"
     await app.fillAndSavePlant('Монстера');
 
     await expect(app.cardNames()).toHaveText(['Монстера']);
     await expect(app.emptyState()).toBeHidden();
-    await expect(app.card('Монстера')).toContainText('Полив кожні 7 дн.');
+    await expect(app.card('Монстера')).toContainText('Полив кожні 7 дн.'); // UI label: "Watering every 7 days"
     await expect.poll(() => backend.plants(listId).map((p) => p.name)).toEqual(['Монстера']);
     expect(backend.plants(listId)[0]).toMatchObject({ waterFreq: 7, fertEnabled: true, lastWatered: TODAY });
   });
 
-  test('C2: порожня назва — форма не зберігається', { tag: '@smoke' }, async ({ openApp, app, backend }) => {
+  test('C2: empty name — the form is not saved', { tag: '@smoke' }, async ({ openApp, app, backend }) => {
     await openApp();
     await app.addPlantButton().click();
 
-    await test.step('зовсім порожнє поле (блокує браузер, required)', async () => {
+    await test.step('completely empty field (blocked by the browser, required)', async () => {
       await app.saveButton().click();
       await expect(app.form()).toBeVisible();
     });
 
-    await test.step('самі пробіли (блокує JS-перевірка)', async () => {
+    await test.step('spaces only (blocked by the JS check)', async () => {
       await app.nameInput().fill('   ');
       await app.saveButton().click();
       await expect(app.form()).toBeVisible();
@@ -36,14 +36,14 @@ test.describe('CRUD і фото', () => {
     await expect(app.emptyState()).toBeVisible();
   });
 
-  test('C3: редагування — форма заповнена, зміни зберігаються', async ({ openApp, app, backend, listId, page }) => {
+  test('C3: edit — the form is prefilled, changes are saved', async ({ openApp, app, backend, listId, page }) => {
     const plant = makePlant({ name: 'Фікус', latin: 'Ficus', room: 'Кухня', waterFreq: 5 });
     await openApp({ plants: [plant] });
 
     await app.openCard('Фікус');
     await page.locator('#editBtn').click();
 
-    await expect(app.formTitle()).toHaveText('Редагувати рослину');
+    await expect(app.formTitle()).toHaveText('Редагувати рослину'); // UI label: "Edit plant"
     await expect(app.nameInput()).toHaveValue('Фікус');
     await expect(page.locator('#latinInput')).toHaveValue('Ficus');
     await expect(page.locator('#roomInput')).toHaveValue('Кухня');
@@ -66,7 +66,7 @@ test.describe('CRUD і фото', () => {
     expect(backend.plants(listId)).toHaveLength(1);
   });
 
-  test('C4: видалення — confirm OK видаляє', async ({ openApp, app, backend, listId, page }) => {
+  test('C4: delete — confirm OK deletes', async ({ openApp, app, backend, listId, page }) => {
     const plant = makePlant({ name: 'Фікус' });
     const dialogs = captureDialogs(page, true);
     await openApp({ plants: [plant] });
@@ -77,12 +77,12 @@ test.describe('CRUD і фото', () => {
 
     await expect(app.form()).toBeHidden();
     await expect(app.emptyState()).toBeVisible();
-    expect(dialogs[0]).toMatchObject({ type: 'confirm', message: 'Видалити цю рослину зі списку?' });
+    expect(dialogs[0]).toMatchObject({ type: 'confirm', message: 'Видалити цю рослину зі списку?' }); // UI confirm: "Delete this plant from the list?"
     await expect.poll(() => backend.plants(listId)).toHaveLength(0);
     await expect.poll(() => backend.photoDeletes).toContain(plant.id);
   });
 
-  test('C4b: видалення — Cancel залишає рослину', async ({ openApp, app, backend, listId, page }) => {
+  test('C4b: delete — Cancel keeps the plant', async ({ openApp, app, backend, listId, page }) => {
     const plant = makePlant({ name: 'Фікус' });
     captureDialogs(page, false);
     await openApp({ plants: [plant] });
@@ -100,14 +100,14 @@ test.describe('CRUD і фото', () => {
   });
 
   const closers = {
-    'кнопку ×': (app: import('./fixtures').LeafLog) => app.form().locator('.close-btn[data-close-form]').click(),
-    '«Скасувати»': (app: import('./fixtures').LeafLog) =>
+    'the × button': (app: import('./fixtures').LeafLog) => app.form().locator('.close-btn[data-close-form]').click(),
+    '"Скасувати" (Cancel)': (app: import('./fixtures').LeafLog) =>
       app.form().getByRole('button', { name: 'Скасувати' }).click(),
-    'клік на фон': (app: import('./fixtures').LeafLog) => app.form().click({ position: { x: 5, y: 5 } }),
+    'a click on the backdrop': (app: import('./fixtures').LeafLog) => app.form().click({ position: { x: 5, y: 5 } }),
   };
 
   for (const [label, close] of Object.entries(closers)) {
-    test(`C5: закриття форми через ${label} не зберігає зміни`, async ({ openApp, app, backend, page }) => {
+    test(`C5: closing the form via ${label} does not save changes`, async ({ openApp, app, backend, page }) => {
       await openApp({ plants: [makePlant({ name: 'Оригінал' })] });
       await app.openCard('Оригінал');
       await page.locator('#editBtn').click();
@@ -125,7 +125,7 @@ test.describe('CRUD і фото', () => {
     });
   }
 
-  test('C6: завантаження фото — thumbnail у формі, фото на картці', async ({ openApp, app, backend, listId, page }) => {
+  test('C6: photo upload — thumbnail in the form, photo on the card', async ({ openApp, app, backend, listId, page }) => {
     await openApp();
     await app.addPlantButton().click();
     await app.nameInput().fill('Фіалка');
@@ -140,7 +140,7 @@ test.describe('CRUD і фото', () => {
     await expect.poll(() => backend.photosOf(listId, backend.plant(listId, 'Фіалка')!.id).length).toBe(1);
   });
 
-  test('C7: 2+ фото — бейдж на картці, «Порівняти» лише при ≥2', async ({ openApp, app, backend, listId, page }) => {
+  test('C7: 2+ photos — badge on the card, "Порівняти" (Compare) only with 2 or more', async ({ openApp, app, backend, listId, page }) => {
     const one = makePlant({ name: 'Одне фото' });
     const two = makePlant({ name: 'Два фото' });
     backend.seedPhotos(listId, one.id, [{ id: 'a', url: PNG_DATA_URL, date: TODAY }]);
@@ -150,7 +150,7 @@ test.describe('CRUD і фото', () => {
     ]);
     await openApp({ plants: [one, two] });
 
-    // фото підвантажуються окремими запитами вже після першого рендеру
+    // photos are loaded by separate requests after the first render
     await expect(app.card('Два фото').locator('.photo-count')).toHaveText('2 📷');
     await expect(app.card('Одне фото').locator('.card-photo-wrap img')).toHaveAttribute('src', /^data:image\//);
     await expect(app.card('Одне фото').locator('.photo-count')).toHaveCount(0);
@@ -163,7 +163,7 @@ test.describe('CRUD і фото', () => {
     await expect(page.locator('#compareLink')).toBeHidden();
   });
 
-  test('P1: після reload рослини на місці', { tag: '@smoke' }, async ({ openApp, app, page }) => {
+  test('P1: after a reload the plants are still there', { tag: '@smoke' }, async ({ openApp, app, page }) => {
     await openApp();
     await app.addPlantButton().click();
     await app.fillAndSavePlant('Монстера');

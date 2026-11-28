@@ -1,9 +1,9 @@
 import { test, expect, makePlant, captureDialogs } from './fixtures';
 
-// Усі AI-ендпоінти замоканi: реальний Groq не чіпаємо (ліміти, нестабільні відповіді).
+// All AI endpoints are mocked: the real Groq is never called (rate limits, unstable answers).
 
 test.describe('AI (mock)', () => {
-  test('A1: генерація інструкцій заповнює instructions / water / fert', async ({ openApp, app, page }) => {
+  test('A1: instruction generation fills instructions / water / fert', async ({ openApp, app, page }) => {
     captureDialogs(page, true);
     await page.route('**/api/generate-instructions', (route) =>
       route.fulfill({ json: { instructions: 'Поливати помірно, не ставити на сонце', waterDays: 5, fertDays: 21 } }),
@@ -20,7 +20,7 @@ test.describe('AI (mock)', () => {
     await expect(page.locator('#aiGenerateBtn')).toBeEnabled();
   });
 
-  test('A2: «Запитати ШІ» з порожнім питанням — alert, запит не йде', async ({ openApp, app, backend, page }) => {
+  test('A2: "Запитати ШІ" (Ask AI) with an empty question — alert shown, no request sent', async ({ openApp, app, backend, page }) => {
     const dialogs = captureDialogs(page, true);
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.openCard('Монстера');
@@ -29,13 +29,13 @@ test.describe('AI (mock)', () => {
 
     await expect.poll(() => dialogs.length).toBe(1);
     expect(dialogs[0].message).toBe(
-      'Опиши проблему з рослиною — наприклад, що саме сталося з листям чи стеблом.',
+      'Опиши проблему з рослиною — наприклад, що саме сталося з листям чи стеблом.', // UI alert: "Describe the plant problem…"
     );
     expect(backend.aiRequests).toHaveLength(0);
     await expect(page.locator('#questionInput')).toBeFocused();
   });
 
-  test('A3: відповідь ШІ показується, у запиті є назва та питання', async ({ openApp, app, page }) => {
+  test('A3: the AI answer is shown, the request contains the name and the question', async ({ openApp, app, page }) => {
     let body: Record<string, string> | undefined;
     await page.route('**/api/diagnose', (route) => {
       body = route.request().postDataJSON();
@@ -52,7 +52,7 @@ test.describe('AI (mock)', () => {
     expect(body).toMatchObject({ name: 'Монстера', room: 'Вітальня', question: 'Жовтіє листя' });
   });
 
-  test('A4: помилка API (500) — alert з текстом помилки', async ({ openApp, app, page }) => {
+  test('A4: API error (500) — alert with the error text', async ({ openApp, app, page }) => {
     const dialogs = captureDialogs(page, true);
     await page.route('**/api/diagnose', (route) =>
       route.fulfill({ status: 500, json: { error: 'Ліміт вичерпано' } }),
@@ -64,19 +64,19 @@ test.describe('AI (mock)', () => {
     await page.locator('#askAiBtn').click();
 
     await expect.poll(() => dialogs.length).toBe(1);
-    expect(dialogs[0].message).toBe('Не вдалося отримати відповідь: Ліміт вичерпано');
+    expect(dialogs[0].message).toBe('Не вдалося отримати відповідь: Ліміт вичерпано'); // UI alert: "Could not get an answer: <error>"
     await expect(page.locator('#aiAnswerBox')).toBeHidden();
     await expect(page.locator('#askAiBtn')).toBeEnabled();
-    await expect(page.locator('#askAiBtn')).toContainText('Запитати ШІ');
+    await expect(page.locator('#askAiBtn')).toContainText('Запитати ШІ'); // UI label: "Ask AI"
   });
 
-  // BR-003: мова відповіді AI = мова інтерфейсу. Тут перевіряємо клієнтську частину:
-  // що саме браузер надсилає в API. Серверну частину покриває api-ai-language.spec.ts.
+  // BR-003: the AI answer language = the UI language. This checks the client side:
+  // what the browser actually sends to the API. The server side is covered by api-ai-language.spec.ts.
   for (const [label, uiLang, expected] of [
     ['UA', 'uk', 'uk'],
     ['EN', 'en', 'en'],
   ] as const) {
-    test(`A5: Ask AI надсилає мову інтерфейсу (${label})`, async ({ openApp, app, page }) => {
+    test(`A5: Ask AI sends the UI language (${label})`, async ({ openApp, app, page }) => {
       let body: Record<string, string> | undefined;
       await page.route('**/api/diagnose', (route) => {
         body = route.request().postDataJSON();
@@ -92,7 +92,7 @@ test.describe('AI (mock)', () => {
       expect(body?.lang).toBe(expected);
     });
 
-    test(`A6: генерація інструкцій надсилає мову інтерфейсу (${label})`, async ({ openApp, app, page }) => {
+    test(`A6: instruction generation sends the UI language (${label})`, async ({ openApp, app, page }) => {
       captureDialogs(page, true);
       let body: Record<string, string> | undefined;
       await page.route('**/api/generate-instructions', (route) => {
@@ -110,7 +110,7 @@ test.describe('AI (mock)', () => {
     });
   }
 
-  test('A7: після перемикання мови в запит іде нова мова', async ({ openApp, app, page }) => {
+  test('A7: after switching the language, the new language is sent in the request', async ({ openApp, app, page }) => {
     const langs: string[] = [];
     await page.route('**/api/diagnose', (route) => {
       langs.push(route.request().postDataJSON().lang);

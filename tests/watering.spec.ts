@@ -1,7 +1,7 @@
 import { test, expect, makePlant, daysAgo, TODAY } from './fixtures';
 
-test.describe('Логіка поливу й добрива', () => {
-  test('W1: «Полито» через date popover — статус і дата оновилися', { tag: '@smoke' }, async ({
+test.describe('Watering and fertilizing logic', () => {
+  test('W1: "Полито" (Watered) via the date popover — status and date updated', { tag: '@smoke' }, async ({
     openApp, app, backend, listId, page,
   }) => {
     await openApp({ plants: [makePlant({ name: 'Спрагла', lastWatered: daysAgo(10) })] });
@@ -17,7 +17,7 @@ test.describe('Логіка поливу й добрива', () => {
     await expect.poll(() => backend.plants(listId)[0].lastWatered).toBe(TODAY);
   });
 
-  test('W1b: «Полито» зі швидкої кнопки на картці в caretaker-режимі', async ({ openApp, app, backend, listId }) => {
+  test('W1b: "Полито" (Watered) from the quick button on the card in Caretaker mode', async ({ openApp, app, backend, listId }) => {
     await openApp({ plants: [makePlant({ name: 'Спрагла', lastWatered: daysAgo(10) })] });
     await app.caretakerToggle().click();
 
@@ -28,7 +28,7 @@ test.describe('Логіка поливу й добрива', () => {
     await expect.poll(() => backend.plants(listId)[0].lastWatered).toBe(TODAY);
   });
 
-  test('W2: статус поливу залежить від інтервалу (межа: рівно N днів = «Полити»)', async ({ openApp, app }) => {
+  test('W2: watering status depends on the interval (boundary: exactly N days = "Полити" / Water)', async ({ openApp, app }) => {
     await openApp({
       plants: [
         makePlant({ name: 'Сьогодні', waterFreq: 7, lastWatered: daysAgo(0) }),
@@ -48,24 +48,24 @@ test.describe('Логіка поливу й добрива', () => {
     await expect(app.waterBadge('Інтервал 3, три дні')).toHaveText('Полити');
   });
 
-  test('W3: без lastWatered — статус «Полити»', async ({ openApp, app }) => {
+  test('W3: without lastWatered the status is "Полити" (Water)', async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Без дати', lastWatered: '', lastFertilized: '' })] });
 
     await expect(app.waterBadge('Без дати')).toHaveText('Полити');
     await expect(app.fertBadge('Без дати')).toHaveText('Удобрити');
   });
 
-  test('W4: добриво вимкнене — «Не удобрювати»', async ({ openApp, app }) => {
+  test('W4: fertilizer disabled — "Не удобрювати" (Do not fertilize)', async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Кактус', fertEnabled: false })] });
 
     await expect(app.fertBadge('Кактус')).toHaveText('Не удобрювати');
-    await expect(app.card('Кактус')).toContainText('Добриво не потрібне');
+    await expect(app.card('Кактус')).toContainText('Добриво не потрібне'); // UI text: "Fertilizer not needed"
 
     await app.openCard('Кактус');
-    await expect(app.page.locator('#detailFertInfo')).toHaveText('Зараз не потрібне');
+    await expect(app.page.locator('#detailFertInfo')).toHaveText('Зараз не потрібне'); // UI text: "Not needed right now"
   });
 
-  test('W5: добриво увімкнене — «Удобрено» / «Удобрити» за інтервалом', async ({ openApp, app }) => {
+  test('W5: fertilizer enabled — "Удобрено" (Fertilized) / "Удобрити" (Fertilize) by interval', async ({ openApp, app }) => {
     await openApp({
       plants: [
         makePlant({ name: 'Двадцять дев’ять', fertFreq: 30, lastFertilized: daysAgo(29) }),
@@ -77,7 +77,7 @@ test.describe('Логіка поливу й добрива', () => {
     await expect(app.fertBadge('Тридцять')).toHaveText('Удобрити');
   });
 
-  test('W6: «Удобрено» ставить і lastFertilized, і lastWatered', async ({ openApp, app, backend, listId, page }) => {
+  test('W6: "Удобрено" (Fertilized) sets both lastFertilized and lastWatered', async ({ openApp, app, backend, listId, page }) => {
     await openApp({
       plants: [makePlant({ name: 'Голодна', lastWatered: daysAgo(10), lastFertilized: daysAgo(40) })],
     });
@@ -94,7 +94,7 @@ test.describe('Логіка поливу й добрива', () => {
     expect(backend.plants(listId)[0].lastWatered).toBe(TODAY);
   });
 
-  test('W7: date popover — max = сьогодні', async ({ openApp, app, page }) => {
+  test('W7: date popover — max = today', async ({ openApp, app, page }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
     await app.openCard('Монстера');
@@ -102,11 +102,11 @@ test.describe('Логіка поливу й добрива', () => {
     await expect(app.popoverInput()).toHaveAttribute('max', TODAY);
     await expect(app.popoverInput()).toHaveValue(TODAY);
 
-    // Клік повз popover закриває його (він перекриває кнопку «Удобрено»).
+    // A click outside the popover closes it (it covers the "Удобрено" / Fertilized button).
     await app.detailName().click();
     await expect(app.popover()).toBeHidden();
 
-    // другий popover (добриво) має те саме обмеження
+    // the second popover (fertilizer) has the same limit
     await page.locator('#fertBtn').click();
     await expect(app.popoverInput()).toHaveAttribute('max', TODAY);
   });

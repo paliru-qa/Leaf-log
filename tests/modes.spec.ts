@@ -1,7 +1,7 @@
 import { test, expect, makePlant } from './fixtures';
 
-test.describe('Режими', () => {
-  test('M1: Caretaker — «Нова рослина» disabled, але не зникає', async ({ openApp, app }) => {
+test.describe('Modes', () => {
+  test('M1: Caretaker — "Нова рослина" (New plant) is disabled but does not disappear', async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await expect(app.addPlantButton()).toBeEnabled();
 
@@ -17,12 +17,12 @@ test.describe('Режими', () => {
     await expect(app.addPlantButton()).toBeEnabled();
   });
 
-  test('M2: Caretaker — на картках інструкції та кнопки, в деталях немає «Редагувати»', async ({
+  test('M2: Caretaker — cards show instructions and buttons, details have no "Редагувати" (Edit)', async ({
     openApp, app, page,
   }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера', instructions: 'Поливати, коли підсохне' })] });
 
-    // звичайний режим
+    // normal mode
     await expect(app.card('Монстера').locator('.card-instructions')).toHaveCount(0);
     await expect(app.card('Монстера').locator('.qa-btn')).toHaveCount(0);
 
@@ -37,7 +37,7 @@ test.describe('Режими', () => {
     await expect(page.locator('#waterBtn')).toBeVisible();
   });
 
-  test('M3: Caretaker не зберігається після reload', async ({ openApp, app, page }) => {
+  test('M3: Caretaker mode is not kept after reload', async ({ openApp, app, page }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.caretakerToggle().click();
     await expect(app.caretakerToggle()).toHaveClass(/active/);
@@ -49,7 +49,7 @@ test.describe('Режими', () => {
     await expect(app.card('Монстера').locator('.qa-btn')).toHaveCount(0);
   });
 
-  test('M4: клік на лого виходить із caretaker і розблоковує «Нова рослина»', async ({ openApp, app }) => {
+  test('M4: clicking the logo leaves Caretaker mode and unlocks "Нова рослина" (New plant)', async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.caretakerToggle().click();
     await expect(app.addPlantButton()).toBeDisabled();
@@ -60,12 +60,12 @@ test.describe('Режими', () => {
     await expect(app.addPlantButton()).toBeEnabled();
   });
 
-  test.describe('M5: взаємовиключність режимів', () => {
+  test.describe('M5: modes are mutually exclusive', () => {
     test.beforeEach(async ({ openApp }) => {
       await openApp({ plants: [makePlant({ name: 'Ліна' }), makePlant({ name: 'Мона' })] });
     });
 
-    test('reorder вимикає caretaker', async ({ app }) => {
+    test('reorder turns off caretaker', async ({ app }) => {
       await app.caretakerToggle().click();
       await app.reorderToggle().click();
 
@@ -74,7 +74,7 @@ test.describe('Режими', () => {
       await expect(app.addPlantButton()).toBeEnabled();
     });
 
-    test('caretaker вимикає reorder', async ({ app, page }) => {
+    test('caretaker turns off reorder', async ({ app, page }) => {
       await app.reorderToggle().click();
       await expect(page.locator('.plant-card.reorder-active')).toHaveCount(2);
 
@@ -84,7 +84,7 @@ test.describe('Режими', () => {
       await expect(page.locator('.plant-card.reorder-active')).toHaveCount(0);
     });
 
-    test('reorder вимикає bulk', async ({ app }) => {
+    test('reorder turns off bulk', async ({ app }) => {
       await app.bulkToggle().click();
       await app.card('Ліна').click();
       await expect(app.bulkBar()).toBeVisible();
@@ -95,7 +95,7 @@ test.describe('Режими', () => {
       await expect(app.bulkBar()).toBeHidden();
     });
 
-    test('bulk вимикає reorder', async ({ app, page }) => {
+    test('bulk turns off reorder', async ({ app, page }) => {
       await app.reorderToggle().click();
       await app.bulkToggle().click();
 
@@ -103,7 +103,7 @@ test.describe('Режими', () => {
       await expect(page.locator('.plant-card.reorder-active')).toHaveCount(0);
     });
 
-    test('«Відмітити всі» вимикає caretaker', async ({ app, page }) => {
+    test('"Відмітити всі" (Select all) turns off caretaker', async ({ app, page }) => {
       await app.caretakerToggle().click();
 
       await page.locator('#selectAllBtn').click();
@@ -112,8 +112,8 @@ test.describe('Режими', () => {
       await expect(app.bulkToggle()).toHaveClass(/active/);
     });
 
-    // Узгоджено: caretaker і bulk сумісні (FR-143). Виняток — «Відмітити всі» вимикає caretaker.
-    test('caretaker і bulk можна вмикати разом', async ({ app }) => {
+    // Agreed: caretaker and bulk are compatible (FR-143). Exception: "Відмітити всі" (Select all) turns off caretaker.
+    test('caretaker and bulk can be turned on together', async ({ app }) => {
       await app.caretakerToggle().click();
       await app.bulkToggle().click();
 
@@ -122,8 +122,8 @@ test.describe('Режими', () => {
 
       await app.card('Ліна').click();
       await expect(app.bulkBar()).toBeVisible();
-      await expect(app.bulkCount()).toContainText('1 обрано');
-      // швидкі кнопки на картці в caretaker-режимі лишаються
+      await expect(app.bulkCount()).toContainText('1 обрано'); // UI text: "1 selected"
+      // quick buttons on the card stay in Caretaker mode
       await expect(app.card('Мона').locator('.qa-btn.water')).toBeVisible();
     });
   });

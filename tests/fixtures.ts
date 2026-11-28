@@ -1,21 +1,21 @@
 import { test as base, expect, type Page, type Locator, type Route } from '@playwright/test';
 
 /**
- * «Сьогодні» для всіх тестів. Годинник браузера ставиться на цю дату,
- * тому статуси поливу/добрива не залежать від дня запуску.
- * 12:00 UTC, щоб локальна дата була однаковою в будь-якому часовому поясі.
+ * "Today" for all tests. The browser clock is set to this date,
+ * so watering/fertilizing statuses do not depend on the day of the run.
+ * 12:00 UTC, so the local date is the same in any time zone.
  */
 export const NOW = '2026-06-15T12:00:00Z';
 export const TODAY = '2026-06-15';
 
-/** Дата за N днів до «сьогодні» у форматі YYYY-MM-DD. */
+/** Date N days before "today" in YYYY-MM-DD format. */
 export function daysAgo(n: number): string {
   const d = new Date(`${TODAY}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - n);
   return d.toISOString().slice(0, 10);
 }
 
-/** Мінімальний валідний PNG 1×1, щоб завантажувати «фото» без файлів у репозиторії. */
+/** Minimal valid 1×1 PNG, so "photos" can be uploaded without files in the repository. */
 export const PNG_1X1 = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -33,7 +33,7 @@ export type Plant = {
   fertFreq: number;
   lastFertilized: string;
   instructions: string;
-  /** Англійська версія (LC-001): необов'язкові поля. */
+  /** English version (LC-001): optional fields. */
   nameEn?: string;
   instructionsEn?: string;
 };
@@ -41,8 +41,8 @@ export type Plant = {
 let plantCounter = 0;
 
 /**
- * Фабрика рослини. За замовчуванням усе «свіже» (полито й удобрено сьогодні).
- * Перевизначай лише те, що важливо для тесту.
+ * Plant factory. By default everything is "fresh" (watered and fertilized today).
+ * Override only what matters for the test.
  */
 export function makePlant(overrides: Partial<Plant> = {}): Plant {
   plantCounter += 1;
@@ -64,15 +64,15 @@ export function makePlant(overrides: Partial<Plant> = {}): Plant {
 type Photo = { id: string; url: string; date: string | null };
 
 /**
- * Підміна бекенду (/api/plants, /api/photo) у пам'яті.
- * Тести не чіпають справжній Upstash Redis і не залежать одне від одного.
+ * In-memory replacement of the backend (/api/plants, /api/photo).
+ * Tests never touch the real Upstash Redis and do not depend on each other.
  */
 export class FakeBackend {
   private lists = new Map<string, Plant[]>();
   private photos = new Map<string, Photo[]>();
-  /** Усі записи в /api/plants (POST), у порядку надходження. */
+  /** All writes to /api/plants (POST), in the order received. */
   plantWrites: { id: string; plants: Plant[] }[] = [];
-  /** Запити до /api/diagnose та /api/generate-instructions. */
+  /** Requests to /api/diagnose and /api/generate-instructions. */
   aiRequests: string[] = [];
   photoDeletes: string[] = [];
 
@@ -125,8 +125,8 @@ export class FakeBackend {
       return route.fulfill({ json: { ok: true } });
     });
 
-    // AI за замовчуванням «недоступний»: тихий автопідбір при blur поля назви
-    // тоді нічого не міняє у формі. Тести на AI перевизначають ці роути.
+    // AI is "unavailable" by default: the silent auto-suggest on blur of the name field
+    // then changes nothing in the form. AI tests override these routes.
     const aiOff = async (route: Route) => {
       this.aiRequests.push(route.request().url());
       await route.fulfill({ status: 500, json: { error: 'AI mocked off' } });
@@ -136,7 +136,7 @@ export class FakeBackend {
   }
 }
 
-/** Обгортка над сторінкою: локатори за id (їх задано в index.html) і часті дії. */
+/** Page wrapper: locators by id (defined in index.html) and common actions. */
 export class LeafLog {
   constructor(
     readonly page: Page,
@@ -144,7 +144,7 @@ export class LeafLog {
     readonly listId: string,
   ) {}
 
-  // --- шапка і режими
+  // --- header and modes
   readonly langButton = () => this.page.locator('#langSwitcherBtn');
   readonly caretakerToggle = () => this.page.locator('#caretakerToggle');
   readonly bulkToggle = () => this.page.locator('#bulkToggle');
@@ -152,9 +152,9 @@ export class LeafLog {
   readonly addPlantButton = () => this.page.locator('#addPlantBtn');
   readonly logo = () => this.page.locator('#homeLogoBtn');
 
-  // --- список
+  // --- list
   readonly cards = () => this.page.locator('#plantGrid .plant-card');
-  /** Назви карток у порядку на екрані. */
+  /** Card names in on-screen order. */
   readonly cardNames = () => this.page.locator('#plantGrid .plant-card .card-name');
   waterBadge(name: string): Locator {
     return this.card(name).locator('.badge').nth(0);
@@ -171,12 +171,12 @@ export class LeafLog {
     return this.page.locator(`#legend .legend-chip[data-key="${key}"]`);
   }
 
-  // --- деталі
+  // --- details
   readonly detail = () => this.page.locator('#detailOverlay');
   readonly detailName = () => this.page.locator('#detailName');
   readonly detailClose = () => this.page.locator('#detailOverlay [data-close-detail]');
 
-  // --- форма
+  // --- form
   readonly form = () => this.page.locator('#formOverlay');
   readonly formTitle = () => this.page.locator('#formTitle');
   readonly nameInput = () => this.page.locator('#nameInput');
@@ -204,7 +204,7 @@ export class LeafLog {
     await expect(this.form()).toBeHidden();
   }
 
-  /** Підтверджує date popover (дата за замовчуванням — «сьогодні»). */
+  /** Confirms the date popover (the default date is "today"). */
   async confirmPopover() {
     await expect(this.popover()).toBeVisible();
     await this.popoverOk().click();
@@ -215,8 +215,8 @@ export class LeafLog {
 export type Dialogs = { type: string; message: string }[];
 
 /**
- * Лог системних діалогів (alert/confirm/prompt). accept=true — «OK», false — «Cancel».
- * Без цього Playwright мовчки відхиляє діалоги, і тест нічого про них не дізнається.
+ * Log of system dialogs (alert/confirm/prompt). accept=true means "OK", false means "Cancel".
+ * Without this Playwright silently dismisses dialogs and the test never learns about them.
  */
 export function captureDialogs(page: Page, accept = true): Dialogs {
   const log: Dialogs = [];
@@ -231,9 +231,9 @@ export function captureDialogs(page: Page, accept = true): Dialogs {
 type OpenOptions = {
   plants?: Plant[];
   lang?: 'uk' | 'en';
-  /** id списку; за замовчуванням унікальний для тесту. */
+  /** List id; unique per test by default. */
   id?: string;
-  /** Не відкривати застосунок автоматично, лише підготувати. */
+  /** Do not open the app automatically, only prepare it. */
   path?: string;
 };
 
@@ -241,18 +241,18 @@ type Fixtures = {
   backend: FakeBackend;
   listId: string;
   app: LeafLog;
-  /** Відкриває застосунок зі свіжим списком. Повертає той самий app. */
+  /** Opens the app with a fresh list. Returns the same app. */
   openApp: (opts?: OpenOptions) => Promise<LeafLog>;
 };
 
 export const test = base.extend<Fixtures>({
-  // auto: підміна бекенду й годинника вмикається в КОЖНОМУ тесті, навіть якщо
-  // тест її не згадує. Так жоден тест випадково не торкнеться справжньої бази.
+  // auto: the backend and clock mocks are enabled in EVERY test, even if
+  // the test does not mention them. This way no test can accidentally touch the real database.
   backend: [
     async ({ page }, use) => {
       const backend = new FakeBackend();
-      // Годинник: фіксована «сьогоднішня» дата, таймери йдуть природно,
-      // а clock.fastForward дозволяє «перемотати» 15 с тосту без очікування.
+      // Clock: a fixed "today" date, timers run naturally,
+      // and clock.fastForward lets us "skip" the 15 s toast without waiting.
       await page.clock.install({ time: new Date(NOW) });
       await backend.install(page);
       await use(backend);

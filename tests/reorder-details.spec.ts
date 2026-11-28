@@ -7,7 +7,7 @@ const three = () => [
 ];
 
 test.describe('Reorder', () => {
-  test('R1: у reorder-режимі клік на картку не відкриває деталі', async ({ openApp, app }) => {
+  test('R1: in reorder mode clicking a card does not open the details', async ({ openApp, app }) => {
     await openApp({ plants: three() });
 
     await app.reorderToggle().click();
@@ -17,7 +17,7 @@ test.describe('Reorder', () => {
     await expect(app.detail()).toBeHidden();
   });
 
-  test('R2: drag за ручку змінює порядок, після reload він збережений', async ({ openApp, app, backend, listId, page }) => {
+  test('R2: dragging by the handle changes the order, which is kept after reload', async ({ openApp, app, backend, listId, page }) => {
     await openApp({ plants: three() });
     await app.reorderToggle().click();
 
@@ -27,12 +27,12 @@ test.describe('Reorder', () => {
     const hx = handle!.x + handle!.width / 2;
     const hy = handle!.y + handle!.height / 2;
 
-    // Логіка drag на pointer events з порогом 6 px: рухаємо кількома кроками.
+    // Drag logic uses pointer events with a 6 px threshold: move in several steps.
     await page.mouse.move(hx, hy);
     await page.mouse.down();
     await page.mouse.move(hx + 20, hy + 8, { steps: 5 });
     await page.mouse.move(target!.x + target!.width * 0.9, target!.y + target!.height / 2, { steps: 15 });
-    // placeholder переїхав в кінець — тоді відпускаємо
+    // the placeholder has moved to the end — then release
     await expect(page.locator('#plantGrid > *').last()).toHaveClass(/reorder-placeholder/);
     await page.mouse.up();
 
@@ -44,8 +44,8 @@ test.describe('Reorder', () => {
   });
 });
 
-test.describe('Деталі рослини', () => {
-  test('D1: стрілки prev/next, перехід по колу', async ({ openApp, app, page }) => {
+test.describe('Plant details', () => {
+  test('D1: prev/next arrows, wrap-around navigation', async ({ openApp, app, page }) => {
     await openApp({ plants: three() });
     await app.openCard('Алоє');
     await expect(page.locator('#swipeCounter')).toHaveText('1 / 3');
@@ -56,14 +56,14 @@ test.describe('Деталі рослини', () => {
     await expect(app.detailName()).toHaveText('Каланхое');
     await expect(page.locator('#swipeCounter')).toHaveText('3 / 3');
 
-    await page.locator('#nextPlantBtn').click(); // з останньої — на першу
+    await page.locator('#nextPlantBtn').click(); // from the last to the first
     await expect(app.detailName()).toHaveText('Алоє');
 
-    await page.locator('#prevPlantBtn').click(); // з першої — на останню
+    await page.locator('#prevPlantBtn').click(); // from the first to the last
     await expect(app.detailName()).toHaveText('Каланхое');
   });
 
-  test('D2: відкриття іншої деталі скидає поле питання до ШІ', async ({ openApp, app, page }) => {
+  test('D2: opening another detail resets the AI question field', async ({ openApp, app, page }) => {
     await page.route('**/api/diagnose', (route) => route.fulfill({ json: { answer: 'Поливай рідше' } }));
     await openApp({ plants: three() });
     await app.openCard('Алоє');
