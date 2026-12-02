@@ -84,11 +84,11 @@ The feature must be **free to run**, must **not require any personal data** from
 
 | Case | English | Ukrainian |
 |---|---|---|
-| W > 0 and F > 0 | `{W} of your plants are thirsty, and {F} wouldn't say no to a snack too 💧` | `{W} ваших рослинок хочуть пити, а {F} не проти ще й підживитись 💧` |
-| W > 0 and F = 0 | `{W} of your plants are thirsty 💧` | `{W} ваших рослинок хочуть пити 💧` |
-| W = 0 and F > 0 | `{F} of your plants wouldn't mind a little snack today 🌱` | `{F} ваших рослинок не проти підживитись 🌱` |
+| W > 0 and F > 0 | `{W} of your plants are thirsty, and {F} wouldn't say no to a snack too` | `{W} ваших рослинок хочуть пити, а {F} не проти ще й підживитись` |
+| W > 0 and F = 0 | `{W} of your plants are thirsty` | `{W} ваших рослинок хочуть пити` |
+| W = 0 and F > 0 | `{F} of your plants wouldn't mind a snack today` | `{F} ваших рослинок не проти підживитись` |
 
-Singular and plural forms shall be correct (see PN-208). The texts above are the default wording and may be refined without changing the rules.
+Singular and plural forms shall be correct (see PN-208). The texts contain no emoji. They are the default wording and may be refined without changing the rules.
 
 **PN-208.** Grammar of the text shall match the number:
 
