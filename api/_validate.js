@@ -68,3 +68,17 @@ export function validatePhoto(photo) {
   if (total > LIMITS.maxPhotosChars) return 'photos are too large';
   return null;
 }
+
+// ---------- Reminders (Feature 9) ----------
+const CODE_RE = /^[A-Za-z0-9_-]{32}$/;
+export function isValidCode(code) { return typeof code === 'string' && CODE_RE.test(code); }
+export function isValidToken(token) { return typeof token === 'string' && CODE_RE.test(token); }
+export function isValidLang(lang) { return lang === 'uk' || lang === 'en'; }
+export const MAX_BODY_BYTES = 10000;
+
+// Request body size, from the header and from the parsed content.
+export function bodyTooLarge(req, body) {
+  const len = Number((req.headers || {})['content-length'] || 0);
+  if (len > MAX_BODY_BYTES) return true;
+  try { return JSON.stringify(body || {}).length > MAX_BODY_BYTES; } catch (e) { return true; }
+}
