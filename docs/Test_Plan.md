@@ -5,7 +5,7 @@
 **Status:** Draft  
 **Application Under Test:** LeafLOG  
 **Test Environment URL:** https://leaf-log-six.vercel.app/?id=rycu0sei  
-**Reference Documents:** Functional Requirements v2.0, Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1 (planned feature, Feature 8), Feature Requirements v3.2 (planned feature, Feature 9)  
+**Reference Documents:** Functional Requirements v2.0, Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1 (planned feature, Feature 8), Feature Requirements v3.2 (Feature 9, implemented)  
 **Test Basis:** Reverse-engineered implemented behavior from live application UI
 
 ---
@@ -181,7 +181,7 @@ The following functional areas are included in test scope:
     - English fields preserved by every other save (care actions, bulk, Caretaker, reorder, reload)
     - shared list: English version visible to every session
 
-21. **Daily Watering Reminder in a Telegram Bot** *(planned feature, Feature Requirements v3.2; test after implementation)*
+21. **Daily Watering Reminder in a Telegram Bot** *(implemented, Feature Requirements v3.2; automated server and UI tests exist, manual check on the live site in progress, see Check_List section 25)*
     - footer bell control: off/on state per opened list, explanation before linking, no code created before the user continues
     - linking through the bot: one-time code (single use, 10 minutes), `/start <code>`, confirmation in the stored language, no duplicate Link for the same chat and list
     - turning reminders off from the app and with `/stop`; `/help`, unknown text, group chats
@@ -604,7 +604,7 @@ Suggested priority model:
 - reminder tests touch real Telegram accounts: use test accounts only, and never real user data.
 
 ### 17.2 Assumptions
-- the current Functional Requirements v2.0 and Feature Requirements v1.2 / v2.1 correctly reflect implemented behavior; Feature Requirements v3.1 and v3.2 describe features that are not live until they are released; the security prerequisite PN-410 (validation and limits) is merged before Feature 9 is tested;
+- the current Functional Requirements v2.0 and Feature Requirements v1.2 / v2.1 correctly reflect implemented behavior; Feature Requirements v3.1 describes a feature that is not live until it is released; Feature Requirements v3.2 is live (bot `leaflog_reminder_bot`); the security prerequisite PN-410 (validation and limits) is merged before Feature 9 is tested;
 - the provided test URL remains accessible during the test cycle;
 - browser-native date input behavior is acceptable if functionally consistent with requirements;
 - AI correctness is evaluated only from integration/behavior perspective, not botanical accuracy;

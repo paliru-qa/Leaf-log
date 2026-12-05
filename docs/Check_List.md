@@ -482,15 +482,17 @@
 
 ## 25. Daily Watering Reminder in a Telegram Bot
 
-*Planned feature (Feature Requirements v3.2, `PN-*`). Check after implementation, on the test deployment with a test bot.*
+*Implemented (Feature Requirements v3.2, `PN-*`). Automated: `tests/reminders.spec.ts` (R1-R24, server, fake database and fake Telegram) and `tests/reminders-ui.spec.ts` (U1-U22, footer control and dialog). Manual: on the live site with the real bot.*
+
+*Manual check on the live site, 2026-12-05: linking through the bell and the bot works, the bot answers, a manual run of the daily job delivered a message with correct text. Not checked yet by hand: turning off (site and `/stop`), expired and used codes, blocked bot, limits, rate limits, group chat. Unchecked boxes below are not yet checked by hand; they may still be covered by the automated tests.*
 
 **Footer control and linking**
-- [ ] Footer shows a bell control in the "off" state when no Link exists for the opened list
+- [x] Footer shows a bell control in the "off" state when no Link exists for the opened list
 - [ ] Control has an accessible name and tooltip in both languages
-- [ ] Activating it shows the explanation first (what is sent, once a day, counts only, Telegram needed, how to turn off, privacy note link)
+- [x] Activating it shows the explanation first (what is sent, once a day, counts only, Telegram needed, how to turn off, privacy note link)
 - [ ] No link code is created until the user continues
-- [ ] Continue opens the bot with a code; Start creates the Link and the bot confirms in the stored language
-- [ ] App shows "on" after linking
+- [x] Continue opens the bot with a code; Start creates the Link and the bot confirms in the stored language
+- [x] App shows "on" after linking
 - [ ] Expired, used, unknown and malformed codes are rejected with the "link expired" message and create no Link
 - [ ] Same chat and list linked twice gives one Link
 - [ ] The same chat can be linked to several lists up to the limit; extra lists are rejected
@@ -504,7 +506,7 @@
 - [ ] Another browser shows "off" for a linked list; turning off there is possible only with `/stop` (KL-PN-07)
 
 **Daily run and message**
-- [ ] W=3, F=2 gives one message with the "both" text
+- [x] W=3, F=2 gives one message with the "both" text
 - [ ] W=3, F=0 gives the "water only" text
 - [ ] W=0, F=2 gives the "fertilizer only" text
 - [ ] W=0, F=0, an empty list, or a deleted list sends nothing
