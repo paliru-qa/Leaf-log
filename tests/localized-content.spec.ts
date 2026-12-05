@@ -137,7 +137,7 @@ test.describe('Localized content: display', () => {
 
     await expect(app.cardNames()).toHaveText(['Zebra plant', 'Apple']);
 
-    await app.langButton().click();
+    await app.toggleLang();
     await expect(app.cardNames()).toHaveText(['Алоє', 'Бегонія']);
   });
 
@@ -164,12 +164,12 @@ test.describe('Localized content: language switching (LC-015, AC-LC-04)', () => 
     await expect(app.page.locator('#detailInstructions')).toHaveText('Поливати після підсихання ґрунту');
 
     // The detail view covers the header, so the event is dispatched directly (as in L5).
-    await app.langButton().dispatchEvent('click');
+    await app.toggleLangDirect();
 
     await expect(app.detailName()).toHaveText('Monstera');
     await expect(app.page.locator('#detailInstructions')).toHaveText('Water when the soil is dry');
 
-    await app.langButton().dispatchEvent('click');
+    await app.toggleLangDirect();
     await expect(app.detailName()).toHaveText('Монстера');
   });
 
@@ -184,7 +184,7 @@ test.describe('Localized content: language switching (LC-015, AC-LC-04)', () => 
     await page.locator('#compareLink').click();
     await expect(page.locator('#compareplantName')).toHaveText('Монстера');
 
-    await app.langButton().dispatchEvent('click');
+    await app.toggleLangDirect();
 
     await expect(page.locator('#compareplantName')).toHaveText('Monstera');
   });
@@ -195,7 +195,7 @@ test.describe('Localized content: language switching (LC-015, AC-LC-04)', () => 
     await page.locator('#fertCalGrid .fertcal-today').click();
     await expect(page.locator('#fertCalSelectedList .fertcal-plant-name')).toHaveText(['Монстера']);
 
-    await app.langButton().dispatchEvent('click');
+    await app.toggleLangDirect();
 
     await expect(page.locator('#fertCalSelectedList .fertcal-plant-name')).toHaveText(['Monstera']);
   });

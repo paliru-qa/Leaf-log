@@ -118,7 +118,7 @@ test.describe('AI (mock)', () => {
     });
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
-    await app.langButton().click(); // UA → EN
+    await app.toggleLang(); // UA → EN
     await app.openCard('Монстера');
     await page.locator('#questionInput').fill('Yellow leaves');
     await page.locator('#askAiBtn').click();
