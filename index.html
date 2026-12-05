@@ -994,6 +994,18 @@ main{
 (function(){
   var STORAGE_KEY = 'plants';
 
+  // Нові id: 16 символів (hex) з криптографічно стійкого генератора (SEC-007).
+  // Старі 8-символьні id продовжують працювати.
+  function newListId(){
+    try{
+      var bytes = new Uint8Array(8);
+      crypto.getRandomValues(bytes);
+      return Array.prototype.map.call(bytes, function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+    }catch(e){
+      return (Math.random().toString(36).slice(2,10) + Math.random().toString(36).slice(2,10));
+    }
+  }
+
   function getHouseholdId(){
     var params = new URLSearchParams(window.location.search);
     var idFromUrl = params.get('id');
@@ -1002,7 +1014,7 @@ main{
 
     var id = idFromUrl || idFromStorage;
     if(!id){
-      id = Math.random().toString(36).slice(2,10);
+      id = newListId();
     }
 
     // ВАЖЛИВО: перезаписуємо localStorage лише якщо це "свій" ідентифікатор —
@@ -3030,7 +3042,7 @@ syncAddPlantDisabledState();
 
   document.getElementById('newListBtn').addEventListener('click', function(){
     if(!confirm(t('confirmNewList'))) return;
-    var newId = Math.random().toString(36).slice(2,10);
+    var newId = newListId();
     try{ localStorage.setItem('leaflog_household_id', newId); }catch(e){}
     var url = window.location.pathname + '?id=' + newId;
     window.location.href = url;

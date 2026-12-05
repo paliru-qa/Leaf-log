@@ -20,8 +20,8 @@ Findings marked **(code review)** come from reading the source and are not yet r
 | SEC-003 | Missing anti-clickjacking header | Low | ZAP | Open |
 | SEC-004 | Subresource Integrity attribute missing on external resources | Low | ZAP | Open |
 | SEC-005 | `X-Content-Type-Options` header missing | Low | ZAP | Open |
-| SEC-006 | API routes have no server-side input validation or limits | Medium | Code review | Open |
-| SEC-007 | List id has low entropy and no rate limiting | Low | Code review | Open |
+| SEC-006 | API routes have no server-side input validation or limits | Medium | Code review | Fixed in code (`/api/plants`, `/api/photo`); live check pending; rate limiting and AI routes still open |
+| SEC-007 | List id has low entropy and no rate limiting | Low | Code review | New ids fixed in code; live check pending; rate limiting still open |
 | BR-004 | AI response is inserted as raw JSON into the instructions field | Medium (functional) | Manual | Open |
 
 Checks that found no problem are listed in [Checks without findings](#checks-without-findings).
@@ -127,7 +127,7 @@ All three are fixed together by one `headers` block in `vercel.json`. A `Referre
 
 **Severity:** Medium  
 **Source:** code review of `api/plants.js`, `api/photo.js`  
-**Status:** Open, not reproduced on the live site
+**Status:** Fixed in code for `/api/plants` and `/api/photo` (branch `fix/api-validation-limits`), to be verified on the live site after deploy. Not fixed: rate limiting, validation in the AI routes.
 
 ### Summary
 The routes trust whatever the client sends. All checks live in the browser, which a request sent directly (cURL, ZAP) bypasses.
@@ -148,7 +148,14 @@ The routes trust whatever the client sends. All checks live in the browser, whic
 ### Expected Result
 - Invalid requests are rejected with 400/413 and a short generic message. Stored data is never replaced by invalid data.
 
-### Recommendation
+### Fix
+- `id`: 6–64 characters, `A-Z a-z 0-9 - _` (old 8-character ids keep working).
+- `POST /api/plants`: `plants` must be an array of up to 200 objects with a valid `id`; one plant up to 20 000 characters, the whole list up to 1 000 000; otherwise 400 or 413.
+- `POST /api/photo`: only `jpeg/png/webp` data URLs, up to 20 photos per plant, 400 000 characters each, 3 000 000 in total.
+- Invalid JSON gives 400; error responses are generic (`Storage error`), details stay in the server log.
+- Checks run before the database is touched. Covered by `tests/api-validation.spec.ts` (V1–V12).
+
+### Original recommendation
 - Validate `id` (for example `^[a-z0-9]{8,32}$`), require `plants` to be an array with a maximum count, limit field lengths and request size, and accept only image data URLs up to a fixed size.
 - Wrap all `JSON.parse` calls in `try/catch`; return generic error messages and log details server-side.
 - Add basic rate limiting for the AI routes.
@@ -159,7 +166,7 @@ The routes trust whatever the client sends. All checks live in the browser, whic
 
 **Severity:** Low  
 **Source:** code review of `index.html` (`getHouseholdId`, new list button)  
-**Status:** Open, by design with a hardening opportunity
+**Status:** New ids fixed in code (16 hex characters from `crypto.getRandomValues`), to be verified after deploy. Existing 8-character lists keep their ids. Rate limiting is still open.
 
 ### Summary
 Access to a list is by link only, so the id works as a password. New ids are produced by `Math.random().toString(36).slice(2,10)`: at most 8 characters of 36 symbols (about 2.8 × 10¹² values), generated with a non-cryptographic random source. Together with the absence of rate limiting (SEC-006) this makes guessing ids a theoretical, though slow, attack.
