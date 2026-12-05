@@ -648,6 +648,23 @@ main{
   }
 }
 
+/* ---------- Telegram reminder ---------- */
+.footer-actions .reminder-btn{ display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+.footer-actions .reminder-btn:hover .reminder-label{ text-decoration:underline; }
+.reminder-btn:focus-visible, .reminder-panel :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+.reminder-icon{ width:20px; height:20px; display:block; flex-shrink:0; }
+.reminder-panel{ background:var(--surface); border-radius:20px; max-width:460px; width:100%; padding:26px; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.18); margin:auto; }
+.reminder-panel h2{ font-size:20px; margin:0 28px 12px 0; }
+.reminder-panel p{ font-size:14px; line-height:1.5; margin:0 0 10px; }
+.reminder-panel ul{ margin:0 0 12px; padding-left:20px; font-size:14px; line-height:1.5; }
+.reminder-panel details{ margin:0 0 14px; font-size:13px; color:var(--text-muted); }
+.reminder-panel summary{ cursor:pointer; font-weight:600; color:var(--accent-dark); }
+.reminder-panel details p{ margin-top:8px; font-size:13px; }
+.reminder-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.reminder-actions a.btn-primary{ text-decoration:none; display:inline-block; }
+.reminder-status{ color:var(--text-muted); }
+.reminder-error{ color:#9a2b2b; font-weight:600; }
+
 /* ---------- Fertilizing Calendar ---------- */
 .legend{ position:relative; padding-right:64px; }
 .fertcal-trigger{
@@ -973,6 +990,16 @@ main{
   </div>
 </div>
 
+<!-- Telegram reminder (Feature 9) -->
+<div class="overlay" id="reminderOverlay" hidden>
+  <div class="reminder-panel" id="reminderPanel" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+    <button type="button" class="close-btn" id="reminderClose" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
+    <h2 id="reminderTitle"></h2>
+    <div id="reminderBody"></div>
+    <div class="reminder-actions" id="reminderActions"></div>
+  </div>
+</div>
+
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-left">
@@ -982,6 +1009,10 @@ main{
 
     <div class="footer-right">
       <div class="footer-actions">
+        <button type="button" id="reminderBtn" class="reminder-btn" aria-haspopup="dialog">
+          <img class="reminder-icon" id="reminderIcon" src="assets/icons/bell-off.png" alt="" width="20" height="20">
+          <span class="reminder-label" id="reminderLabel">Нагадування в Telegram</span>
+        </button>
         <button type="button" id="shareLinkBtn" data-i18n="copyLink">Скопіювати посилання</button>
         <button type="button" id="newListBtn" data-i18n="newList">Створити свій список</button>
       </div>
@@ -1138,7 +1169,35 @@ main{
       fertCalTrigger: 'Календар підживлення',
       fertCalTitle: 'Календар підживлення',
       fertCalHint: 'Обери дату в календарі, щоб побачити рослини.',
-      fertCalEmptyDate: 'На цю дату немає підживлень.'
+      fertCalEmptyDate: 'На цю дату немає підживлень.',
+      reminderBtnOff: 'Нагадування в Telegram',
+      reminderBtnOn: 'Нагадування увімкнено',
+      reminderTitle: 'Нагадування про полив у Telegram',
+      reminderIntro: 'Бот у Telegram надсилатиме одне коротке повідомлення вранці, коли рослинам із цього списку час пити або підживитись.',
+      reminderPoint1: 'Не частіше одного разу на день і лише тоді, коли є що робити.',
+      reminderPoint2: 'У повідомленні лише кількість рослин, без назв.',
+      reminderPoint3: 'Потрібен Telegram. Вимкнути можна тут або командою /stop у боті.',
+      reminderPrivacySummary: 'Що ми зберігаємо',
+      reminderPrivacyText: 'Для кожного підключення зберігаємо лише номер чату в Telegram, код цього списку, мову, дату підключення й дату останнього нагадування. Не зберігаємо імʼя, нік, телефон чи ваші повідомлення. Дані потрібні лише для надсилання нагадувань і не передаються нікому, крім Telegram, який доставляє повідомлення (лише кількість рослин). Підключення видаляється, коли ви вимикаєте нагадування тут, надсилаєте /stop або блокуєте бота.',
+      reminderContinue: 'Продовжити',
+      reminderCancel: 'Скасувати',
+      reminderWaitTitle: 'Підтвердіть у Telegram',
+      reminderWaitText: 'Відкрийте бота й натисніть Start. Це вікно саме оновиться, коли підключення завершиться.',
+      reminderOpenTelegram: 'Відкрити Telegram',
+      reminderWaiting: 'Чекаємо підтвердження…',
+      reminderDoneTitle: 'Готово',
+      reminderDoneText: 'Нагадування увімкнено для цього списку.',
+      reminderOnTitle: 'Нагадування увімкнено',
+      reminderOnText: 'Бот надсилатиме нагадування для цього списку. Вимкнути можна тут або командою /stop у боті.',
+      reminderTurnOff: 'Вимкнути нагадування',
+      reminderOffDone: 'Нагадування вимкнено.',
+      reminderClose: 'Закрити',
+      reminderExpired: 'Посилання застаріло.',
+      reminderTryAgain: 'Спробувати ще раз',
+      reminderErrRate: 'Забагато спроб. Спробуйте пізніше.',
+      reminderErrNoList: 'Спершу додайте хоча б одну рослину в цей список.',
+      reminderErrLimit: 'До цього списку вже підключено забагато чатів.',
+      reminderErrGeneric: 'Не вдалося. Спробуйте ще раз пізніше.'
     },
     en: {
       addPlantAria: 'Add plant',
@@ -1239,7 +1298,35 @@ main{
       fertCalTrigger: 'Fertilizing Calendar',
       fertCalTitle: 'Fertilizing Calendar',
       fertCalHint: 'Select a date on the calendar to see plants.',
-      fertCalEmptyDate: 'No fertilizing on this date.'
+      fertCalEmptyDate: 'No fertilizing on this date.',
+      reminderBtnOff: 'Telegram reminders',
+      reminderBtnOn: 'Reminders on',
+      reminderTitle: 'Watering reminders in Telegram',
+      reminderIntro: 'A Telegram bot will send one short message in the morning when plants in this list need water or fertilizer.',
+      reminderPoint1: 'At most once a day, and only when there is something to do.',
+      reminderPoint2: 'The message has only the number of plants, no names.',
+      reminderPoint3: 'Needs Telegram. Turn off here or with /stop in the bot.',
+      reminderPrivacySummary: 'What we store',
+      reminderPrivacyText: 'For each connection we store only the Telegram chat number, this list\'s code, the language, the connection date and the date of the last reminder. We do not store your name, username, phone number or your messages. The data is used only to send reminders and is not shared with anyone except Telegram, which delivers the message (the number of plants only). The connection is deleted when you turn reminders off here, send /stop or block the bot.',
+      reminderContinue: 'Continue',
+      reminderCancel: 'Cancel',
+      reminderWaitTitle: 'Confirm in Telegram',
+      reminderWaitText: 'Open the bot and press Start. This window updates by itself when the connection is done.',
+      reminderOpenTelegram: 'Open Telegram',
+      reminderWaiting: 'Waiting for confirmation…',
+      reminderDoneTitle: 'Done',
+      reminderDoneText: 'Reminders are on for this list.',
+      reminderOnTitle: 'Reminders are on',
+      reminderOnText: 'The bot will send reminders for this list. Turn off here or with /stop in the bot.',
+      reminderTurnOff: 'Turn off reminders',
+      reminderOffDone: 'Reminders are off.',
+      reminderClose: 'Close',
+      reminderExpired: 'The link has expired.',
+      reminderTryAgain: 'Try again',
+      reminderErrRate: 'Too many attempts. Try again later.',
+      reminderErrNoList: 'Add at least one plant to this list first.',
+      reminderErrLimit: 'Too many chats are already connected to this list.',
+      reminderErrGeneric: 'Something went wrong. Try again later.'
     }
   };
 
@@ -1312,6 +1399,7 @@ main{
       if(cp) renderCompare(cp);
     }
     if(fertCalOpen) fertCalRender();
+    if(typeof reminderRefresh === 'function') reminderRefresh();
   }
 
   var plants = [];
@@ -3039,6 +3127,228 @@ syncAddPlantDisabledState();
       prompt(t('promptCopyManually'), url);
     }
   });
+
+
+  // ---------- Нагадування в Telegram (Feature 9, PN-*) ----------
+  // Стан «увімкнено» зберігається в цьому браузері для цього списку (PN-006):
+  // у localStorage лежить токен вимкнення. Саме підключення зберігається на сервері.
+  var REMINDER_KEY = 'leaflog_reminder_' + HOUSEHOLD_ID;
+  var TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
+  var reminderToken = null;
+  try{
+    var storedToken = localStorage.getItem(REMINDER_KEY);
+    if(storedToken && TOKEN_RE.test(storedToken)) reminderToken = storedToken;
+  }catch(e){}
+
+  var reminderBtn = document.getElementById('reminderBtn');
+  var reminderOverlay = document.getElementById('reminderOverlay');
+  var reminderPanel = document.getElementById('reminderPanel');
+  var reminderTitleEl = document.getElementById('reminderTitle');
+  var reminderBody = document.getElementById('reminderBody');
+  var reminderActions = document.getElementById('reminderActions');
+  var reminderPending = null;   // {code, token, botUrl} поки чекаємо Start у боті
+  var reminderTimer = null;
+  var reminderView = 'explain';
+  var reminderBusy = false;
+
+  function reminderStorePut(token){
+    reminderToken = token;
+    try{ localStorage.setItem(REMINDER_KEY, token); }catch(e){}
+  }
+  function reminderStoreClear(){
+    reminderToken = null;
+    try{ localStorage.removeItem(REMINDER_KEY); }catch(e){}
+  }
+
+  function reminderRenderButton(){
+    var on = !!reminderToken;
+    var label = t(on ? 'reminderBtnOn' : 'reminderBtnOff');
+    document.getElementById('reminderLabel').textContent = label;
+    document.getElementById('reminderIcon').setAttribute('src', 'assets/icons/' + (on ? 'bell-on.png' : 'bell-off.png'));
+    reminderBtn.setAttribute('title', label);
+    reminderBtn.setAttribute('aria-label', label);
+  }
+
+  function rEl(tag, text, cls){
+    var e = document.createElement(tag);
+    if(text !== undefined && text !== null) e.textContent = text;
+    if(cls) e.className = cls;
+    return e;
+  }
+  function rButton(key, cls, handler){
+    var b = rEl('button', t(key), cls);
+    b.type = 'button';
+    b.addEventListener('click', handler);
+    return b;
+  }
+
+  // Малює потрібний вигляд вікна. Весь текст вставляється через textContent.
+  function reminderShow(view, extra){
+    reminderView = view;
+    reminderBody.textContent = '';
+    reminderActions.textContent = '';
+    var closeBtn = function(key){ return rButton(key || 'reminderClose', 'btn-secondary', reminderCloseDialog); };
+
+    if(view === 'explain'){
+      reminderTitleEl.textContent = t('reminderTitle');
+      reminderBody.appendChild(rEl('p', t('reminderIntro')));
+      var ul = rEl('ul');
+      ['reminderPoint1','reminderPoint2','reminderPoint3'].forEach(function(k){ ul.appendChild(rEl('li', t(k))); });
+      reminderBody.appendChild(ul);
+      var det = rEl('details');
+      det.appendChild(rEl('summary', t('reminderPrivacySummary')));
+      det.appendChild(rEl('p', t('reminderPrivacyText')));
+      reminderBody.appendChild(det);
+      if(extra) reminderBody.appendChild(rEl('p', extra, 'reminder-error'));
+      reminderActions.appendChild(rButton('reminderContinue', 'btn-primary', reminderStart));
+      reminderActions.appendChild(closeBtn('reminderCancel'));
+    } else if(view === 'waiting'){
+      reminderTitleEl.textContent = t('reminderWaitTitle');
+      reminderBody.appendChild(rEl('p', t('reminderWaitText')));
+      reminderBody.appendChild(rEl('p', t('reminderWaiting'), 'reminder-status'));
+      var a = rEl('a', t('reminderOpenTelegram'), 'btn-primary');
+      a.href = reminderPending.botUrl;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      reminderActions.appendChild(a);
+      reminderActions.appendChild(closeBtn('reminderCancel'));
+    } else if(view === 'done'){
+      reminderTitleEl.textContent = t('reminderDoneTitle');
+      reminderBody.appendChild(rEl('p', t('reminderDoneText')));
+      reminderActions.appendChild(closeBtn());
+    } else if(view === 'on'){
+      reminderTitleEl.textContent = t('reminderOnTitle');
+      reminderBody.appendChild(rEl('p', t('reminderOnText')));
+      if(extra) reminderBody.appendChild(rEl('p', extra, 'reminder-error'));
+      reminderActions.appendChild(rButton('reminderTurnOff', 'btn-primary', reminderTurnOff));
+      reminderActions.appendChild(closeBtn());
+    } else if(view === 'offdone'){
+      reminderTitleEl.textContent = t('reminderOffDone');
+      reminderActions.appendChild(closeBtn());
+    } else if(view === 'expired'){
+      reminderTitleEl.textContent = t('reminderTitle');
+      reminderBody.appendChild(rEl('p', t('reminderExpired'), 'reminder-error'));
+      reminderActions.appendChild(rButton('reminderTryAgain', 'btn-primary', function(){ reminderShow('explain'); }));
+      reminderActions.appendChild(closeBtn());
+    }
+    var first = reminderActions.querySelector('button, a');
+    if(first && !reminderOverlay.hidden) first.focus();
+  }
+
+  function reminderRefresh(){
+    reminderRenderButton();
+    if(!reminderOverlay.hidden) reminderShow(reminderView);
+  }
+
+  function reminderStopPolling(){
+    if(reminderTimer){ clearInterval(reminderTimer); reminderTimer = null; }
+  }
+
+  function reminderOpenDialog(){
+    reminderOverlay.hidden = false;
+    reminderShow(reminderToken ? 'on' : 'explain');
+  }
+  function reminderCloseDialog(){
+    reminderStopPolling();
+    reminderPending = null;
+    reminderOverlay.hidden = true;
+    reminderBtn.focus();
+  }
+
+  // PN-003/004: код просимо лише після підтвердження користувача
+  async function reminderStart(){
+    if(reminderBusy) return;
+    reminderBusy = true;
+    try{
+      var r = await fetch('/api/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'request-code', id: HOUSEHOLD_ID, lang: currentLang })
+      });
+      if(r.status === 429) return reminderShow('explain', t('reminderErrRate'));
+      if(r.status === 404) return reminderShow('explain', t('reminderErrNoList'));
+      if(r.status === 409) return reminderShow('explain', t('reminderErrLimit'));
+      if(!r.ok) return reminderShow('explain', t('reminderErrGeneric'));
+      var data = await r.json();
+      if(!data || !TOKEN_RE.test(data.code || '') || !TOKEN_RE.test(data.token || '') ||
+         typeof data.botUrl !== 'string' || data.botUrl.indexOf('https://t.me/') !== 0){
+        return reminderShow('explain', t('reminderErrGeneric'));
+      }
+      reminderPending = { code: data.code, token: data.token, botUrl: data.botUrl };
+      reminderShow('waiting');
+      reminderStopPolling();
+      reminderTimer = setInterval(reminderCheck, 3000);
+    }catch(e){
+      reminderShow('explain', t('reminderErrGeneric'));
+    }finally{
+      reminderBusy = false;
+    }
+  }
+
+  // PN-006: перевіряємо, чи створено підключення (поки вікно відкрите й коли користувач повертається на сторінку)
+  async function reminderCheck(){
+    if(!reminderPending || reminderOverlay.hidden) return;
+    var pending = reminderPending;
+    try{
+      var r = await fetch('/api/reminders?code=' + encodeURIComponent(pending.code));
+      if(!r.ok || reminderPending !== pending) return;
+      var data = await r.json();
+      if(data.status === 'linked'){
+        reminderStopPolling();
+        reminderPending = null;
+        reminderStorePut(pending.token);
+        reminderRenderButton();
+        reminderShow('done');
+      }else if(data.status === 'expired'){
+        reminderStopPolling();
+        reminderPending = null;
+        reminderShow('expired');
+      }
+    }catch(e){}
+  }
+
+  async function reminderTurnOff(){
+    if(reminderBusy || !reminderToken) return;
+    reminderBusy = true;
+    try{
+      var r = await fetch('/api/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'off', id: HOUSEHOLD_ID, token: reminderToken })
+      });
+      // 403: підключення вже немає на сервері (наприклад, /stop у боті) — стан у браузері теж скидаємо
+      if(r.ok || r.status === 403){
+        reminderStoreClear();
+        reminderRenderButton();
+        reminderShow('offdone');
+      }else{
+        reminderShow('on', t('reminderErrGeneric'));
+      }
+    }catch(e){
+      reminderShow('on', t('reminderErrGeneric'));
+    }finally{
+      reminderBusy = false;
+    }
+  }
+
+  reminderBtn.addEventListener('click', reminderOpenDialog);
+  document.getElementById('reminderClose').addEventListener('click', reminderCloseDialog);
+  var reminderMouseDownOnBackdrop = false;
+  reminderOverlay.addEventListener('mousedown', function(e){ reminderMouseDownOnBackdrop = (e.target === reminderOverlay); });
+  reminderOverlay.addEventListener('click', function(e){ if(e.target === reminderOverlay && reminderMouseDownOnBackdrop) reminderCloseDialog(); });
+  window.addEventListener('focus', reminderCheck);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) reminderCheck(); });
+  // Клавіатура: Escape закриває вікно, Tab не виходить за межі вікна
+  reminderOverlay.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ e.stopPropagation(); reminderCloseDialog(); return; }
+    if(e.key !== 'Tab') return;
+    var items = reminderPanel.querySelectorAll('button, a[href], summary');
+    if(!items.length) return;
+    var firstEl = items[0], lastEl = items[items.length - 1];
+    if(e.shiftKey && document.activeElement === firstEl){ e.preventDefault(); lastEl.focus(); }
+    else if(!e.shiftKey && document.activeElement === lastEl){ e.preventDefault(); firstEl.focus(); }
+  });
+  reminderRenderButton();
 
   document.getElementById('newListBtn').addEventListener('click', function(){
     if(!confirm(t('confirmNewList'))) return;

@@ -75,6 +75,15 @@ export class FakeBackend {
   /** Requests to /api/diagnose and /api/generate-instructions. */
   aiRequests: string[] = [];
   photoDeletes: string[] = [];
+  /** Requests to /api/reminders (Telegram reminder), in the order received. */
+  reminderRequests: { method: string; query: string; body: any }[] = [];
+  /** What the mocked /api/reminders answers. Tests change these values. */
+  reminder = {
+    requestStatus: 200,
+    codeStatus: 'pending' as 'pending' | 'linked' | 'expired',
+    offStatus: 200,
+    botUrl: `https://t.me/leaflog_reminder_bot?start=${'c'.repeat(32)}`,
+  };
 
   seed(listId: string, plants: Plant[]) {
     this.lists.set(listId, structuredClone(plants));
@@ -122,6 +131,20 @@ export class FakeBackend {
       const key = `${body.id}:${body.plantId}`;
       if (body.photo) this.photos.set(key, body.photo);
       else this.photos.delete(key);
+      return route.fulfill({ json: { ok: true } });
+    });
+
+    await page.route('**/api/reminders**', async (route) => {
+      const req = route.request();
+      const url = new URL(req.url());
+      const body = req.method() === 'POST' ? req.postDataJSON() : null;
+      this.reminderRequests.push({ method: req.method(), query: url.search, body });
+      if (req.method() === 'GET') return route.fulfill({ json: { status: this.reminder.codeStatus } });
+      if (body?.action === 'request-code') {
+        if (this.reminder.requestStatus !== 200) return route.fulfill({ status: this.reminder.requestStatus, json: { error: 'mocked' } });
+        return route.fulfill({ json: { code: 'c'.repeat(32), token: 't'.repeat(32), botUrl: this.reminder.botUrl } });
+      }
+      if (this.reminder.offStatus !== 200) return route.fulfill({ status: this.reminder.offStatus, json: { error: 'mocked' } });
       return route.fulfill({ json: { ok: true } });
     });
 
@@ -188,6 +211,12 @@ export class LeafLog {
   readonly popoverOk = () => this.page.locator('#datePopoverConfirm');
 
   // --- bulk
+  // --- Telegram reminder (footer control and dialog)
+  readonly reminderButton = () => this.page.locator('#reminderBtn');
+  readonly reminderIcon = () => this.page.locator('#reminderIcon');
+  readonly reminderDialog = () => this.page.getByRole('dialog');
+  readonly reminderOverlay = () => this.page.locator('#reminderOverlay');
+
   readonly bulkBar = () => this.page.locator('#bulkBar');
   readonly bulkCount = () => this.page.locator('#bulkCount');
   readonly undoToast = () => this.page.locator('#undoToast');
