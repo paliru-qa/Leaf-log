@@ -189,15 +189,12 @@ input,textarea{ font-family:'Manrope', sans-serif; }
 
 .lang-switcher:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
-/* Ширина кнопок не залежить від мови: беремо ширшу (українську) версію,
-   щоб при зміні мови ряд кнопок не стрибав */
-#bulkToggle{ min-width:143px; padding-left:20px; justify-content:center; }
-#selectAllBtn{ min-width:117px; }
-#reorderToggle{ min-width:146px; padding-left:20px; justify-content:center; }
-@media(min-width:761px){
-  #addPlantBtn{ min-width:150px; justify-content:center; }
-  #caretakerToggle{ min-width:178px; justify-content:center; }
-}
+/* Ширина кнопок не залежить від мови і від шрифту системи: у підпис додається
+   невидимий текст іншої мови (data-sizer-text), тому кнопка завжди має ширину довшого підпису */
+[data-sizer-text]{ display:inline-flex; flex-direction:column; align-items:center; }
+[data-sizer-text]::after{ content:attr(data-sizer-text); display:block; height:0; overflow:hidden; visibility:hidden; white-space:nowrap; pointer-events:none; }
+#bulkToggle, #reorderToggle{ padding-left:20px; justify-content:center; }
+#selectAllBtn, #addPlantBtn, #caretakerToggle{ justify-content:center; }
 
 .btn-primary{
   background:var(--accent);
@@ -774,7 +771,7 @@ main{
     <div class="topbar-row-side topbar-row-side-left">
       <button type="button" class="mode-toggle" id="caretakerToggle" data-i18n-aria="modeCaretakerAria" aria-label="Режим доглядача">
         <img class="caretaker-toggle-icon" src="assets/icons/caretaker-mode.png" alt="">
-        <span class="mt-label" data-i18n="modeCaretaker">Режим доглядача</span>
+        <span class="mt-label" data-i18n="modeCaretaker" data-sizer>Режим доглядача</span>
       </button>
     </div>
 
@@ -794,16 +791,16 @@ main{
       </select>
       <button type="button" class="btn-primary add-plant-btn add-plant-btn-header" id="addPlantBtn" data-i18n-aria="addPlantAria" aria-label="Нова рослина">
         <img class="add-plant-btn-icon" src="assets/icons/add-plant-mobile-white.png" alt="">
-        <span class="add-plant-btn-label" data-i18n="addPlant">Нова рослина</span>
+        <span class="add-plant-btn-label" data-i18n="addPlant" data-sizer>Нова рослина</span>
       </button>
     </div>
   </div>
 
   <div class="topbar-row topbar-row-2">
     <div class="topbar-actions">
-      <button type="button" class="mode-toggle" id="bulkToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeBulk">Відмітити кілька</span></button>
-      <button type="button" class="mode-toggle" id="selectAllBtn" data-i18n="selectAll">Відмітити всі</button>
-      <button type="button" class="mode-toggle" id="reorderToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeReorder">Змінити порядок</span></button>
+      <button type="button" class="mode-toggle" id="bulkToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeBulk" data-sizer>Відмітити кілька</span></button>
+      <button type="button" class="mode-toggle" id="selectAllBtn"><span class="mt-label" data-i18n="selectAll" data-sizer>Відмітити всі</span></button>
+      <button type="button" class="mode-toggle" id="reorderToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeReorder" data-sizer>Змінити порядок</span></button>
     </div>
   </div>
 </div>
@@ -1390,6 +1387,12 @@ main{
   function applyStaticI18n(){
     document.querySelectorAll('[data-i18n]').forEach(function(el){
       el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    // Невидимий підпис іншою мовою: ширина кнопки не залежить від мови (див. [data-sizer-text])
+    var otherDict = I18N[currentLang === 'uk' ? 'en' : 'uk'];
+    document.querySelectorAll('[data-sizer]').forEach(function(el){
+      var other = otherDict[el.getAttribute('data-i18n')];
+      if(other !== undefined) el.setAttribute('data-sizer-text', other);
     });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
       el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
