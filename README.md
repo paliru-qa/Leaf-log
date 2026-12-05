@@ -164,7 +164,7 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 │   ├── Feature_Requirements_v2.1.md         # status filters, fertilizing calendar, reorder
 │   ├── Feature_Requirements_v3.0.md         # Select All
 │   ├── Feature_Requirements_v3.1.md         # English version of plant name and instructions
-│   ├── Feature_Requirements_v3.2.md         # Daily watering reminder (Web Push), planned
+│   ├── Feature_Requirements_v3.2.md         # Daily watering reminder (Telegram bot), planned
 │   ├── Test_Plan.md                         # v2.3
 │   ├── Check_List.md                        # v2.3
 │   ├── Bug_reports.md
