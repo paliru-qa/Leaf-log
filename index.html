@@ -195,9 +195,9 @@ input,textarea{ font-family:'Manrope', sans-serif; }
 
 /* Ширина кнопок не залежить від мови: беремо ширшу (українську) версію,
    щоб при зміні мови ряд кнопок не стрибав */
-#bulkToggle{ min-width:153px; justify-content:center; }
+#bulkToggle{ min-width:143px; padding-left:20px; justify-content:center; }
 #selectAllBtn{ min-width:117px; }
-#reorderToggle{ min-width:156px; justify-content:center; }
+#reorderToggle{ min-width:146px; padding-left:20px; justify-content:center; }
 @media(min-width:761px){
   #addPlantBtn{ min-width:150px; justify-content:center; }
   #caretakerToggle{ min-width:178px; justify-content:center; }
@@ -239,6 +239,9 @@ input,textarea{ font-family:'Manrope', sans-serif; }
   color:var(--accent-dark);
 }
 
+/* Галочка режиму лежить у лівому відступі кнопки й не додає ширини тексту */
+.mode-toggle{ position:relative; }
+.mode-toggle .mt-check{ position:absolute; left:4px; top:50%; transform:translateY(-50%); width:auto; font-size:12px; }
 .mt-check{
   display:inline-block;
   width:1em;
