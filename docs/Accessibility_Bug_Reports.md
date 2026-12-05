@@ -95,7 +95,7 @@ Images in the plant gallery and in the photo comparison have no `alt` attribute.
 ### Steps to Reproduce
 1. Open a plant that has two or more photos.
 2. Inspect the gallery thumbnails (`.gthumb > img`) and the active photo.
-3. Click **"Порівняти"** and inspect the images in `.compare-col`.
+3. Click **"Порівняти фото до/після"** and inspect the images in `.compare-col`.
 
 ### Actual Result
 - 2 images in the detail and 4 in the comparison have no `alt` (axe rule `image-alt`, critical)
