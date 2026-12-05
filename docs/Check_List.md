@@ -1,11 +1,11 @@
 # Checklist
 ## LeafLOG Web Application
 
-**Version:** 2.3  
+**Version:** 2.4  
 **Status:** Draft  
 **Application Under Test:** LeafLOG  
 **Test Environment URL:** https://leaf-log-six.vercel.app/?id=rycu0sei  
-**Reference Documents:** Functional Requirements v2.0, Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1 (planned feature, Feature 8)
+**Reference Documents:** Functional Requirements v2.0, Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1 (planned feature, Feature 8), Feature Requirements v3.2 (planned feature, Feature 9)
 
 ---
 
@@ -480,7 +480,69 @@
 
 ---
 
-## 25. Non-Functional / General Checks
+## 25. Daily Watering Reminder in a Telegram Bot
+
+*Planned feature (Feature Requirements v3.2, `PN-*`). Check after implementation, on the test deployment with a test bot.*
+
+**Footer control and linking**
+- [ ] Footer shows a bell control in the "off" state when no Link exists for the opened list
+- [ ] Control has an accessible name and tooltip in both languages
+- [ ] Activating it shows the explanation first (what is sent, once a day, counts only, Telegram needed, how to turn off, privacy note link)
+- [ ] No link code is created until the user continues
+- [ ] Continue opens the bot with a code; Start creates the Link and the bot confirms in the stored language
+- [ ] App shows "on" after linking
+- [ ] Expired, used, unknown and malformed codes are rejected with the "link expired" message and create no Link
+- [ ] Same chat and list linked twice gives one Link
+- [ ] The same chat can be linked to several lists up to the limit; extra lists are rejected
+- [ ] The app does not ask again after the user declined or turned reminders off
+
+**Turning off**
+- [ ] Turn off from the footer deletes the Link; bot sends "Reminders are off."
+- [ ] `/stop` deletes all Links of the chat
+- [ ] `/help` and unknown text return the help message; group chats are ignored
+- [ ] After turning off, the next daily run sends nothing
+- [ ] Another browser shows "off" for a linked list; turning off there is possible only with `/stop` (KL-PN-07)
+
+**Daily run and message**
+- [ ] W=3, F=2 gives one message with the "both" text
+- [ ] W=3, F=0 gives the "water only" text
+- [ ] W=0, F=2 gives the "fertilizer only" text
+- [ ] W=0, F=0, an empty list, or a deleted list sends nothing
+- [ ] Numbers 0, 1, 2, 4, 5, 11, 12, 21 have correct grammar in Ukrainian and English
+- [ ] A plant watered before the run is not counted
+- [ ] A plant with fertilizing disabled is never counted in F
+- [ ] "Today" is the Kyiv date (check around midnight Kyiv time)
+- [ ] Running the job twice on the same day sends one message per Link
+- [ ] Message language equals the UI language at link time, even after the UI language changes
+- [ ] Message has no plant names, no emoji, no other links
+- [ ] "Open LeafLOG" opens the correct list with current data
+
+**Privacy**
+- [ ] Stored Link has only chat id, list id, language, creation date, last reminder date, turn-off token hash
+- [ ] No Telegram name, username or phone number is stored
+- [ ] Privacy note is available in both languages and matches what is stored
+
+**Security**
+- [ ] Webhook without the secret header returns 401 and changes nothing
+- [ ] Job endpoint without the job secret returns 401 and sends nothing
+- [ ] Knowing only the list URL does not allow turning off or removing a Link
+- [ ] Invalid list id, malformed code and oversized body are rejected
+- [ ] Rate limits for code requests and bot messages work
+- [ ] Error responses and bot replies show no internal details
+- [ ] Bot token and secrets are not present in the repository or in client code
+
+**Resilience and other features**
+- [ ] Bot blocked or chat missing: Links of that chat are deleted, other chats still get reminders
+- [ ] One failed send does not stop the run
+- [ ] Core flows work as before with reminders on, off, and with Telegram unreachable
+
+**UI and accessibility**
+- [ ] Footer control does not shift the footer layout on mobile and desktop
+- [ ] Control works with the keyboard, has visible focus, and the state is announced by a screen reader
+
+---
+
+## 26. Non-Functional / General Checks
 
 - [ ] App is usable in modern desktop browser
 - [ ] App is usable in mobile browser
@@ -494,7 +556,7 @@
 
 ---
 
-## 26. Regression Focus Areas
+## 27. Regression Focus Areas
 
 - [ ] Add/edit/delete plant regression
 - [ ] Watering status regression (two-state: Watered / Water)
@@ -511,3 +573,4 @@
 - [ ] Shared list persistence regression
 - [ ] Detail view open/close regression
 - [ ] English version of plant name and instructions regression (display fallback, form saving, preservation on other saves)
+- [ ] Telegram reminder regression (linking, turn off, daily counts and text, language, one per day, security checks)

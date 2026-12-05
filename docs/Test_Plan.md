@@ -1,11 +1,11 @@
 # Test Plan
 ## LeafLOG Web Application
 
-**Version:** 2.3  
+**Version:** 2.4  
 **Status:** Draft  
 **Application Under Test:** LeafLOG  
 **Test Environment URL:** https://leaf-log-six.vercel.app/?id=rycu0sei  
-**Reference Documents:** Functional Requirements v2.0, Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1 (planned feature, Feature 8)  
+**Reference Documents:** Functional Requirements v2.0, Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1 (planned feature, Feature 8), Feature Requirements v3.2 (planned feature, Feature 9)  
 **Test Basis:** Reverse-engineered implemented behavior from live application UI
 
 ---
@@ -181,13 +181,25 @@ The following functional areas are included in test scope:
     - English fields preserved by every other save (care actions, bulk, Caretaker, reorder, reload)
     - shared list: English version visible to every session
 
+21. **Daily Watering Reminder in a Telegram Bot** *(planned feature, Feature Requirements v3.2; test after implementation)*
+    - footer bell control: off/on state per opened list, explanation before linking, no code created before the user continues
+    - linking through the bot: one-time code (single use, 10 minutes), `/start <code>`, confirmation in the stored language, no duplicate Link for the same chat and list
+    - turning reminders off from the app and with `/stop`; `/help`, unknown text, group chats
+    - daily job: which plants are counted (watering and fertilizing due rules shared with the app, fertilizing disabled never counted), nothing sent when nothing is due
+    - message text for the three cases (both, water only, fertilizer only) in Ukrainian and English, number grammar boundaries (0, 1, 2, 4, 5, 11, 12, 21)
+    - at most one reminder per Link per day; language fixed at link time; "Open LeafLOG" button opens the right list
+    - privacy: stored Link data, counts only in the message, no plant names
+    - security: webhook secret header, job secret, turn-off token, input validation, rate limits, link limits, no internal details in errors
+    - resilience: bot blocked (403) or chat missing deletes the Links, one failed chat does not stop the others, Telegram unreachable does not affect the rest of the app
+    - accessibility of the footer control (keyboard, accessible name, announced state)
+
 ### 3.2 Out of Scope
 
 The following items are out of scope for this test cycle because they are not part of the current implementation:
 
 - user registration / login / authentication;
 - role-based authorization;
-- notifications / reminders;
+- notifications / reminders other than the Telegram reminder described in Feature Requirements v3.2 (not covered until it is implemented): browser push, e-mail, snooze, user-selected time, time zones;
 - real-time synchronization;
 - conflict detection and merge resolution;
 - plant history timeline;
@@ -237,7 +249,8 @@ The following items will be tested:
 - AI-assisted instruction generation;
 - AI question-answer flow;
 - shared access limitations;
-- English version of plant name and care instructions (after implementation).
+- English version of plant name and care instructions (after implementation);
+- daily watering reminder in a Telegram bot (after implementation).
 
 ### 5.2 UI/UX Behavior
 - visibility and hiding of controls depending on mode;
@@ -253,7 +266,8 @@ The following items will be tested:
 - discard behavior after closing form without save;
 - session-scoped undo limitation;
 - selected language persistence;
-- persistence of `nameEn` / `instructionsEn` after save, reload and unrelated plant updates.
+- persistence of `nameEn` / `instructionsEn` after save, reload and unrelated plant updates;
+- Telegram reminder state: "on" is remembered per browser and list (Feature Requirements v3.2, PN-006); the Link itself is stored on the server.
 
 ---
 
@@ -296,7 +310,7 @@ The following test design techniques will be applied where relevant:
 - exploratory scenario-based testing.
 
 ### 7.3 Testing Strategy
-Testing will be executed module by module using Functional Requirements v2.0 (content version 2.1), Feature Requirements v1.2, Feature Requirements v2.1, and Feature Requirements v3.1 as the baseline.  
+Testing will be executed module by module using Functional Requirements v2.0 (content version 2.1), Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1, and Feature Requirements v3.2 as the baseline.  
 For each functional area, testing will cover:
 
 - positive flows;
@@ -456,6 +470,7 @@ The following areas should be checked across the listed viewport sizes:
 - Mobile testing may be performed on real devices or browser emulation, depending on availability.
 - Cross-browser coverage in this test cycle is limited to the primary browsers available for execution.
 - The AI backend (Groq) model configuration may change between test cycles; confirm the currently configured model(s) before executing AI-related scenarios.
+- Reminder tests (Feature 9) need a separate Telegram test bot and a separate test deployment with its own database and secrets, never the production bot or data. The daily job is triggered manually with the job secret, so the test does not wait for 07:00 UTC. Date-dependent cases use plants whose dates are set relative to the current Kyiv date.
 
 ---
 
@@ -503,6 +518,15 @@ Example test data set:
 - AI requests executed in both Ukrainian and English UI language
 - instruction generation from the Edit form in English UI, with and without existing instructions (overwrite confirmation)
 
+### 13.4 Reminder Test Data (Feature 9)
+- lists with counts of due plants W (water) / F (fertilizer): 3/2, 3/0, 0/2, 0/0, and boundary values 1, 2, 4, 5, 11, 12, 21 for each number
+- plant with fertilizing disabled and an overdue date (must never be counted in F)
+- plant watered today before the job run (must not be counted)
+- empty list and a list id that no longer exists
+- Telegram accounts: one with Ukrainian and one with English link; one chat that blocks the bot; a group chat
+- link codes: valid, expired (older than 10 minutes), already used, unknown, malformed
+- requests without the webhook secret header / without the job secret; oversized body; invalid list id format
+
 ---
 
 ## 14. Roles and Responsibilities
@@ -523,8 +547,9 @@ The expected QA deliverables for this project are:
 - Feature Requirements v1.2
 - Feature Requirements v2.1
 - Feature Requirements v3.1
-- Test Plan v2.3
-- Checklist v2.3
+- Feature Requirements v3.2
+- Test Plan v2.4
+- Checklist v2.4
 - Detailed Test Cases (updated)
 - Bug Reports / Known Issues
 - Test Summary Report
@@ -573,10 +598,13 @@ Suggested priority model:
 - AI endpoints may fail intermittently, including transient empty responses from reasoning models;
 - image upload success may vary depending on file size and backend constraints;
 - live environment may change while documentation is being prepared;
-- AI backend model availability may change (e.g. provider deprecating a model), affecting AI-dependent scenarios.
+- AI backend model availability may change (e.g. provider deprecating a model), affecting AI-dependent scenarios;
+- reminder delivery depends on Telegram and on the scheduled job of the hosting plan, whose exact run minute is not guaranteed (KL-PN-02, KL-PN-03); a missing message is not automatically a defect and must be checked against the job log first;
+- the rules for "plant is due" exist in the browser and on the server (KL-PN-05); they may drift apart after a change, so regression of both is needed;
+- reminder tests touch real Telegram accounts: use test accounts only, and never real user data.
 
 ### 17.2 Assumptions
-- the current Functional Requirements v2.0 and Feature Requirements v1.2 / v2.1 correctly reflect implemented behavior; Feature Requirements v3.1 describes a feature that is not live until it is released;
+- the current Functional Requirements v2.0 and Feature Requirements v1.2 / v2.1 correctly reflect implemented behavior; Feature Requirements v3.1 and v3.2 describe features that are not live until they are released; the security prerequisite PN-410 (validation and limits) is merged before Feature 9 is tested;
 - the provided test URL remains accessible during the test cycle;
 - browser-native date input behavior is acceptable if functionally consistent with requirements;
 - AI correctness is evaluated only from integration/behavior perspective, not botanical accuracy;
@@ -598,6 +626,7 @@ Testing shall be traceable to:
 - Fertilizing Calendar Requirements (`FC-*`)
 - Reorder Mode Update Requirements (`RF-*`)
 - Localized Content Requirements (`LC-*`, `AC-LC-*`, Feature Requirements v3.1)
+- Reminder Requirements (`PN-*`, `AC-PN-*`, `KL-PN-*`, Feature Requirements v3.2)
 
 Each checklist item and test case should reference related requirement IDs where applicable.
 
@@ -659,6 +688,23 @@ The following high-level scenarios shall be covered:
 50. Generate instructions with AI in the English Edit form, confirm the overwrite prompt, and validate the result is English and saved as the English version.
 51. Perform care actions (single, Caretaker, bulk), reorder, and reload, then validate the English version is still there.
 52. Open the same list in a second session and validate it shows the English version after refresh.
+53. With reminders off, activate the footer bell and validate the explanation is shown and no link code is created until the user continues (AC-PN-01).
+54. Continue, open the bot with the code, press Start, and validate the Link is created, the bot confirms in the stored language, and the app shows "on" (AC-PN-02).
+55. Use an expired, used, unknown and malformed code, and validate the bot answers "link expired" and creates no Link; press Start twice for the same chat and list and validate there is no duplicate (AC-PN-03, AC-PN-04).
+56. Turn reminders off in the app and with `/stop`, run the daily job, and validate nothing is sent (AC-PN-05).
+57. Run the daily job for lists with W/F = 3/2, 3/0, 0/2, 0/0 and validate the text and that nothing is sent when nothing is due (AC-PN-06).
+58. Validate the number grammar for 0, 1, 2, 4, 5, 11, 12, 21 in Ukrainian and English (AC-PN-07).
+59. Water a plant before the run, and disable fertilizing for an overdue plant, and validate the counts (AC-PN-08).
+60. Run the job twice on the same day and validate one reminder per Link (AC-PN-09).
+61. Link in one language, switch the UI language, and validate the reminder language does not change (AC-PN-10).
+62. Open "Open LeafLOG" from the reminder and validate the correct list with current data (AC-PN-11).
+63. Call the webhook and the job endpoint without secrets, and validate 401 with no changes and nothing sent (AC-PN-12).
+64. Knowing only the list URL, try to turn off or remove a Link; send invalid list id, malformed code, oversized body, and exceed the Link limits; validate all are rejected (AC-PN-13).
+65. Block the bot from a test chat, run the job, and validate the Links of that chat are deleted and other chats still get their reminders (AC-PN-14).
+66. Inspect the stored Link and the message and validate no excluded data and no plant names (AC-PN-15).
+67. Send a command in a group chat, unknown text, `/help` in a private chat, and validate the replies (AC-PN-16).
+68. With reminders on, off, and with Telegram unreachable, run the core flows (add, edit, care actions, filters, language) and validate nothing else changed (AC-PN-17).
+69. Check the footer control with keyboard and screen reader, and on mobile and desktop widths without layout shift (PN-501, PN-502).
 
 ---
 
