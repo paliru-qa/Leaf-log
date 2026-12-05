@@ -210,7 +210,7 @@ test.describe('Keyboard, language and the rest of the app', () => {
     await app.reminderButton().click();
     await expect(app.reminderDialog()).toContainText('одне коротке повідомлення');
     // The backdrop covers the language button for the mouse, so the click is dispatched directly (robustness check).
-    await app.langButton().dispatchEvent('click');
+    await app.toggleLangDirect();
     await expect(app.reminderDialog()).toContainText('one short message');
     await expect(app.reminderButton()).toHaveText('Telegram reminders');
   });

@@ -76,7 +76,7 @@ test.describe('English version: edit form', () => {
       instructionsEn: 'Do not overwater',
     });
     await expect(app.cardNames()).toHaveText(['Ficus']);
-    await app.langButton().click();
+    await app.toggleLang();
     await expect(app.cardNames()).toHaveText(['Фікус']);
   });
 
@@ -150,7 +150,7 @@ test.describe('English version: other saves do not lose English fields', () => {
     // After reload the language is Ukrainian again (openApp sets it), so switch manually.
     await page.reload();
     await expect(app.cardNames()).toHaveText(['Монстера велика']);
-    await app.langButton().click();
+    await app.toggleLang();
     await expect(app.cardNames()).toHaveText(['Monstera']);
   });
 
@@ -216,7 +216,7 @@ test.describe('English version: new plant', () => {
 
     expect(backend.plants(listId)[0]).toMatchObject({ name: 'Monstera', nameEn: 'Monstera' });
     await expect(app.cardNames()).toHaveText(['Monstera']);
-    await app.langButton().click();
+    await app.toggleLang();
     await expect(app.cardNames()).toHaveText(['Monstera']);
   });
 
@@ -302,8 +302,8 @@ test.describe('English version: name hint (LC-030 … LC-032)', () => {
     await openEditForm(app, page, 'Монстера');
 
     // The form covers the header, so the event is dispatched directly.
-    await app.langButton().dispatchEvent('click');
-    await expect(app.langButton()).toHaveText('EN');
+    await app.toggleLangDirect();
+    await expect(app.langButton()).toHaveValue('en');
     await expect(app.nameInput()).toHaveValue('Монстера');
 
     await app.nameInput().fill('Монстера 2');

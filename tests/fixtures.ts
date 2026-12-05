@@ -168,7 +168,23 @@ export class LeafLog {
   ) {}
 
   // --- header and modes
+  /** Language dropdown in the header (UA / EN). */
   readonly langButton = () => this.page.locator('#langSwitcherBtn');
+  /** Picks the other language in the dropdown, like a user would. */
+  async toggleLang() {
+    const next = (await this.langButton().inputValue()) === 'uk' ? 'en' : 'uk';
+    await this.langButton().selectOption(next);
+  }
+  /**
+   * Same, but without mouse actions: for tests where a modal covers the header.
+   * We check the re-rendering logic itself, not clickability.
+   */
+  async toggleLangDirect() {
+    await this.langButton().evaluate((el: HTMLSelectElement) => {
+      el.value = el.value === 'uk' ? 'en' : 'uk';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
   readonly caretakerToggle = () => this.page.locator('#caretakerToggle');
   readonly bulkToggle = () => this.page.locator('#bulkToggle');
   readonly reorderToggle = () => this.page.locator('#reorderToggle');
