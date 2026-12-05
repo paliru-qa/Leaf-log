@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis';
+import { isValidId, parseBody, validatePlants } from './_validate.js';
 
 function getRedis() {
   const url =
@@ -13,6 +14,23 @@ function getRedis() {
 }
 
 export default async function handler(req, res) {
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    res.setHeader('Allow', ['GET', 'POST']);
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const body = req.method === 'POST' ? parseBody(req.body) : null;
+  if (req.method === 'POST' && !body) return res.status(400).json({ error: 'Invalid request body' });
+
+  const id = req.method === 'GET' ? (req.query || {}).id : body.id;
+  if (!id) return res.status(400).json({ error: 'Missing id' });
+  if (!isValidId(id)) return res.status(400).json({ error: 'Invalid id' });
+
+  if (req.method === 'POST') {
+    const problem = validatePlants(body.plants === undefined ? [] : body.plants);
+    if (problem) return res.status(problem.includes('large') ? 413 : 400).json({ error: problem });
+  }
+
   const redis = getRedis();
   if (!redis) {
     return res.status(500).json({
@@ -20,8 +38,6 @@ export default async function handler(req, res) {
     });
   }
 
-  const { id } = req.method === 'GET' ? req.query : (typeof req.body === 'string' ? JSON.parse(req.body) : req.body) || {};
-  if (!id) return res.status(400).json({ error: 'Missing id' });
   const key = `household:${id}:plants`;
 
   try {
@@ -30,17 +46,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ plants: plants || [] });
     }
 
-    if (req.method === 'POST') {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-      const plants = (body && body.plants) || [];
-      await redis.set(key, plants);
-      return res.status(200).json({ ok: true });
-    }
-
-    res.setHeader('Allow', ['GET', 'POST']);
-    return res.status(405).json({ error: 'Method not allowed' });
+    await redis.set(key, body.plants === undefined ? [] : body.plants);
+    return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('Redis plants error', err);
-    return res.status(500).json({ error: String(err) });
+    return res.status(500).json({ error: 'Storage error' });
   }
 }

@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/paliru-qa/Leaf-log/actions/workflows/tests.yml/badge.svg)](https://github.com/paliru-qa/Leaf-log/actions/workflows/tests.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-TypeScript-2EAD33?logo=playwright&logoColor=white)
-![Automated tests](https://img.shields.io/badge/automated%20tests-120-brightgreen)
+![Automated tests](https://img.shields.io/badge/automated%20tests-132-brightgreen)
 ![Requirements](https://img.shields.io/badge/requirements-184-blue)
 ![Checklist](https://img.shields.io/badge/checklist%20items-364-blue)
 ![Security findings](https://img.shields.io/badge/security%20findings-7-orange)
@@ -30,7 +30,7 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 | How I plan testing: scope, risks, environments, scenarios | [`Test_Plan.md`](docs/Test_Plan.md) |
 | A working regression checklist | [`Check_List.md`](docs/Check_List.md) |
 | How I report defects | [`Bug_reports.md`](docs/Bug_reports.md) |
-| Automated tests | [`tests/`](tests/) (Playwright, 120 tests) |
+| Automated tests | [`tests/`](tests/) (Playwright, 132 tests) |
 | Security testing results | [`Security_Findings.md`](docs/Security_Findings.md) |
 
 ---
@@ -42,7 +42,7 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 | Functional requirements | **184** (`FR-001 … FR-184`), plus business rules, known limitations, non-functional requirements |
 | Feature requirement documents | **4**, each with goals, numbered requirements and acceptance criteria |
 | Regression checklist | **364** checks in 26 sections |
-| Automated tests | **120** tests in 13 spec files, **15** tagged `@smoke`, run by CI on every PR |
+| Automated tests | **132** tests in 14 spec files, **15** tagged `@smoke`, run by CI on every PR |
 | Bug reports | **5** (2 fixed, 1 closed as not reproducible, 2 open) |
 | Security review | **7** findings: 2 Medium, 4 Low, 1 Info. No XSS found. |
 
