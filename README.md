@@ -32,6 +32,8 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 | How I report defects | [`Bug_reports.md`](docs/Bug_reports.md) |
 | Automated tests | [`tests/`](tests/) (Playwright, 186 tests) |
 | Security testing results | [`Security_Findings.md`](docs/Security_Findings.md) |
+| Accessibility audit (WCAG 2.2 AA) | [`Accessibility_Audit.md`](docs/Accessibility_Audit.md) |
+| Accessibility bug reports | [`Accessibility_Bug_Reports.md`](docs/Accessibility_Bug_Reports.md) |
 
 ---
 
@@ -168,7 +170,9 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 │   ├── Test_Plan.md                         # v2.4
 │   ├── Check_List.md                        # v2.4
 │   ├── Bug_reports.md
-│   └── Security_Findings.md
+│   ├── Security_Findings.md
+│   ├── Accessibility_Audit.md
+│   └── Accessibility_Bug_Reports.md
 ├── .github/workflows/tests.yml              # CI: Playwright on every PR and push to main
 ├── tests/                                   # Playwright suite, fixtures, page object
 ├── assets/screenshots/                      # evidence for bug reports
