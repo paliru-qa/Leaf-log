@@ -26,7 +26,7 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 | If you want to see… | Open |
 |---|---|
 | How I turn a working product into requirements | [`Functional_Requirements_v2_0.md`](docs/Functional_Requirements_v2_0.md) |
-| How requirements evolve with each feature | [`Feature_Requirements_v1.2`](docs/Feature_Requirements_v1.2.md) · [`v2.1`](docs/Feature_Requirements_v2.1.md) · [`v3.0`](docs/Feature_Requirements_v3.0.md) · [`v3.1`](docs/Feature_Requirements_v3.1.md) |
+| How requirements evolve with each feature | [`Feature_Requirements_v1.2`](docs/Feature_Requirements_v1.2.md) · [`v2.1`](docs/Feature_Requirements_v2.1.md) · [`v3.0`](docs/Feature_Requirements_v3.0.md) · [`v3.1`](docs/Feature_Requirements_v3.1.md) · [`v3.2`](docs/Feature_Requirements_v3.2.md) |
 | How I plan testing: scope, risks, environments, scenarios | [`Test_Plan.md`](docs/Test_Plan.md) |
 | A working regression checklist | [`Check_List.md`](docs/Check_List.md) |
 | How I report defects | [`Bug_reports.md`](docs/Bug_reports.md) |
@@ -164,6 +164,7 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 │   ├── Feature_Requirements_v2.1.md         # status filters, fertilizing calendar, reorder
 │   ├── Feature_Requirements_v3.0.md         # Select All
 │   ├── Feature_Requirements_v3.1.md         # English version of plant name and instructions
+│   ├── Feature_Requirements_v3.2.md         # Daily watering reminder (Telegram bot), planned
 │   ├── Test_Plan.md                         # v2.3
 │   ├── Check_List.md                        # v2.3
 │   ├── Bug_reports.md
