@@ -1,5 +1,5 @@
 # Feature Requirements v3.2
-> **Status:** Draft for review (2026-12-02). Describes a feature that is **not implemented yet**. Implementation starts only after the prerequisite security change (PN-410) is merged.
+> **Status:** Implemented in two changes: the server side (link codes, bot webhook, daily job) and the footer control with its dialog. The prerequisite security change (PN-410) is merged. Changes made during implementation are listed in "Implementation notes" at the end.
 
 ## Watering Reminders in Telegram
 
@@ -211,3 +211,12 @@ The texts contain no emoji. They are the default wording and may be refined with
 4. **Where the privacy note lives** (a separate page or a dialog) and its final text.
 5. **One-time setup of the bot:** creating the bot, registering the webhook with the secret header, adding the environment variables and the cron job.
 6. **Later options** that are out of scope now: snooze, auto-pause for ignored reminders, user-selected time, time zones, Web Push for browsers.
+
+### Implementation notes
+- **PN-305.** The privacy note is a collapsible "What we store" / "Що ми зберігаємо" block inside the explanation dialog, not a separate page (open question 4).
+- **PN-005 / PN-408.** One bot message was added: when a list already has 5 Links or a chat already has 3 lists, the bot answers "Too many reminders are linked already. Send /stop to remove some, then try again." / Ukrainian equivalent.
+- **PN-406.** A link code cannot be requested for a list that has never been saved; the dialog asks the user to add a plant first.
+- **PN-407.** Numbers: 10 code requests per list per hour, 20 per client per hour, 30 bot messages per chat per 10 minutes.
+- **PN-408.** Up to 200 Links are processed in one daily run.
+- **PN-502.** The dialog closes with Escape or the close button, keeps Tab inside, and returns focus to the footer control.
+- Setup of the bot, the webhook and the environment variables: `Telegram_Setup.md`.
