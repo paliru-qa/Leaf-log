@@ -14,6 +14,8 @@ Findings marked **(code review)** come from reading the source and were not test
 
 ## Summary
 
+Bug reports for these findings: [`Accessibility_Bug_Reports.md`](Accessibility_Bug_Reports.md).
+
 Lighthouse gives the main screen **95 / 100**. This number is misleading: the most serious problems (A11Y-001 to A11Y-003) are keyboard problems, and automated tools do not detect them. A user who cannot use a mouse cannot open a plant, cannot use dialogs properly and cannot reorder plants.
 
 | ID | Title | WCAG | Severity | Found by |
