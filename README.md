@@ -165,8 +165,8 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 │   ├── Feature_Requirements_v3.0.md         # Select All
 │   ├── Feature_Requirements_v3.1.md         # English version of plant name and instructions
 │   ├── Feature_Requirements_v3.2.md         # Daily watering reminder (Telegram bot), planned
-│   ├── Test_Plan.md                         # v2.3
-│   ├── Check_List.md                        # v2.3
+│   ├── Test_Plan.md                         # v2.4
+│   ├── Check_List.md                        # v2.4
 │   ├── Bug_reports.md
 │   └── Security_Findings.md
 ├── .github/workflows/tests.yml              # CI: Playwright on every PR and push to main
@@ -177,7 +177,7 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 └── README.md
 ```
 
-Planned: a detailed test-case document (`test-cases`) matching the v2.3 scope, and live-API checks of input validation on a separate test list.
+Planned: a detailed test-case document (`test-cases`) matching the v2.4 scope, and live-API checks of input validation on a separate test list.
 
 ---
 
