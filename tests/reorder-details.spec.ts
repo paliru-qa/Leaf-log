@@ -7,7 +7,7 @@ const three = () => [
 ];
 
 test.describe('Reorder', () => {
-  test('R1: in reorder mode clicking a card does not open the details', async ({ openApp, app }) => {
+  test('RD1: in reorder mode clicking a card does not open the details', async ({ openApp, app }) => {
     await openApp({ plants: three() });
 
     await app.reorderToggle().click();
@@ -17,7 +17,7 @@ test.describe('Reorder', () => {
     await expect(app.detail()).toBeHidden();
   });
 
-  test('R2: dragging by the handle changes the order, which is kept after reload', async ({ openApp, app, backend, listId, page }) => {
+  test('RD2: dragging by the handle changes the order, which is kept after reload', async ({ openApp, app, backend, listId, page }) => {
     await openApp({ plants: three() });
     await app.reorderToggle().click();
 
@@ -45,7 +45,7 @@ test.describe('Reorder', () => {
 });
 
 test.describe('Plant details', () => {
-  test('D1: prev/next arrows, wrap-around navigation', async ({ openApp, app, page }) => {
+  test('RD3: prev/next arrows, wrap-around navigation', async ({ openApp, app, page }) => {
     await openApp({ plants: three() });
     await app.openCard('Алоє');
     await expect(page.locator('#swipeCounter')).toHaveText('1 / 3');
@@ -63,7 +63,7 @@ test.describe('Plant details', () => {
     await expect(app.detailName()).toHaveText('Каланхое');
   });
 
-  test('D2: opening another detail resets the AI question field', async ({ openApp, app, page }) => {
+  test('RD4: opening another detail resets the AI question field', async ({ openApp, app, page }) => {
     await page.route('**/api/diagnose', (route) => route.fulfill({ json: { answer: 'Поливай рідше' } }));
     await openApp({ plants: three() });
     await app.openCard('Алоє');

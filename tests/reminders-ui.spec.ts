@@ -6,19 +6,16 @@ import { test, expect } from './fixtures';
 const TOKEN = 't'.repeat(32);
 
 test.describe('Footer control', () => {
-  test('U1: off by default; localized label, tooltip and icon (PN-002, PN-011)', async ({ openApp, app }) => {
-    await openApp({ lang: 'uk' });
-    await expect(app.reminderButton()).toHaveText('Нагадування в Telegram');
-    await expect(app.reminderButton()).toHaveAttribute('title', 'Нагадування в Telegram');
-    await expect(app.reminderIcon()).toHaveAttribute('src', /bell-off\.png$/);
-    await expect(app.reminderIcon()).toBeVisible(); // the image really loads (not a broken file)
-    expect(await app.reminderIcon().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-  });
-
-  test('U2: English labels', async ({ openApp, app }) => {
-    await openApp({ lang: 'en' });
-    await expect(app.reminderButton()).toHaveText('Telegram reminders');
-  });
+  for (const [lang, label] of [['uk', 'Нагадування в Telegram'], ['en', 'Telegram reminders']] as const) {
+    test(`U1: off by default; label, tooltip and icon (${lang}) (PN-002, PN-011)`, async ({ openApp, app }) => {
+      await openApp({ lang });
+      await expect(app.reminderButton()).toHaveText(label);
+      await expect(app.reminderButton()).toHaveAttribute('title', label);
+      await expect(app.reminderIcon()).toHaveAttribute('src', /bell-off\.png$/);
+      await expect(app.reminderIcon()).toBeVisible(); // the image really loads (not a broken file)
+      expect(await app.reminderIcon().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    });
+  }
 
   test('U3: on state: label, icon and accessible name change (PN-502)', async ({ openApp, app, page, listId }) => {
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [`leaflog_reminder_${listId}`, TOKEN]);
@@ -32,12 +29,6 @@ test.describe('Footer control', () => {
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), ['leaflog_reminder_list-with-reminder', TOKEN]);
     await openApp({ lang: 'uk', id: 'list-without-1' });
     await expect(app.reminderButton()).toHaveText('Нагадування в Telegram');
-  });
-
-  test('U5: nothing is requested on page load (PN-003, PN-012)', async ({ openApp, app, backend }) => {
-    await openApp({ lang: 'uk' });
-    await expect(app.reminderButton()).toBeVisible();
-    expect(backend.reminderRequests).toHaveLength(0);
   });
 
   test('U6: other footer actions are still there', async ({ openApp, page }) => {

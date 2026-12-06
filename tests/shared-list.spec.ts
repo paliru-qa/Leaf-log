@@ -1,17 +1,17 @@
 import { test, expect, makePlant, captureDialogs } from './fixtures';
 
 test.describe('Shared list', () => {
-  test('S1: opening without an id adds ?id=… to the URL', { tag: '@smoke' }, async ({ openApp, page }) => {
+  test('SL1: opening without an id adds ?id=… (16 hex characters) to the URL', { tag: '@smoke' }, async ({ openApp, page }) => {
     await openApp({ path: '/' });
 
-    await expect(page).toHaveURL(/[?&]id=[a-z0-9]+/);
+    await expect(page).toHaveURL(/[?&]id=[a-f0-9]{16}(&|$)/);
 
     const idInUrl = new URL(page.url()).searchParams.get('id');
     const idInStorage = await page.evaluate(() => localStorage.getItem('leaflog_household_id'));
     expect(idInStorage).toBe(idInUrl);
   });
 
-  test('S2: opening with an id shows exactly that list, the URL does not change', async ({ openApp, backend, app, page }) => {
+  test('SL2: opening with an id shows exactly that list, the URL does not change', async ({ openApp, backend, app, page }) => {
     backend.seed('list-a', [makePlant({ name: 'Монстера з А' })]);
     backend.seed('list-b', [makePlant({ name: 'Фікус з Б' })]);
 
@@ -26,7 +26,7 @@ test.describe('Shared list', () => {
     expect(await page.evaluate(() => localStorage.getItem('leaflog_household_id'))).toBe('list-a');
   });
 
-  test('S3: "Створити свій список" (Create your own list) gives a new id, the old list is unchanged', async ({
+  test('SL3: "Створити свій список" (Create your own list) gives a new id, the old list is unchanged', async ({
     openApp, backend, listId, app, page,
   }) => {
     const dialogs = captureDialogs(page, true);
@@ -47,7 +47,7 @@ test.describe('Shared list', () => {
     expect(backend.plants(newId!)).toEqual([]);
   });
 
-  test('S3b: Cancel in the confirm dialog keeps the current list', async ({ openApp, listId, app, page }) => {
+  test('SL3b: Cancel in the confirm dialog keeps the current list', async ({ openApp, listId, app, page }) => {
     captureDialogs(page, false);
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
@@ -60,7 +60,7 @@ test.describe('Shared list', () => {
   test.describe('clipboard', () => {
     test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-    test('S4: "Скопіювати посилання" (Copy link) puts the current URL into the clipboard', async ({ openApp, page }) => {
+    test('SL4: "Скопіювати посилання" (Copy link) puts the current URL into the clipboard', async ({ openApp, page }) => {
       const dialogs = captureDialogs(page, true);
       await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 

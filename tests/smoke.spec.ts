@@ -3,7 +3,7 @@ import { test, expect, makePlant } from './fixtures';
 // Quick basic checks: the app loads and the main elements are in place.
 // Deeper scenarios live in separate specs (crud, filters, bulk …).
 test.describe('Smoke', () => {
-  test('S0: page title contains LeafLOG', { tag: '@smoke' }, async ({ openApp, page }) => {
+  test('SM0: page title contains LeafLOG', { tag: '@smoke' }, async ({ openApp, page }) => {
     await openApp();
 
     await expect(page).toHaveTitle(/LeafLOG/);

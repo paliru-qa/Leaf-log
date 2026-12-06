@@ -103,11 +103,3 @@ test.describe('API validation: routes answer before touching the database', () =
     expect((await call(photoHandler, { method: 'POST', body: '{broken' })).status).toBe(400);
   });
 });
-
-test.describe('List id generation', () => {
-  test('V12: a new list gets a 16-character id', async ({ openApp, page }) => {
-    await openApp({ path: '/' });
-    const id = new URL(page.url()).searchParams.get('id');
-    expect(id).toMatch(/^[a-f0-9]{16}$/);
-  });
-});
