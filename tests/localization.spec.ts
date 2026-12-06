@@ -34,20 +34,6 @@ test.describe('Localization', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   });
 
-  test('L3: language is kept after reload', async ({ openApp, app, page }) => {
-    await openApp();
-
-    await app.toggleLang();
-    await expect(app.langButton()).toHaveText('EN');
-    expect(await page.evaluate(() => localStorage.getItem('leaflog_lang'))).toBe('en');
-
-    await page.reload();
-
-    await expect(app.langButton()).toHaveText('EN');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(app.bulkToggle()).toContainText('Select multiple');
-  });
-
   test('L4: legend, footer and card captions change language', async ({ openApp, app, page }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера', waterFreq: 7, fertFreq: 30 })] });
     await expect(app.card('Монстера')).toContainText('Полив кожні 7 дн.'); // UI text: "Water every 7 days"
@@ -135,11 +121,14 @@ test.describe('Localization', () => {
     await expect(app.langButton()).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('L10: the language is kept in the dropdown after reload', async ({ openApp, app, page }) => {
+  test('L10: the chosen language is kept after reload (storage, dropdown, page text)', async ({ openApp, app, page }) => {
     await openApp();
     await app.setLang('en');
+    expect(await page.evaluate(() => localStorage.getItem('leaflog_lang'))).toBe('en');
     await page.reload();
     await expect(app.langButton()).toHaveText('EN');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(app.bulkToggle()).toContainText('Select multiple');
   });
 
   for (const [name, width] of [['desktop', 1100], ['mobile', 390]] as const) {
