@@ -148,4 +148,21 @@ test.describe('Localization', () => {
       expect(en).toEqual(uk);
     });
   }
+
+  for (const font of ['serif', 'monospace', '"DejaVu Sans", sans-serif']) {
+    test(`L12: button widths do not depend on the font (${font})`, async ({ openApp, app, page }) => {
+      // Fonts differ between systems (macOS, Windows, Linux): the widths must not be tuned to one font.
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await openApp({ lang: 'uk' });
+      await page.addStyleTag({ content: `body, button, select { font-family: ${font} !important; }` });
+      const ids = ['#bulkToggle', '#selectAllBtn', '#reorderToggle', '#addPlantBtn', '#caretakerToggle'];
+      const widths = () =>
+        page.evaluate((list) => list.map((sel) => Math.round(document.querySelector(sel)!.getBoundingClientRect().width)), ids);
+
+      const uk = await widths();
+      await app.langButton().selectOption('en');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      expect(await widths()).toEqual(uk);
+    });
+  }
 });
