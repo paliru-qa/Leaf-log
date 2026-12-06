@@ -22,6 +22,7 @@ Findings marked **(code review)** come from reading the source and are not yet r
 | SEC-005 | `X-Content-Type-Options` header missing | Low | ZAP | Open |
 | SEC-006 | API routes have no server-side input validation or limits | Medium | Code review | Fixed in code (`/api/plants`, `/api/photo`); live check pending; rate limiting and AI routes still open |
 | SEC-007 | List id has low entropy and no rate limiting | Low | Code review | New ids fixed in code; live check pending; rate limiting still open |
+| SEC-008 | Photo URL is put into `<img src>` without a client-side check (CodeQL `js/xss-through-dom`, alerts #2–#6) | Low | CodeQL | Fixed in code; alerts to be closed after merge |
 | BR-004 | AI response is inserted as raw JSON into the instructions field | Medium (functional) | Manual | Open |
 
 Checks that found no problem are listed in [Checks without findings](#checks-without-findings).
@@ -178,6 +179,26 @@ ZAP got HTTP 308 for the id-based requests. This is a redirect (`vercel.json` ha
 - Generate ids with `crypto.getRandomValues` and at least 16 characters.
 - Add rate limiting (SEC-006) so that enumeration is impractical.
 - Keep documenting link-based access as an accepted limitation (see KL in Functional Requirements).
+
+---
+
+## SEC-008 Photo URL is put into `<img src>` without a client-side check (CodeQL)
+
+**Severity:** Low  
+**Source:** CodeQL, "DOM text reinterpreted as HTML", alerts #2–#6 (`index.html`)  
+**Status:** Fixed in code, covered by test C8. Alerts to be checked after merge.
+
+### Summary
+Photo URLs from the list were assigned to `img.src` as they are (card, detail view, gallery thumbnails, lightbox, photo comparison). The server accepts only `data:image/jpeg|png|webp;base64,…` (SEC-006), so exploitation needs data that bypassed the API. The client still did not check it itself.
+
+### Fix
+`safeImgSrc(url)` in `index.html` returns the url only when it matches the same pattern as the server (`data:image/(jpeg|png|webp);base64,…`), otherwise an empty string. It is used at every place where a stored photo URL goes into `img.src`.
+
+### Check
+C8: a photo list with `javascript:` and `https:` URLs. No `<img>` gets such a `src`, no dialog appears, the valid photo is still shown.
+
+### Note
+If CodeQL does not recognise the helper as a sanitizer, the alerts can be dismissed as "false positive / mitigated" with a link to this finding.
 
 ---
 

@@ -163,6 +163,24 @@ test.describe('CRUD and photos', () => {
     await expect(page.locator('#compareLink')).toBeHidden();
   });
 
+  test('C8: a photo with an unsafe URL is never put into an <img> (CodeQL, SEC-008)', async ({ openApp, app, backend, listId, page }) => {
+    const plant = makePlant({ name: 'Небезпечне фото' });
+    backend.seedPhotos(listId, plant.id, [
+      { id: 'a', url: PNG_DATA_URL, date: TODAY },
+      { id: 'b', url: 'javascript:alert(1)', date: TODAY },
+      { id: 'c', url: 'https://example.com/x.png', date: TODAY },
+    ]);
+    const dialogs = captureDialogs(page, true);
+    await openApp({ plants: [plant] });
+    await expect(app.card('Небезпечне фото').locator('.photo-count')).toHaveText('3 📷');
+
+    await app.openCard('Небезпечне фото');
+    const srcs = await page.locator('img').evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src') ?? ''));
+    expect(srcs.filter((v) => /^(javascript:|https?:)/i.test(v))).toEqual([]);
+    expect(srcs.filter((v) => v.startsWith('data:image/png'))).not.toHaveLength(0); // the valid photo is still shown
+    expect(dialogs).toEqual([]);
+  });
+
   test('P1: after a reload the plants are still there', { tag: '@smoke' }, async ({ openApp, app, page }) => {
     await openApp();
     await app.addPlantButton().click();

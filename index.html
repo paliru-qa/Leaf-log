@@ -1768,6 +1768,10 @@ main{
     if(typeof raw === 'string') return [{ id: uid(), url: raw, date: null }];
     return [];
   }
+  // Only inline jpeg/png/webp images may reach <img src>. Anything else (javascript:, http:, odd data: types) becomes ''.
+  function safeImgSrc(url){
+    return (typeof url === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(url)) ? url : '';
+  }
   function primaryPhotoUrl(plant){
     var arr = plant.photos;
     if(!arr || !arr.length) return null;
@@ -2178,7 +2182,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     var cardPhotoUrl = primaryPhotoUrl(plant);
     if(cardPhotoUrl){
       var img = document.createElement('img');
-      img.src = cardPhotoUrl; img.alt = plantName(plant);
+      img.src = safeImgSrc(cardPhotoUrl); img.alt = plantName(plant);
       photoWrap.appendChild(img);
       if(plant.photos && plant.photos.length > 1){
         var countBadge = document.createElement('span');
@@ -2307,7 +2311,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     var url = photos.length ? photos[Math.min(detailActivePhotoIdx, photos.length - 1)].url : null;
     if(url){
       var img = document.createElement('img');
-      img.src = url; img.alt = plantName(plant);
+      img.src = safeImgSrc(url); img.alt = plantName(plant);
       img.style.cursor = 'zoom-in';
       img.addEventListener('click', function(){ openLightbox(url); });
       detailPhotoWrap.appendChild(img);
@@ -2344,7 +2348,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
         var gt = document.createElement('div');
         gt.className = 'gthumb' + (idx === detailActivePhotoIdx ? ' active' : '');
         var gimg = document.createElement('img');
-        gimg.src = ph.url;
+        gimg.src = safeImgSrc(ph.url);
         gt.appendChild(gimg);
         gt.addEventListener('click', function(){
           detailActivePhotoIdx = idx;
@@ -2396,7 +2400,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
   var lightboxOverlay = document.getElementById('lightboxOverlay');
   var lightboxImg = document.getElementById('lightboxImg');
   function openLightbox(url){
-    lightboxImg.src = url;
+    lightboxImg.src = safeImgSrc(url);
     lightboxOverlay.hidden = false;
   }
   document.getElementById('lightboxClose').addEventListener('click', function(){ lightboxOverlay.hidden = true; });
@@ -2421,7 +2425,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
       var col = document.createElement('div');
       col.className = 'compare-col';
       var img = document.createElement('img');
-      img.src = entry.photo.url;
+      img.src = safeImgSrc(entry.photo.url);
       col.appendChild(img);
       var lbl = document.createElement('div');
       lbl.className = 'compare-label';
@@ -3007,7 +3011,7 @@ syncAddPlantDisabledState();
       var t = document.createElement('div');
       t.className = 'photo-thumb';
       var img = document.createElement('img');
-      img.src = ph.url;
+      img.src = safeImgSrc(ph.url);
       t.appendChild(img);
       if(ph.date){
         var d = document.createElement('div');
