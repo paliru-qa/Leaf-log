@@ -303,7 +303,7 @@ test.describe('English version: name hint (LC-030 … LC-032)', () => {
 
     // The form covers the header, so the event is dispatched directly.
     await app.toggleLangDirect();
-    await expect(app.langButton()).toHaveValue('en');
+    await expect(app.langButton()).toHaveText('EN');
     await expect(app.nameInput()).toHaveValue('Монстера');
 
     await app.nameInput().fill('Монстера 2');

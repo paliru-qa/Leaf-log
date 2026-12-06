@@ -4,11 +4,12 @@ test.describe('Localization', () => {
   test('L1: switching UA → EN', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/?id=rycu0sei');
 
-    await page.getByRole('combobox', { name: 'Змінити мову' }).selectOption('en'); // UI label: "Change language"
+    await page.getByRole('button', { name: 'Змінити мову' }).click(); // UI label: "Change language"
+    await page.getByRole('option', { name: 'EN' }).click();
 
-    const langButton = page.getByRole('combobox', { name: 'Change language' });
+    const langButton = page.getByRole('button', { name: 'Change language' });
     await expect(langButton).toBeVisible();
-    await expect(langButton).toHaveValue('en');
+    await expect(langButton).toHaveText('EN');
     await expect(page.getByRole('button', { name: 'Select multiple' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
@@ -21,13 +22,14 @@ test.describe('Localization', () => {
     await page.goto('/?id=rycu0sei');
 
     // Precondition: the page really opened in English
-    await expect(page.getByRole('combobox', { name: 'Change language' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Change language' })).toBeVisible();
 
-    await page.getByRole('combobox', { name: 'Change language' }).selectOption('uk');
+    await page.getByRole('button', { name: 'Change language' }).click();
+    await page.getByRole('option', { name: 'UA' }).click();
 
-    const langButton = page.getByRole('combobox', { name: 'Змінити мову' }); // UI label: "Change language"
+    const langButton = page.getByRole('button', { name: 'Змінити мову' }); // UI label: "Change language"
     await expect(langButton).toBeVisible();
-    await expect(langButton).toHaveValue('uk');
+    await expect(langButton).toHaveText('UA');
     await expect(page.getByRole('button', { name: 'Відмітити кілька' })).toBeVisible(); // UI label: "Select multiple"
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   });
@@ -36,12 +38,12 @@ test.describe('Localization', () => {
     await openApp();
 
     await app.toggleLang();
-    await expect(app.langButton()).toHaveValue('en');
+    await expect(app.langButton()).toHaveText('EN');
     expect(await page.evaluate(() => localStorage.getItem('leaflog_lang'))).toBe('en');
 
     await page.reload();
 
-    await expect(app.langButton()).toHaveValue('en');
+    await expect(app.langButton()).toHaveText('EN');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(app.bulkToggle()).toContainText('Select multiple');
   });
@@ -87,7 +89,7 @@ test.describe('Localization', () => {
 
     await app.toggleLang();
 
-    await expect(app.langButton()).toHaveValue('en');
+    await expect(app.langButton()).toHaveText('EN');
     await expect(app.cardNames()).toHaveText(['Моя улюблена Монстера']);
   });
 
@@ -106,14 +108,16 @@ test.describe('Localization', () => {
 
   test('L8: the language switcher is a dropdown with UA and EN; choosing a value changes the language', async ({ openApp, app, page }) => {
     await openApp();
-    await expect(app.langButton()).toHaveValue('uk');
-    await expect(app.langButton().locator('option')).toHaveText(['UA', 'EN']);
+    await expect(app.langButton()).toHaveText('UA');
+    await app.langButton().click();
+    await expect(page.getByRole('option')).toHaveText(['UA', 'EN']);
+    await app.langButton().click(); // close
 
-    await app.langButton().selectOption('en');
+    await app.setLang('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(app.bulkToggle()).toContainText('Select multiple');
 
-    await app.langButton().selectOption('uk');
+    await app.setLang('uk');
     await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
     await expect(app.bulkToggle()).toContainText('Відмітити кілька'); // UI label: "Select multiple"
   });
@@ -121,16 +125,21 @@ test.describe('Localization', () => {
   test('L9: the dropdown works with the keyboard', async ({ openApp, app, page }) => {
     await openApp();
     await app.langButton().focus();
-    await page.keyboard.press('ArrowDown'); // next option: EN
+    await page.keyboard.press('ArrowDown'); // opens the list on UA
+    await expect(app.langButton()).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('ArrowDown'); // moves to EN
+    await page.keyboard.press('Enter');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(app.langButton()).toHaveValue('en');
+    await expect(app.langButton()).toHaveText('EN');
+    await expect(app.langButton()).toBeFocused();
+    await expect(app.langButton()).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('L10: the language is kept in the dropdown after reload', async ({ openApp, app, page }) => {
     await openApp();
-    await app.langButton().selectOption('en');
+    await app.setLang('en');
     await page.reload();
-    await expect(app.langButton()).toHaveValue('en');
+    await expect(app.langButton()).toHaveText('EN');
   });
 
   for (const [name, width] of [['desktop', 1100], ['mobile', 390]] as const) {
@@ -142,7 +151,7 @@ test.describe('Localization', () => {
         page.evaluate((list) => list.map((sel) => Math.round(document.querySelector(sel)!.getBoundingClientRect().width)), ids);
 
       const uk = await widths();
-      await app.langButton().selectOption('en');
+      await app.setLang('en');
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       const en = await widths();
       expect(en).toEqual(uk);
@@ -160,9 +169,58 @@ test.describe('Localization', () => {
         page.evaluate((list) => list.map((sel) => Math.round(document.querySelector(sel)!.getBoundingClientRect().width)), ids);
 
       const uk = await widths();
-      await app.langButton().selectOption('en');
+      await app.setLang('en');
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       expect(await widths()).toEqual(uk);
     });
   }
+
+  for (const [name, width] of [['desktop', 1100], ['mobile', 390]] as const) {
+    test(`L13: the language list opens under the button, has the same width and does not cover it (${name})`, async ({ openApp, app, page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openApp({ lang: 'uk' });
+      await app.langButton().click();
+      const list = page.locator('#langList');
+      await expect(list).toBeVisible();
+      const b = (await app.langButton().boundingBox())!;
+      const l = (await list.boundingBox())!;
+      expect(l.y).toBeGreaterThanOrEqual(b.y + b.height); // below the button, no overlap
+      expect(Math.abs(l.width - b.width)).toBeLessThanOrEqual(1); // same width
+      expect(Math.abs(l.x - b.x)).toBeLessThanOrEqual(1); // aligned
+    });
+  }
+
+  test('L14: no arrow on the button; the open state uses a thin border like other buttons', async ({ openApp, app }) => {
+    await openApp({ lang: 'uk' });
+    expect(await app.langButton().evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
+    await app.langButton().click();
+    const border = await app.langButton().evaluate((el) => getComputedStyle(el).borderTopWidth);
+    expect(border).toBe('1px');
+    // no thick custom outline while the list is open (the focus is inside the list)
+    expect(await app.langButton().evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+  });
+
+  test('L15: Escape closes the list and returns the focus; a click outside closes it', async ({ openApp, app, page }) => {
+    await openApp({ lang: 'uk' });
+    await app.langButton().click();
+    await expect(page.locator('#langList')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#langList')).toBeHidden();
+    await expect(app.langButton()).toBeFocused();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+
+    await app.langButton().click();
+    await page.mouse.click(5, 400);
+    await expect(page.locator('#langList')).toBeHidden();
+  });
+
+  test('L16: the list exposes roles and the selected language to assistive technology', async ({ openApp, app, page }) => {
+    await openApp({ lang: 'en' });
+    await expect(app.langButton()).toHaveAttribute('aria-haspopup', 'listbox');
+    await expect(app.langButton()).toHaveAccessibleName('Change language');
+    await app.langButton().click();
+    await expect(page.getByRole('listbox', { name: 'Change language' })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'EN' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('option', { name: 'UA' })).toHaveAttribute('aria-selected', 'false');
+  });
 });
