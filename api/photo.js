@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis';
+import { applyPhotoCache } from './_http-cache.js';
 import { isValidId, isValidPlantId, parseBody, validatePhoto } from './_validate.js';
 
 function getRedis() {
@@ -46,6 +47,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const stored = await redis.get(key);
+      if (applyPhotoCache(req, res, stored || null)) return;
       return res.status(200).json({ photo: stored || null });
     }
     if (req.method === 'POST' && photo) {
