@@ -126,17 +126,13 @@ input,textarea{ font-family:'Manrope', sans-serif; }
   min-width:0;
 }
 
+.lang-menu{ position:relative; display:inline-block; flex-shrink:0; }
 .lang-switcher{
-  /* випадаючий список мови без стрілки */
-  appearance:none;
-  -webkit-appearance:none;
   font-family:inherit;
   cursor:pointer;
-  min-width:52px;
+  min-width:56px;
   height:36px;
-  padding:0 12px;
-  text-align:center;
-  text-align-last:center;
+  padding:0 14px;
   border-radius:999px;
   border:1px solid var(--border);
   background:var(--surface);
@@ -149,6 +145,38 @@ input,textarea{ font-family:'Manrope', sans-serif; }
   justify-content:center;
   white-space:nowrap;
 }
+/* Список мов: під кнопкою, тієї ж ширини, без стрілки */
+.lang-list{
+  position:absolute;
+  top:calc(100% + 6px);
+  left:0;
+  width:100%;
+  margin:0;
+  padding:4px;
+  list-style:none;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 10px 24px rgba(30,25,15,.12);
+  z-index:70;
+}
+.lang-list[hidden]{ display:none; }
+.lang-list:focus{ outline:none; }
+.lang-option{
+  height:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--accent-dark);
+  cursor:pointer;
+}
+.lang-option:hover,
+.lang-option.active{ background:var(--accent-soft); }
+.lang-option[aria-selected="true"]{ background:var(--accent-soft); border:1px solid var(--accent); }
+.lang-switcher[aria-expanded="true"]{ border-color:var(--accent); }
 
   .btn-primary.add-plant-btn{
   display:inline-flex;
@@ -187,7 +215,6 @@ input,textarea{ font-family:'Manrope', sans-serif; }
   transform:none;
 }
 
-.lang-switcher:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 
 /* Ширина кнопок не залежить від мови і від шрифту системи: у підпис додається
    невидимий текст іншої мови (data-sizer-text), тому кнопка завжди має ширину довшого підпису */
@@ -785,10 +812,13 @@ main{
 </button>
 
     <div class="topbar-row-side topbar-row-side-right">
-      <select class="lang-switcher" id="langSwitcherBtn" data-i18n-aria="langAria" aria-label="Змінити мову">
-        <option value="uk">UA</option>
-        <option value="en">EN</option>
-      </select>
+      <div class="lang-menu" id="langMenu">
+        <button type="button" class="lang-switcher" id="langSwitcherBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-aria="langAria" aria-label="Змінити мову">UA</button>
+        <ul class="lang-list" id="langList" role="listbox" tabindex="-1" data-i18n-aria="langAria" aria-label="Змінити мову" hidden>
+          <li class="lang-option" id="langOptionUk" role="option" data-value="uk" aria-selected="true">UA</li>
+          <li class="lang-option" id="langOptionEn" role="option" data-value="en" aria-selected="false">EN</li>
+        </ul>
+      </div>
       <button type="button" class="btn-primary add-plant-btn add-plant-btn-header" id="addPlantBtn" data-i18n-aria="addPlantAria" aria-label="Нова рослина">
         <img class="add-plant-btn-icon" src="assets/icons/add-plant-mobile-white.png" alt="">
         <span class="add-plant-btn-label" data-i18n="addPlant" data-sizer>Нова рослина</span>
@@ -1408,7 +1438,7 @@ main{
     currentLang = lang;
     try{ localStorage.setItem('leaflog_lang', lang); }catch(e){}
 
-    if(langSwitcherBtn) langSwitcherBtn.value = currentLang;
+    if(typeof langMenuSync === 'function') langMenuSync();
     applyStaticI18n();
 
     // Перерендерюємо все, що вже намальовано з текстом попередньої мови
@@ -2645,10 +2675,64 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
 var addPlantBtn = document.getElementById('addPlantBtn');
 var homeLogoBtn = document.getElementById('homeLogoBtn');
 var langSwitcherBtn = document.getElementById('langSwitcherBtn');
-langSwitcherBtn.value = currentLang;
+// ---------- Меню мови (UA / EN) ----------
+var langList = document.getElementById('langList');
+var langOptions = Array.prototype.slice.call(langList.querySelectorAll('[role=option]'));
+var langActiveIndex = 0;
+
+function langMenuSync(){
+  langSwitcherBtn.textContent = currentLang === 'en' ? 'EN' : 'UA';
+  langOptions.forEach(function(o){
+    o.setAttribute('aria-selected', o.getAttribute('data-value') === currentLang ? 'true' : 'false');
+  });
+}
+function langMenuSetActive(i){
+  langActiveIndex = Math.max(0, Math.min(langOptions.length - 1, i));
+  langOptions.forEach(function(o, idx){ o.classList.toggle('active', idx === langActiveIndex); });
+  langList.setAttribute('aria-activedescendant', langOptions[langActiveIndex].id);
+}
+function langMenuOpen(){
+  langList.hidden = false;
+  langSwitcherBtn.setAttribute('aria-expanded', 'true');
+  var cur = langOptions.findIndex(function(o){ return o.getAttribute('data-value') === currentLang; });
+  langMenuSetActive(cur < 0 ? 0 : cur);
+  langList.focus();
+}
+function langMenuClose(returnFocus){
+  if(langList.hidden) return;
+  langList.hidden = true;
+  langSwitcherBtn.setAttribute('aria-expanded', 'false');
+  langOptions.forEach(function(o){ o.classList.remove('active'); });
+  if(returnFocus) langSwitcherBtn.focus();
+}
+function langMenuChoose(i){
+  var value = langOptions[i].getAttribute('data-value');
+  langMenuClose(true);
+  setLanguage(value);
+}
+langMenuSync();
 applyStaticI18n();
-langSwitcherBtn.addEventListener('change', function(){
-  setLanguage(langSwitcherBtn.value);
+langSwitcherBtn.addEventListener('click', function(){
+  if(langList.hidden) langMenuOpen(); else langMenuClose(true);
+});
+langSwitcherBtn.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(langList.hidden) langMenuOpen(); }
+});
+langOptions.forEach(function(o, i){
+  o.addEventListener('click', function(){ langMenuChoose(i); });
+  o.addEventListener('mousemove', function(){ langMenuSetActive(i); });
+});
+langList.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowDown'){ e.preventDefault(); langMenuSetActive(langActiveIndex + 1); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); langMenuSetActive(langActiveIndex - 1); }
+  else if(e.key === 'Home'){ e.preventDefault(); langMenuSetActive(0); }
+  else if(e.key === 'End'){ e.preventDefault(); langMenuSetActive(langOptions.length - 1); }
+  else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); langMenuChoose(langActiveIndex); }
+  else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); langMenuClose(true); }
+  else if(e.key === 'Tab'){ langMenuClose(false); }
+});
+document.addEventListener('click', function(e){
+  if(!langList.hidden && !document.getElementById('langMenu').contains(e.target)) langMenuClose(false);
 });
 
 function syncAddPlantDisabledState(){

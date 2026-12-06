@@ -168,22 +168,28 @@ export class LeafLog {
   ) {}
 
   // --- header and modes
-  /** Language dropdown in the header (UA / EN). */
+  /** Language menu button in the header: shows the current language (UA / EN). */
   readonly langButton = () => this.page.locator('#langSwitcherBtn');
-  /** Picks the other language in the dropdown, like a user would. */
+  readonly langOption = (lang: 'uk' | 'en') => this.page.locator(`#langList [data-value="${lang}"]`);
+  /** Opens the menu and picks a language, like a user would. */
+  async setLang(lang: 'uk' | 'en') {
+    await this.langButton().click();
+    await this.langOption(lang).click();
+  }
+  /** Picks the other language. */
   async toggleLang() {
-    const next = (await this.langButton().inputValue()) === 'uk' ? 'en' : 'uk';
-    await this.langButton().selectOption(next);
+    const current = await this.page.locator('html').getAttribute('lang');
+    await this.setLang(current === 'uk' ? 'en' : 'uk');
   }
   /**
-   * Same, but without mouse actions: for tests where a modal covers the header.
+   * Same, but the clicks are dispatched on the elements directly: for tests where a modal covers the header.
    * We check the re-rendering logic itself, not clickability.
    */
   async toggleLangDirect() {
-    await this.langButton().evaluate((el: HTMLSelectElement) => {
-      el.value = el.value === 'uk' ? 'en' : 'uk';
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    const current = await this.page.locator('html').getAttribute('lang');
+    const next = current === 'uk' ? 'en' : 'uk';
+    await this.langButton().dispatchEvent('click');
+    await this.langOption(next).dispatchEvent('click');
   }
   readonly caretakerToggle = () => this.page.locator('#caretakerToggle');
   readonly bulkToggle = () => this.page.locator('#bulkToggle');
