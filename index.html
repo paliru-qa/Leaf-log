@@ -1821,6 +1821,10 @@ main{
         try{ var errData = await r.json(); lastPhotoError = 'HTTP ' + r.status + ': ' + (errData.error || JSON.stringify(errData)); }
         catch(e2){ lastPhotoError = 'HTTP ' + r.status; }
       }
+      if(r.ok){
+        // The browser may keep the old photo for up to 60 s: refresh its copy of this plant's photo now.
+        fetch('/api/photo?id=' + encodeURIComponent(HOUSEHOLD_ID) + '&plantId=' + encodeURIComponent(plantId), { cache: 'reload' }).catch(function(){});
+      }
       return r.ok;
     }catch(e){
       lastPhotoError = t('alertPhotoNetworkError') + e.message;
