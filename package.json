@@ -8,12 +8,12 @@
   "scripts": {
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
-    "test:local": "BASE_URL=http://localhost:4173 playwright test",
+    "test:live": "BASE_URL=https://leaf-log-six.vercel.app playwright test --project=chromium",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0",
+    "@playwright/test": "1.64.1",
     "@types/node": "^26.6.11",
     "http-server": "^14.1.1",
     "typescript": "^7.0.2"

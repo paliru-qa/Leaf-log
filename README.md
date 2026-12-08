@@ -99,9 +99,9 @@ AI assistance was used to draft tests from the requirements. I review, correct a
 npm ci
 npx playwright install chromium
 
-npm test                # full suite against the live site
+npm test                # full suite against index.html from this repository (local server)
 npm run test:smoke      # only @smoke tests
-npm run test:local      # against index.html from this repository
+npm run test:live       # UI tests against the live site (explicit)
 npm run test:headed     # watch the browser
 npm run test:report     # open the HTML report
 ```

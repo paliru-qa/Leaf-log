@@ -1,20 +1,22 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const LIVE_URL = 'https://leaf-log-six.vercel.app';
-const baseURL = process.env.BASE_URL ?? LIVE_URL;
+// Default: index.html from this repository, served locally, so tests check the code before it is deployed.
+// The live site is used only when BASE_URL is set explicitly (npm run test:live).
+const LOCAL_URL = 'http://localhost:4173';
+const baseURL = process.env.BASE_URL ?? LOCAL_URL;
 const isLocal = /localhost|127\.0\.0\.1/.test(baseURL);
 
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  // No retries: a test that fails once is a real failure or a flaky test, both must be seen.
+  retries: 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'html',
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
   },
-  // Якщо BASE_URL вказує на localhost — піднімаємо статичний сервер з index.html з репозиторію.
-  // Так тести перевіряють код ДО деплою. API у тестах і так замокано (див. tests/mocks/FakeBackend.ts).
+  // A static server for index.html when running locally. The API is mocked in tests (tests/mocks/FakeBackend.ts).
   webServer: isLocal
     ? {
         command: 'npx http-server . -p 4173 -c-1 --silent',
