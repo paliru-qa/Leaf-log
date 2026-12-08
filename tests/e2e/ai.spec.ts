@@ -11,15 +11,15 @@ test.describe('AI (mock)', () => {
       route.fulfill({ json: { instructions: 'Поливати помірно, не ставити на сонце', waterDays: 5, fertDays: 21 } }),
     );
     await openApp();
-    await app.addPlantButton().click();
-    await app.nameInput().fill('Монстера');
+    await app.header.addPlantButton.click();
+    await app.form.nameInput.fill('Монстера');
 
-    await page.locator('#aiGenerateBtn').click();
+    await app.form.aiGenerateButton.click();
 
-    await expect(page.locator('#instructionsInput')).toHaveValue('Поливати помірно, не ставити на сонце');
-    await expect(page.locator('#waterFreqInput')).toHaveValue('5');
-    await expect(page.locator('#fertFreqInput')).toHaveValue('21');
-    await expect(page.locator('#aiGenerateBtn')).toBeEnabled();
+    await expect(app.form.instructionsInput).toHaveValue('Поливати помірно, не ставити на сонце');
+    await expect(app.form.waterFreqInput).toHaveValue('5');
+    await expect(app.form.fertFreqInput).toHaveValue('21');
+    await expect(app.form.aiGenerateButton).toBeEnabled();
   });
 
   test('A2: "Запитати ШІ" (Ask AI) with an empty question — alert shown, no request sent', async ({ openApp, app, backend, page }) => {
@@ -27,14 +27,14 @@ test.describe('AI (mock)', () => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.openCard('Монстера');
 
-    await page.locator('#askAiBtn').click();
+    await app.detail.askAiButton.click();
 
     await expect.poll(() => dialogs.length).toBe(1);
     expect(dialogs[0].message).toBe(
       'Опиши проблему з рослиною — наприклад, що саме сталося з листям чи стеблом.', // UI alert: "Describe the plant problem…"
     );
     expect(backend.aiRequests).toHaveLength(0);
-    await expect(page.locator('#questionInput')).toBeFocused();
+    await expect(app.detail.questionInput).toBeFocused();
   });
 
   test('A3: the AI answer is shown, the request contains the name and the question', async ({ openApp, app, page }) => {
@@ -46,11 +46,11 @@ test.describe('AI (mock)', () => {
     await openApp({ plants: [makePlant({ name: 'Монстера', room: 'Вітальня' })] });
     await app.openCard('Монстера');
 
-    await page.locator('#questionInput').fill('Жовтіє листя');
-    await page.locator('#askAiBtn').click();
+    await app.detail.questionInput.fill('Жовтіє листя');
+    await app.detail.askAiButton.click();
 
-    await expect(page.locator('#aiAnswerBox')).toBeVisible();
-    await expect(page.locator('#aiAnswerBox')).toHaveText('Схоже на перелив. Дай ґрунту підсохнути.');
+    await expect(app.detail.aiAnswer).toBeVisible();
+    await expect(app.detail.aiAnswer).toHaveText('Схоже на перелив. Дай ґрунту підсохнути.');
     expect(body).toMatchObject({ name: 'Монстера', room: 'Вітальня', question: 'Жовтіє листя' });
   });
 
@@ -62,14 +62,14 @@ test.describe('AI (mock)', () => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.openCard('Монстера');
 
-    await page.locator('#questionInput').fill('Жовтіє листя');
-    await page.locator('#askAiBtn').click();
+    await app.detail.questionInput.fill('Жовтіє листя');
+    await app.detail.askAiButton.click();
 
     await expect.poll(() => dialogs.length).toBe(1);
     expect(dialogs[0].message).toBe('Не вдалося отримати відповідь: Ліміт вичерпано'); // UI alert: "Could not get an answer: <error>"
-    await expect(page.locator('#aiAnswerBox')).toBeHidden();
-    await expect(page.locator('#askAiBtn')).toBeEnabled();
-    await expect(page.locator('#askAiBtn')).toContainText('Запитати ШІ'); // UI label: "Ask AI"
+    await expect(app.detail.aiAnswer).toBeHidden();
+    await expect(app.detail.askAiButton).toBeEnabled();
+    await expect(app.detail.askAiButton).toContainText('Запитати ШІ'); // UI label: "Ask AI"
   });
 
   // BR-003: the AI answer language = the UI language. This checks the client side:
@@ -87,10 +87,10 @@ test.describe('AI (mock)', () => {
       await openApp({ lang: uiLang, plants: [makePlant({ name: 'Монстера' })] });
       await app.openCard('Монстера');
 
-      await page.locator('#questionInput').fill('Leaves are turning yellow');
-      await page.locator('#askAiBtn').click();
+      await app.detail.questionInput.fill('Leaves are turning yellow');
+      await app.detail.askAiButton.click();
 
-      await expect(page.locator('#aiAnswerBox')).toHaveText('ok');
+      await expect(app.detail.aiAnswer).toHaveText('ok');
       expect(body?.lang).toBe(expected);
     });
 
@@ -102,12 +102,12 @@ test.describe('AI (mock)', () => {
         return route.fulfill({ json: { instructions: 'x', waterDays: 5, fertDays: 20 } });
       });
       await openApp({ lang: uiLang });
-      await app.addPlantButton().click();
-      await app.nameInput().fill('Монстера');
+      await app.header.addPlantButton.click();
+      await app.form.nameInput.fill('Монстера');
 
-      await page.locator('#aiGenerateBtn').click();
+      await app.form.aiGenerateButton.click();
 
-      await expect(page.locator('#instructionsInput')).toHaveValue('x');
+      await expect(app.form.instructionsInput).toHaveValue('x');
       expect(body?.lang).toBe(expected);
     });
   }
@@ -122,9 +122,9 @@ test.describe('AI (mock)', () => {
 
     await app.toggleLang(); // UA → EN
     await app.openCard('Монстера');
-    await page.locator('#questionInput').fill('Yellow leaves');
-    await page.locator('#askAiBtn').click();
-    await expect(page.locator('#aiAnswerBox')).toBeVisible();
+    await app.detail.questionInput.fill('Yellow leaves');
+    await app.detail.askAiButton.click();
+    await expect(app.detail.aiAnswer).toBeVisible();
 
     expect(langs).toEqual(['en']);
   });

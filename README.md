@@ -85,7 +85,7 @@ UI specs are in [`tests/e2e/`](tests/e2e/) (Playwright project `chromium`); spec
 How it is built:
 - a fixture with an **in-memory fake backend**, so tests are fast, deterministic and independent of each other;
 - a **frozen clock** for date-dependent logic (watering and fertilizing due dates);
-- a page object with shared selectors, and `@smoke` tags for a quick post-deploy check.
+- page objects per UI component in [`tests/pages/`](tests/pages/) (`App` composes them), and `@smoke` tags for a quick post-deploy check.
 
 AI assistance was used to draft tests from the requirements. I review, correct and run them, and keep the checklist as the source of truth.
 
@@ -176,7 +176,7 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 │   ├── Accessibility_Audit.md
 │   └── Accessibility_Bug_Reports.md
 ├── .github/workflows/tests.yml              # CI: Playwright on every PR and push to main
-├── tests/                                   # Playwright suite, fixtures, page object
+├── tests/                                   # Playwright suite, fixtures, page objects
 ├── assets/screenshots/                      # evidence for bug reports
 ├── index.html, api/, vercel.json            # application under test
 ├── playwright.config.ts, package.json

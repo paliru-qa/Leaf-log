@@ -2,7 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import { NOW } from './data/dates';
 import type { Plant } from './data/plants';
 import { FakeBackend } from './mocks/FakeBackend';
-import { LeafLog } from './pages/LeafLog';
+import { App } from './pages/App';
 
 type OpenOptions = {
   plants?: Plant[];
@@ -16,9 +16,9 @@ type OpenOptions = {
 type Fixtures = {
   backend: FakeBackend;
   listId: string;
-  app: LeafLog;
+  app: App;
   /** Opens the app with a fresh list. Returns the same app. */
-  openApp: (opts?: OpenOptions) => Promise<LeafLog>;
+  openApp: (opts?: OpenOptions) => Promise<App>;
 };
 
 export const test = base.extend<Fixtures>({
@@ -43,8 +43,8 @@ export const test = base.extend<Fixtures>({
     await use(`pw-${testInfo.workerIndex}-${Math.random().toString(36).slice(2, 8)}`);
   },
 
-  app: async ({ page, backend, listId }, use) => {
-    await use(new LeafLog(page, backend, listId));
+  app: async ({ page }, use) => {
+    await use(new App(page));
   },
 
   openApp: async ({ page, backend, listId, app }, use) => {
