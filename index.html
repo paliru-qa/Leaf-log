@@ -900,7 +900,7 @@ main{
         </div>
         <div class="question-block">
           <h4 data-i18n="questionH4">Питання (проблема з рослиною?)</h4>
-          <textarea id="questionInput" data-i18n-placeholder="questionPlaceholder" placeholder="напр. листя жовтіє, з'явились плями, дрібні жучки, в'яне..."></textarea>
+          <textarea id="questionInput" data-i18n-aria="questionAria" data-i18n-placeholder="questionPlaceholder" placeholder="напр. листя жовтіє, з'явились плями, дрібні жучки, в'яне..."></textarea>
 
           <button type="button" class="ai-generate-btn" id="askAiBtn" data-i18n="askAi">✨ Запитати ШІ</button>
           <div class="ai-answer-box" id="aiAnswerBox" hidden></div>
@@ -1013,9 +1013,9 @@ main{
       <button type="button" class="fertcal-close" id="fertCalCloseBtn" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
     </div>
     <div class="fertcal-nav">
-      <button type="button" class="fertcal-nav-btn" id="fertCalPrevBtn" aria-label="‹">‹</button>
+      <button type="button" class="fertcal-nav-btn" id="fertCalPrevBtn" data-i18n-aria="fertCalPrevAria" aria-label="Попередній місяць">‹</button>
       <span class="fertcal-month-label" id="fertCalMonthLabel"></span>
-      <button type="button" class="fertcal-nav-btn" id="fertCalNextBtn" aria-label="›">›</button>
+      <button type="button" class="fertcal-nav-btn" id="fertCalNextBtn" data-i18n-aria="fertCalNextAria" aria-label="Наступний місяць">›</button>
     </div>
     <div class="fertcal-weekdays" id="fertCalWeekdays"></div>
     <div class="fertcal-grid" id="fertCalGrid"></div>
@@ -1155,6 +1155,7 @@ main{
       detailFertOffNow: 'Зараз не потрібне',
       questionH4: 'Питання (проблема з рослиною?)',
       questionPlaceholder: "напр. листя жовтіє, з'явились плями, дрібні жучки, в'яне...",
+      questionAria: 'Питання про рослину',
       askAi: '✨ Запитати ШІ',
       askAiThinking: '✨ Думаю...',
       formTitleAdd: 'Додати рослину',
@@ -1219,6 +1220,8 @@ main{
       plantsMany: 'рослин',
       dateLocale: 'uk-UA',
       fertCalTrigger: 'Календар підживлення',
+      fertCalPrevAria: 'Попередній місяць',
+      fertCalNextAria: 'Наступний місяць',
       fertCalTitle: 'Календар підживлення',
       fertCalHint: 'Обери дату в календарі, щоб побачити рослини.',
       fertCalEmptyDate: 'На цю дату немає підживлень.',
@@ -1285,6 +1288,7 @@ main{
       detailFertOffNow: 'Not needed right now',
       questionH4: 'Question (plant problem?)',
       questionPlaceholder: 'e.g. leaves turning yellow, spots appeared, small bugs, wilting...',
+      questionAria: 'Question about the plant',
       askAi: '✨ Ask AI',
       askAiThinking: '✨ Thinking...',
       formTitleAdd: 'Add plant',
@@ -1349,6 +1353,8 @@ main{
       plantsMany: 'plants',
       dateLocale: 'en-US',
       fertCalTrigger: 'Fertilizing Calendar',
+      fertCalPrevAria: 'Previous month',
+      fertCalNextAria: 'Next month',
       fertCalTitle: 'Fertilizing Calendar',
       fertCalHint: 'Select a date on the calendar to see plants.',
       fertCalEmptyDate: 'No fertilizing on this date.',

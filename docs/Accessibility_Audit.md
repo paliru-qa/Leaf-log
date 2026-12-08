@@ -204,6 +204,15 @@ Cards lift on hover and several elements use transitions; there is no `@media (p
 
 ---
 
+## Small fixes outside the findings (2026-12-08)
+
+- The "Ask AI" question field (`#questionInput`) had a name only from its placeholder, which disappears while typing. It now has a localized name, "Питання про рослину" / "Question about the plant" (`data-i18n-aria="questionAria"`).
+- The month buttons of the fertilizing calendar were named "‹" and "›", so a screen reader read the symbols. They are now "Попередній місяць" / "Previous month" and "Наступний місяць" / "Next month" (`fertCalPrevAria`, `fertCalNextAria`).
+
+Both verified with `toHaveAccessibleName` in the Ukrainian and English UI.
+
+---
+
 ## Checks without findings
 
 | Check | Result |

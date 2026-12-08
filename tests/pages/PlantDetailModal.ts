@@ -21,7 +21,7 @@ export class PlantDetailModal {
   /** Main photo (CSS: gallery thumbnails are images without alt, A11Y-004, so a role query is ambiguous). */
   readonly photo: Locator;
   readonly compareLink: Locator;
-  /** The question field: the only text field in the details (its name comes from the placeholder only). */
+  /** The "Ask AI" question field. */
   readonly questionInput: Locator;
   readonly askAiButton: Locator;
   // CSS: the answer box has no role (A11Y-010).
@@ -44,7 +44,7 @@ export class PlantDetailModal {
     this.compareLink = this.root.getByRole('button', {
       name: uiName('Порівняти фото до/після', 'Compare before/after photos'),
     });
-    this.questionInput = this.root.getByRole('textbox');
+    this.questionInput = this.root.getByRole('textbox', { name: uiName('Питання про рослину', 'Question about the plant') });
     this.askAiButton = this.root.getByRole('button', { name: uiName('✨ Запитати ШІ', '✨ Ask AI') });
     this.aiAnswer = page.locator('#aiAnswerBox');
   }
