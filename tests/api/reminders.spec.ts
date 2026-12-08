@@ -1,13 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { FakeRedis } from './fake-redis';
-// @ts-ignore - plain JS modules of the API (ESM)
-import { createHandler as remindersHandler } from '../api/reminders.js';
-// @ts-ignore
-import { createHandler as webhookHandler } from '../api/telegram-webhook.js';
-// @ts-ignore
-import { createHandler as cronHandler } from '../api/cron-reminders.js';
-// @ts-ignore
-import { countDue, reminderText, ukForm, kyivDate } from '../api/_reminder-core.js';
+import { createHandler as remindersHandler } from '../../api/reminders.js';
+import { createHandler as webhookHandler } from '../../api/telegram-webhook.js';
+import { createHandler as cronHandler } from '../../api/cron-reminders.js';
+import { countDue, reminderText, ukForm, kyivDate } from '../../api/_reminder-core.js';
+import { callHandler as call } from '../helpers/call-handler';
+import { FakeRedis } from '../mocks/FakeRedis';
 
 // Server side of the Telegram reminder (Feature 9, PN-*, AC-PN-*): no browser, no real database, no real Telegram.
 
@@ -18,12 +15,12 @@ const NOW = new Date('2026-06-15T07:00:00Z');
 
 type Sent = { chatId: number; text: string; button?: { text: string; url: string } };
 
-function setup(opts: { sendResult?: (chatId: number) => any } = {}) {
+function setup(opts: { sendResult?: (chatId: number) => unknown } = {}) {
   const redis = new FakeRedis();
   const sent: Sent[] = [];
   const deps = {
     getRedis: () => redis,
-    send: async (_t: string, chatId: number, text: string, button?: any) => {
+    send: async (_t: string, chatId: number, text: string, button?: Sent['button']) => {
       sent.push({ chatId, text, button });
       return opts.sendResult ? opts.sendResult(chatId) : { ok: true };
     },
@@ -31,13 +28,6 @@ function setup(opts: { sendResult?: (chatId: number) => any } = {}) {
     config: () => SECRETS,
   };
   return { redis, sent, deps, reminders: remindersHandler(deps), webhook: webhookHandler(deps), cron: cronHandler(deps) };
-}
-
-async function call(handler: any, req: { method: string; query?: any; body?: any; headers?: any }) {
-  return new Promise<{ status: number; json: any }>((resolve) => {
-    const res: any = { statusCode: 200, setHeader() {}, status(c: number) { this.statusCode = c; return this; }, json(p: any) { resolve({ status: this.statusCode, json: p }); return this; } };
-    handler({ query: {}, headers: {}, ...req }, res);
-  });
 }
 
 const plant = (o: any = {}) => ({ id: `p_${Math.random().toString(36).slice(2, 8)}`, waterFreq: 7, lastWatered: TODAY, fertEnabled: true, fertFreq: 30, lastFertilized: TODAY, ...o });
@@ -48,7 +38,7 @@ async function requestCode(s: ReturnType<typeof setup>, lang = 'en', id = LIST) 
   await s.redis.set(`household:${id}:plants`, []);
   return call(s.reminders, { method: 'POST', body: { action: 'request-code', id, lang } });
 }
-const startMsg = (chatId: number, text: string, extra: any = {}) => ({
+const startMsg = (chatId: number, text: string, extra: { chat?: Record<string, unknown>; userLang?: string } = {}) => ({
   method: 'POST', headers: { 'x-telegram-bot-api-secret-token': SECRETS.webhookSecret },
   body: { message: { chat: { id: chatId, type: 'private', ...extra.chat }, from: { language_code: extra.userLang || 'en' }, text } },
 });
@@ -308,7 +298,7 @@ test.describe('Security of the new routes', () => {
   test('R22: invalid list id, language, code, body and oversized body are rejected (AC-PN-13, PN-406)', async () => {
     const s = setup();
     await s.redis.set(`household:${LIST}:plants`, []);
-    const post = (body: any, headers: any = {}) => call(s.reminders, { method: 'POST', body, headers });
+    const post = (body: unknown, headers: Record<string, string> = {}) => call(s.reminders, { method: 'POST', body, headers });
     expect((await post({ action: 'request-code', id: 'bad id!', lang: 'en' })).status).toBe(400);
     expect((await post({ action: 'request-code', id: LIST, lang: 'de' })).status).toBe(400);
     expect((await post({ action: 'unknown', id: LIST })).status).toBe(400);

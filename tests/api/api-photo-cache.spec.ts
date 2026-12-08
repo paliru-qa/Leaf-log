@@ -1,6 +1,5 @@
-import { test, expect } from './fixtures';
-// @ts-ignore - plain JS module of the API (ESM)
-import { applyPhotoCache, etagOf, PHOTO_CACHE_CONTROL } from '../api/_http-cache.js';
+import { test, expect } from '@playwright/test';
+import { applyPhotoCache, etagOf, PHOTO_CACHE_CONTROL } from '../../api/_http-cache.js';
 
 // Caching of GET /api/photo (performance). Runs without a browser and without a database.
 

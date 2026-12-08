@@ -154,7 +154,7 @@ The routes trust whatever the client sends. All checks live in the browser, whic
 - `POST /api/plants`: `plants` must be an array of up to 200 objects with a valid `id`; one plant up to 20 000 characters, the whole list up to 1 000 000; otherwise 400 or 413.
 - `POST /api/photo`: only `jpeg/png/webp` data URLs, up to 20 photos per plant, 400 000 characters each, 3 000 000 in total.
 - Invalid JSON gives 400; error responses are generic (`Storage error`), details stay in the server log.
-- Checks run before the database is touched. Covered by `tests/api-validation.spec.ts` (V1–V11).
+- Checks run before the database is touched. Covered by `tests/api/api-validation.spec.ts` (V1–V11).
 
 ### Original recommendation
 - Validate `id` (for example `^[a-z0-9]{8,32}$`), require `plants` to be an array with a maximum count, limit field lengths and request size, and accept only image data URLs up to a fixed size.

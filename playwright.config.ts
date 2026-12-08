@@ -5,7 +5,6 @@ const baseURL = process.env.BASE_URL ?? LIVE_URL;
 const isLocal = /localhost|127\.0\.0\.1/.test(baseURL);
 
 export default defineConfig({
-  testDir: './tests',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -24,6 +23,9 @@ export default defineConfig({
       }
     : undefined,
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Server-side tests: API handlers are called directly, no browser is launched.
+    { name: 'api', testDir: './tests/api' },
+    // UI tests in Chromium against index.html with a mocked backend.
+    { name: 'chromium', testDir: './tests/e2e', use: { ...devices['Desktop Chrome'] } },
   ],
 });

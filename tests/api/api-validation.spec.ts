@@ -1,27 +1,13 @@
-import { test, expect } from './fixtures';
-// @ts-ignore - plain JS module of the API (ESM)
-import { isValidId, isValidPlantId, validatePlants, validatePhoto, parseBody, LIMITS } from '../api/_validate.js';
-// @ts-ignore
-import plantsHandler from '../api/plants.js';
-// @ts-ignore
-import photoHandler from '../api/photo.js';
+import { test, expect } from '@playwright/test';
+import { isValidId, isValidPlantId, validatePlants, validatePhoto, parseBody, LIMITS } from '../../api/_validate.js';
+import plantsHandler from '../../api/plants.js';
+import photoHandler from '../../api/photo.js';
+import { callHandler as call } from '../helpers/call-handler';
 
 // Server-side input validation (SEC-006). These tests run without a browser and without a database:
 // every rejected request must be answered before the database is touched.
 
 const IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
-
-function call(handler: any, req: { method: string; query?: any; body?: any }) {
-  return new Promise<{ status: number; json: any }>((resolve) => {
-    const res: any = {
-      statusCode: 200,
-      setHeader() {},
-      status(code: number) { this.statusCode = code; return this; },
-      json(payload: any) { resolve({ status: this.statusCode, json: payload }); return this; },
-    };
-    handler({ query: {}, ...req }, res);
-  });
-}
 
 test.describe('API validation: helpers', () => {
   test('V1: list id - allowed characters and length (old 8-char ids still work)', () => {
