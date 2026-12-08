@@ -1,4 +1,6 @@
-import { test, expect, makePlant, captureDialogs } from './fixtures';
+import { test, expect } from '../fixtures';
+import { makePlant } from '../data/plants';
+import { captureDialogs } from '../helpers/dialogs';
 
 // All AI endpoints are mocked: the real Groq is never called (rate limits, unstable answers).
 

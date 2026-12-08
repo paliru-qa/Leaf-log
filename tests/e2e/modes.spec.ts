@@ -1,4 +1,5 @@
-import { test, expect, makePlant } from './fixtures';
+import { test, expect } from '../fixtures';
+import { makePlant } from '../data/plants';
 
 test.describe('Modes', () => {
   test('M1: Caretaker — "Нова рослина" (New plant) is disabled but does not disappear', async ({ openApp, app }) => {

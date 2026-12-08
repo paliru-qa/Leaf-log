@@ -68,6 +68,8 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 
 Playwright + TypeScript. Test titles and comments are in English, with stable IDs (`C1`, `W2`, `A5`, `LC-027` …) that map to the checklist and requirements. The application UI is Ukrainian, so UI labels and plant names in assertions stay in Ukrainian (titles give the English meaning, for example `"Полито" (Watered)`).
 
+UI specs are in [`tests/e2e/`](tests/e2e/); specs that call the API handlers directly (`api-*.spec.ts`, `reminders.spec.ts`) are in [`tests/`](tests/).
+
 | Spec | What it covers |
 |---|---|
 | `smoke.spec.ts` | the app loads, no console errors, empty state, cards, header, forms and details open, footer |

@@ -1,4 +1,8 @@
-import { test, expect, makePlant, captureDialogs, daysAgo, TODAY, type LeafLog } from './fixtures';
+import { test, expect } from '../fixtures';
+import { daysAgo, TODAY } from '../data/dates';
+import { makePlant } from '../data/plants';
+import { captureDialogs } from '../helpers/dialogs';
+import type { LeafLog } from '../pages/LeafLog';
 import type { Page } from '@playwright/test';
 
 // Feature: English version of plant name and instructions, stage "form" (LC-020 … LC-043, AC-LC-05 … 12, 14).

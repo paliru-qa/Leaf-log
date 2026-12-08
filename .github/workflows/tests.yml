@@ -33,7 +33,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       # Runs against index.html from this commit (local static server).
-      # The API is mocked in tests/fixtures.ts, so no real data or AI quota is used.
+      # The API is mocked in tests/mocks/FakeBackend.ts, so no real data or AI quota is used.
       - name: Run tests
         run: npm run test:local
 

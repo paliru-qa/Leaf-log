@@ -15,7 +15,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   // Якщо BASE_URL вказує на localhost — піднімаємо статичний сервер з index.html з репозиторію.
-  // Так тести перевіряють код ДО деплою. API у тестах і так замокано (див. tests/fixtures.ts).
+  // Так тести перевіряють код ДО деплою. API у тестах і так замокано (див. tests/mocks/FakeBackend.ts).
   webServer: isLocal
     ? {
         command: 'npx http-server . -p 4173 -c-1 --silent',

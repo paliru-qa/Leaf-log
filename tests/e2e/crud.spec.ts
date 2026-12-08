@@ -1,4 +1,8 @@
-import { test, expect, makePlant, captureDialogs, PNG_1X1, PNG_DATA_URL, TODAY } from './fixtures';
+import { test, expect } from '../fixtures';
+import { TODAY } from '../data/dates';
+import { PNG_1X1, PNG_DATA_URL } from '../data/images';
+import { makePlant } from '../data/plants';
+import { captureDialogs } from '../helpers/dialogs';
 
 test.describe('CRUD and photos', () => {
   test('C1: add a plant with a name only', { tag: '@smoke' }, async ({ openApp, app, backend, listId }) => {
@@ -100,10 +104,10 @@ test.describe('CRUD and photos', () => {
   });
 
   const closers = {
-    'the × button': (app: import('./fixtures').LeafLog) => app.form().locator('.close-btn[data-close-form]').click(),
-    '"Скасувати" (Cancel)': (app: import('./fixtures').LeafLog) =>
+    'the × button': (app: import('../pages/LeafLog').LeafLog) => app.form().locator('.close-btn[data-close-form]').click(),
+    '"Скасувати" (Cancel)': (app: import('../pages/LeafLog').LeafLog) =>
       app.form().getByRole('button', { name: 'Скасувати' }).click(),
-    'a click on the backdrop': (app: import('./fixtures').LeafLog) => app.form().click({ position: { x: 5, y: 5 } }),
+    'a click on the backdrop': (app: import('../pages/LeafLog').LeafLog) => app.form().click({ position: { x: 5, y: 5 } }),
   };
 
   for (const [label, close] of Object.entries(closers)) {

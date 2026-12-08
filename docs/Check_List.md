@@ -482,7 +482,7 @@
 
 ## 25. Daily Watering Reminder in a Telegram Bot
 
-*Implemented (Feature Requirements v3.2, `PN-*`). Automated: `tests/reminders.spec.ts` (R1-R24, server, fake database and fake Telegram) and `tests/reminders-ui.spec.ts` (U1-U22, footer control and dialog). Manual: on the live site with the real bot.*
+*Implemented (Feature Requirements v3.2, `PN-*`). Automated: `tests/reminders.spec.ts` (R1-R24, server, fake database and fake Telegram) and `tests/e2e/reminders-ui.spec.ts` (U1-U22, footer control and dialog). Manual: on the live site with the real bot.*
 
 *Manual check on the live site, 2026-12-05: linking through the bell and the bot works, the bot answers, a manual run of the daily job delivered a message with correct text; the counts in the message (11 thirsty, 19 for fertilizer) matched the cards in the app; turning off from the site and with `/stop` works. Not checked yet by hand: that the next daily run sends nothing after turning off, expired and used codes, blocked bot, limits, rate limits, group chat. Unchecked boxes below are not yet checked by hand; they may still be covered by the automated tests.*
 

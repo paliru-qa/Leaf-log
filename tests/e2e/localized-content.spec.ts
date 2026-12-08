@@ -1,4 +1,7 @@
-import { test, expect, makePlant, TODAY, PNG_DATA_URL } from './fixtures';
+import { test, expect } from '../fixtures';
+import { TODAY } from '../data/dates';
+import { PNG_DATA_URL } from '../data/images';
+import { makePlant } from '../data/plants';
 
 // Feature: English version of plant name and instructions (LC-010 … LC-016, AC-LC-01 … 04, 13).
 // Stage "display": plants with nameEn / instructionsEn fields are served by the API mock;

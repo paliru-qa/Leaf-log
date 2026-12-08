@@ -1,4 +1,5 @@
-import { test, expect, makePlant } from './fixtures';
+import { test, expect } from '../fixtures';
+import { makePlant } from '../data/plants';
 
 test.describe('Localization', () => {
   test('L1: switching UA → EN', { tag: '@smoke' }, async ({ page }) => {

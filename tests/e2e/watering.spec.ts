@@ -1,4 +1,6 @@
-import { test, expect, makePlant, daysAgo, TODAY } from './fixtures';
+import { test, expect } from '../fixtures';
+import { daysAgo, TODAY } from '../data/dates';
+import { makePlant } from '../data/plants';
 
 test.describe('Watering and fertilizing logic', () => {
   test('W1: "Полито" (Watered) via the date popover — status and date updated', { tag: '@smoke' }, async ({

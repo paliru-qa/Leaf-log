@@ -1,4 +1,5 @@
-import { test, expect, makePlant } from './fixtures';
+import { test, expect } from '../fixtures';
+import { makePlant } from '../data/plants';
 
 const three = () => [
   makePlant({ name: 'Алоє' }),

@@ -1,4 +1,7 @@
-import { test, expect, makePlant, captureDialogs, daysAgo, TODAY } from './fixtures';
+import { test, expect } from '../fixtures';
+import { daysAgo, TODAY } from '../data/dates';
+import { makePlant } from '../data/plants';
+import { captureDialogs } from '../helpers/dialogs';
 
 const OLD = daysAgo(10);
 const plants = () => [
@@ -50,7 +53,7 @@ test.describe('Bulk', () => {
     await expect(app.popover()).toBeHidden();
   });
 
-  async function applyWaterToTwo(app: import('./fixtures').LeafLog, page: import('@playwright/test').Page) {
+  async function applyWaterToTwo(app: import('../pages/LeafLog').LeafLog, page: import('@playwright/test').Page) {
     await app.bulkToggle().click();
     await app.card('Ліна').click();
     await app.card('Мона').click();

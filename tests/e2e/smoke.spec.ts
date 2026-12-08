@@ -1,4 +1,5 @@
-import { test, expect, makePlant } from './fixtures';
+import { test, expect } from '../fixtures';
+import { makePlant } from '../data/plants';
 
 // Quick basic checks: the app loads and the main elements are in place.
 // Deeper scenarios live in separate specs (crud, filters, bulk …).

@@ -1,4 +1,6 @@
-import { test, expect, makePlant, captureDialogs } from './fixtures';
+import { test, expect } from '../fixtures';
+import { makePlant } from '../data/plants';
+import { captureDialogs } from '../helpers/dialogs';
 
 test.describe('Shared list', () => {
   test('SL1: opening without an id adds ?id=… (16 hex characters) to the URL', { tag: '@smoke' }, async ({ openApp, page }) => {

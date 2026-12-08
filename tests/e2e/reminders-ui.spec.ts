@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect } from '../fixtures';
 
 // Footer bell control and dialog of the Telegram reminder (Feature 9: PN-002, PN-003, PN-006, PN-007, PN-011, PN-012, PN-501, PN-502).
 // /api/reminders is mocked by FakeBackend: no real bot, no real database.
