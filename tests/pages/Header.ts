@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { uiName } from './uiName';
 
 export type Lang = 'uk' | 'en';
 
@@ -16,18 +17,19 @@ export class Header {
   readonly addPlantButton: Locator;
 
   constructor(readonly page: Page) {
-    this.logo = page.locator('#homeLogoBtn');
-    this.langButton = page.locator('#langSwitcherBtn');
-    this.langList = page.locator('#langList');
-    this.langOptions = page.getByRole('option');
-    this.caretakerToggle = page.locator('#caretakerToggle');
-    this.bulkToggle = page.locator('#bulkToggle');
-    this.selectAllButton = page.locator('#selectAllBtn');
-    this.reorderToggle = page.locator('#reorderToggle');
+    this.logo = page.getByRole('button', { name: 'LeafLOG', exact: true });
+    this.langButton = page.getByRole('button', { name: uiName('Змінити мову', 'Change language') });
+    this.langList = page.getByRole('listbox', { name: uiName('Змінити мову', 'Change language') });
+    this.langOptions = this.langList.getByRole('option');
+    this.caretakerToggle = page.getByRole('button', { name: uiName('Режим доглядача', 'Caretaker mode') });
+    this.bulkToggle = page.getByRole('button', { name: uiName('Відмітити кілька', 'Select multiple') });
+    this.selectAllButton = page.getByRole('button', { name: uiName('Відмітити всі', 'Select all') });
+    this.reorderToggle = page.getByRole('button', { name: uiName('Змінити порядок', 'Reorder') });
+    // ID: the empty-state button has the same accessible name ("Додати рослину" / "Add plant").
     this.addPlantButton = page.locator('#addPlantBtn');
   }
 
   langOption(lang: Lang): Locator {
-    return this.page.locator(`#langList [data-value="${lang}"]`);
+    return this.langList.getByRole('option', { name: lang === 'uk' ? 'UA' : 'EN', exact: true });
   }
 }

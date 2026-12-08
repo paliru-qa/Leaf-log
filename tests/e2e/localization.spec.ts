@@ -1,9 +1,11 @@
 import { test, expect } from '../fixtures';
+import { ui } from '../data/i18n';
 import { makePlant } from '../data/plants';
 
 test.describe('Localization', () => {
-  test('L1: switching UA → EN', { tag: '@smoke' }, async ({ page, app }) => {
-    await page.goto('/?id=rycu0sei');
+  // L1, L2, L16 query by role and accessible name on purpose: the localized names are what they check.
+  test('L1: switching UA → EN', { tag: '@smoke' }, async ({ openApp, page, app }) => {
+    await openApp();
 
     await page.getByRole('button', { name: 'Змінити мову' }).click(); // UI label: "Change language"
     await page.getByRole('option', { name: 'EN' }).click();
@@ -15,12 +17,9 @@ test.describe('Localization', () => {
     await expect(app.document).toHaveAttribute('lang', 'en');
   });
 
-  test('L2: switching EN → UA', { tag: '@smoke' }, async ({ page, app }) => {
+  test('L2: switching EN → UA', { tag: '@smoke' }, async ({ openApp, page, app }) => {
     // Start in English right away, independent of L1
-    await page.addInitScript(() => {
-      localStorage.setItem('leaflog_lang', 'en');
-    });
-    await page.goto('/?id=rycu0sei');
+    await openApp({ lang: 'en' });
 
     // Precondition: the page really opened in English
     await expect(page.getByRole('button', { name: 'Change language' })).toBeVisible();
@@ -41,11 +40,11 @@ test.describe('Localization', () => {
 
     await app.toggleLang();
 
-    await expect(app.list.chip('water-ok')).toHaveText('Watered');
-    await expect(app.list.chip('water-today')).toHaveText('Water');
-    await expect(app.list.chip('fert-ok')).toHaveText('Fertilized');
-    await expect(app.list.chip('fert-due')).toHaveText('Needs fertilizer');
-    await expect(app.list.chip('fert-off')).toHaveText("Don't fertilize");
+    await expect(app.list.chip('water-ok')).toHaveText(ui.en.statusWaterOk);
+    await expect(app.list.chip('water-today')).toHaveText(ui.en.statusWaterToday);
+    await expect(app.list.chip('fert-ok')).toHaveText(ui.en.statusFertOk);
+    await expect(app.list.chip('fert-due')).toHaveText(ui.en.statusFertDue);
+    await expect(app.list.chip('fert-off')).toHaveText(ui.en.statusFertOff);
     await expect(app.footer.tagline).toHaveText('Care for your plants with ease');
     await expect(app.list.card('Монстера')).toContainText('Water every 7 days');
     await expect(app.list.card('Монстера')).toContainText('Fertilize every 30 days');
@@ -54,19 +53,17 @@ test.describe('Localization', () => {
   test('L5: an open plant detail is re-rendered in the new language', async ({ openApp, app }) => {
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.openCard('Монстера');
-    await expect(app.detail.waterButton).toHaveText('Полито'); // UI label: "Watered"
+    await expect(app.detail.waterButton).toHaveText(ui.uk.waterAction);
 
     // The detail is a modal that covers the header, so a regular click
     // on the language button would not work. We dispatch the event directly: we check
     // the re-rendering logic itself, not clickability.
     await app.toggleLangDirect();
 
-    await expect(app.detail.waterButton).toHaveText('Watered');
-    await expect(app.detail.fertButton).toHaveText('Fertilized');
-    await expect(app.detail.editButton).toHaveText('Edit');
-    await expect(app.detail.instructions).toHaveText(
-      'No instructions yet — add them while editing.',
-    );
+    await expect(app.detail.waterButton).toHaveText(ui.en.waterAction);
+    await expect(app.detail.fertButton).toHaveText(ui.en.fertAction);
+    await expect(app.detail.editButton).toHaveText(ui.en.editAction);
+    await expect(app.detail.instructions).toHaveText(ui.en.noInstructions);
     await expect(app.detail.root).toBeVisible();
   });
 
@@ -102,11 +99,11 @@ test.describe('Localization', () => {
 
     await app.setLang('en');
     await expect(app.document).toHaveAttribute('lang', 'en');
-    await expect(app.header.bulkToggle).toContainText('Select multiple');
+    await expect(app.header.bulkToggle).toContainText(ui.en.modeBulk);
 
     await app.setLang('uk');
     await expect(app.document).toHaveAttribute('lang', 'uk');
-    await expect(app.header.bulkToggle).toContainText('Відмітити кілька'); // UI label: "Select multiple"
+    await expect(app.header.bulkToggle).toContainText(ui.uk.modeBulk);
   });
 
   test('L9: the dropdown works with the keyboard', async ({ openApp, app, page }) => {
@@ -125,11 +122,12 @@ test.describe('Localization', () => {
   test('L10: the chosen language is kept after reload (storage, dropdown, page text)', async ({ openApp, app, page }) => {
     await openApp();
     await app.setLang('en');
+    // Storage check: the saved choice has no user-facing equivalent before the reload.
     expect(await page.evaluate(() => localStorage.getItem('leaflog_lang'))).toBe('en');
     await page.reload();
     await expect(app.header.langButton).toHaveText('EN');
     await expect(app.document).toHaveAttribute('lang', 'en');
-    await expect(app.header.bulkToggle).toContainText('Select multiple');
+    await expect(app.header.bulkToggle).toContainText(ui.en.modeBulk);
   });
 
   for (const [name, width] of [['desktop', 1100], ['mobile', 390]] as const) {
@@ -137,6 +135,7 @@ test.describe('Localization', () => {
       await page.setViewportSize({ width, height: 800 });
       await openApp({ lang: 'uk' });
       const ids = ['#bulkToggle', '#selectAllBtn', '#reorderToggle', '#addPlantBtn', '#caretakerToggle', '#langSwitcherBtn'];
+      // Element dimensions: read in one pass; hidden buttons report 0 instead of failing.
       const widths = () =>
         page.evaluate((list) => list.map((sel) => Math.round(document.querySelector(sel)!.getBoundingClientRect().width)), ids);
 
@@ -155,6 +154,7 @@ test.describe('Localization', () => {
       await openApp({ lang: 'uk' });
       await page.addStyleTag({ content: `body, button, select { font-family: ${font} !important; }` });
       const ids = ['#bulkToggle', '#selectAllBtn', '#reorderToggle', '#addPlantBtn', '#caretakerToggle'];
+      // Element dimensions: read in one pass; hidden buttons report 0 instead of failing.
       const widths = () =>
         page.evaluate((list) => list.map((sel) => Math.round(document.querySelector(sel)!.getBoundingClientRect().width)), ids);
 
@@ -182,6 +182,7 @@ test.describe('Localization', () => {
 
   test('L14: no arrow on the button; the open state uses a thin border like other buttons', async ({ openApp, app }) => {
     await openApp({ lang: 'uk' });
+    // Computed styles: the look of the button has no accessible equivalent.
     expect(await app.header.langButton.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
     await app.header.langButton.click();
     const border = await app.header.langButton.evaluate((el) => getComputedStyle(el).borderTopWidth);

@@ -9,6 +9,7 @@ test.describe('Shared list', () => {
     await expect(page).toHaveURL(/[?&]id=[a-f0-9]{16}(&|$)/);
 
     const idInUrl = new URL(page.url()).searchParams.get('id');
+    // Storage check: the household id saved in the browser.
     const idInStorage = await page.evaluate(() => localStorage.getItem('leaflog_household_id'));
     expect(idInStorage).toBe(idInUrl);
   });
@@ -25,6 +26,7 @@ test.describe('Shared list', () => {
     await page.goto('/?id=list-b');
     await expect(app.list.cardNames).toHaveText(['Фікус з Б']);
     expect(new URL(page.url()).searchParams.get('id')).toBe('list-b');
+    // Storage check: someone else's link must not replace our saved id.
     expect(await page.evaluate(() => localStorage.getItem('leaflog_household_id'))).toBe('list-a');
   });
 
@@ -70,6 +72,7 @@ test.describe('Shared list', () => {
 
       await expect.poll(() => dialogs.length).toBe(1);
       expect(dialogs[0].message).toContain('Посилання скопійовано'); // UI text: "Link copied"
+      // Clipboard: read back what the app copied.
       const copied = await page.evaluate(() => navigator.clipboard.readText());
       expect(copied).toBe(page.url());
     });

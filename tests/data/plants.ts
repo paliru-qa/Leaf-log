@@ -1,4 +1,4 @@
-import { TODAY } from './dates';
+import { daysAgo, TODAY } from './dates';
 
 export type Plant = {
   id: string;
@@ -37,4 +37,30 @@ export function makePlant(overrides: Partial<Plant> = {}): Plant {
     instructions: '',
     ...overrides,
   };
+}
+
+/** Needs watering: last watered 14 days ago (interval 7). */
+export function thirstyPlant(overrides: Partial<Plant> = {}): Plant {
+  return makePlant({ lastWatered: daysAgo(14), ...overrides });
+}
+
+/** Needs fertilizer: last fertilized 45 days ago (interval 30). */
+export function hungryPlant(overrides: Partial<Plant> = {}): Plant {
+  return makePlant({ lastFertilized: daysAgo(45), ...overrides });
+}
+
+/** Three fresh plants, in this order: Алоє, Бегонія, Каланхое. */
+export function threePlants(): Plant[] {
+  return [makePlant({ name: 'Алоє' }), makePlant({ name: 'Бегонія' }), makePlant({ name: 'Каланхое' })];
+}
+
+/** Монстера with an English name and instructions (localized content, LC-*). */
+export function monsteraWithEnglish(overrides: Partial<Plant> = {}): Plant {
+  return makePlant({
+    name: 'Монстера',
+    instructions: 'Поливати після підсихання ґрунту',
+    nameEn: 'Monstera',
+    instructionsEn: 'Water when the soil is dry',
+    ...overrides,
+  });
 }

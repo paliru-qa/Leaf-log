@@ -1,6 +1,8 @@
 import type { Page, Route } from '@playwright/test';
 import type { Plant } from '../data/plants';
 
+type AiReply = { json: Record<string, unknown>; status: number };
+
 export type Photo = { id: string; url: string; date: string | null };
 
 /**
@@ -12,8 +14,13 @@ export class FakeBackend {
   private photos = new Map<string, Photo[]>();
   /** All writes to /api/plants (POST), in the order received. */
   plantWrites: { id: string; plants: Plant[] }[] = [];
-  /** Requests to /api/diagnose and /api/generate-instructions. */
+  /** URLs of all requests to /api/diagnose and /api/generate-instructions. */
   aiRequests: string[] = [];
+  /** Bodies of the AI requests, in the order received. */
+  diagnoseRequests: Record<string, string>[] = [];
+  generateRequests: Record<string, string>[] = [];
+  /** What the mocked AI endpoints answer; unset means "AI unavailable" (500). */
+  private aiReplies: { diagnose?: AiReply; generate?: AiReply } = {};
   photoDeletes: string[] = [];
   /** Requests to /api/reminders (Telegram reminder), in the order received. */
   reminderRequests: { method: string; query: string; body: any }[] = [];
@@ -24,6 +31,15 @@ export class FakeBackend {
     offStatus: 200,
     botUrl: `https://t.me/leaflog_reminder_bot?start=${'c'.repeat(32)}`,
   };
+
+  /** Mocks /api/diagnose (Ask AI). Example: mockDiagnose({ answer: 'ok' }), or mockDiagnose({ error: 'x' }, 500). */
+  mockDiagnose(json: Record<string, unknown>, status = 200) {
+    this.aiReplies.diagnose = { json, status };
+  }
+  /** Mocks /api/generate-instructions. Example: mockGenerate({ instructions: 'x', waterDays: 5, fertDays: 20 }). */
+  mockGenerate(json: Record<string, unknown>, status = 200) {
+    this.aiReplies.generate = { json, status };
+  }
 
   seed(listId: string, plants: Plant[]) {
     this.lists.set(listId, structuredClone(plants));
@@ -89,12 +105,15 @@ export class FakeBackend {
     });
 
     // AI is "unavailable" by default: the silent auto-suggest on blur of the name field
-    // then changes nothing in the form. AI tests override these routes.
-    const aiOff = async (route: Route) => {
+    // then changes nothing in the form. AI tests set an answer with mockDiagnose / mockGenerate.
+    const ai = (kind: 'diagnose' | 'generate', requests: Record<string, string>[]) => async (route: Route) => {
       this.aiRequests.push(route.request().url());
-      await route.fulfill({ status: 500, json: { error: 'AI mocked off' } });
+      requests.push(route.request().postDataJSON());
+      const reply = this.aiReplies[kind];
+      if (!reply) return route.fulfill({ status: 500, json: { error: 'AI mocked off' } });
+      return route.fulfill({ status: reply.status, json: reply.json });
     };
-    await page.route('**/api/generate-instructions', aiOff);
-    await page.route('**/api/diagnose', aiOff);
+    await page.route('**/api/generate-instructions', ai('generate', this.generateRequests));
+    await page.route('**/api/diagnose', ai('diagnose', this.diagnoseRequests));
   }
 }

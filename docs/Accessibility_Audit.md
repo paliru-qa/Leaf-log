@@ -24,7 +24,7 @@ Lighthouse gives the main screen **95 / 100**. This number is misleading: the mo
 | A11Y-002 | Detail, form and calendar overlays are not accessible dialogs | 2.1.1, 2.4.3, 4.1.2 | High | Keyboard check |
 | A11Y-003 | Reordering is possible only by dragging | 2.1.1, 2.5.7 | High | Code review |
 | A11Y-004 | Photo thumbnails and comparison images have no `alt` | 1.1.1 | High | axe |
-| A11Y-005 | Date popover input has no label | 3.3.2, 4.1.2 | High | axe |
+| A11Y-005 | Date popover input has no label (fixed 2026-12-08, generic name) | 3.3.2, 4.1.2 | High | axe |
 | A11Y-006 | Mode toggles and filter chips do not expose their state | 4.1.2 | Medium | Code review |
 | A11Y-007 | Insufficient colour contrast (muted text, status chips) | 1.4.3 | Medium | axe |
 | A11Y-008 | Visible text of "New plant" is not part of its accessible name | 2.5.3 | Medium | axe |
@@ -115,6 +115,8 @@ In reorder mode each card gets a drag handle (`☰`, a `div`). The only way to c
 **Actual:** the date input has no label or `aria-label`. The popover has no role or name, and the focus is not moved to it.  
 **Recommendation:** add a label ("Date of watering" / "Date of fertilizing", depending on the action), give the popover `role="dialog"` and move the focus to the input.
 
+**Status (2026-12-08):** the input now has a localized accessible name, "Дата" / "Date" (`data-i18n-aria="datePopoverAria"`), verified with `toHaveAccessibleName` in both UI languages. The name is generic, not per action as recommended above; per-action names, the dialog role and focus handling remain open as a separate proposal.
+
 ---
 
 ## A11Y-006. Mode toggles and filter chips do not expose their state (code review)
@@ -157,6 +159,8 @@ axe reports 13 to 22 elements per screen. The causes are a few colours used in m
 The header button shows "New plant" ("Нова рослина") but its `aria-label` is "Add plant" ("Додати рослину"). Same for the button in the empty state. A voice control user who says "click New plant" will not activate it.
 
 **Recommendation:** remove the `aria-label` on buttons that have visible text (the visible text is the name), or make the label start with the visible text. The `aria-label` is needed only on the mobile icon-only variant.
+
+**Status (2026-12-08):** open. The change above is proposed and requires separate approval, because it changes an existing accessible name.
 
 ---
 

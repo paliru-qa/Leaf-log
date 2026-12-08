@@ -3,7 +3,7 @@ import { TODAY } from '../data/dates';
 import { PNG_1X1, PNG_DATA_URL } from '../data/images';
 import { makePlant } from '../data/plants';
 import { captureDialogs } from '../helpers/dialogs';
-import type { App } from '../pages/App';
+import type { FormCloseVia } from '../pages/PlantFormModal';
 
 test.describe('CRUD and photos', () => {
   test('C1: add a plant with a name only', { tag: '@smoke' }, async ({ openApp, app, backend, listId }) => {
@@ -95,24 +95,23 @@ test.describe('CRUD and photos', () => {
     expect(backend.plants(listId)).toHaveLength(1);
     expect(backend.plantWrites).toHaveLength(0);
 
-    await app.form.closeButton.click();
+    await app.form.close('closeButton');
     await expect(app.list.cardNames).toHaveText(['Фікус']);
   });
 
-  const closers = {
-    'the × button': (app: App) => app.form.closeButton.click(),
-    '"Скасувати" (Cancel)': (app: App) =>
-      app.form.cancelButton.click(),
-    'a click on the backdrop': (app: App) => app.form.root.click({ position: { x: 5, y: 5 } }),
-  };
+  const closers: [string, FormCloseVia][] = [
+    ['the × button', 'closeButton'],
+    ['"Скасувати" (Cancel)', 'cancel'],
+    ['a click on the backdrop', 'backdrop'],
+  ];
 
-  for (const [label, close] of Object.entries(closers)) {
+  for (const [label, via] of closers) {
     test(`C5: closing the form via ${label} does not save changes`, async ({ openApp, app, backend }) => {
       await openApp({ plants: [makePlant({ name: 'Оригінал' })] });
       await app.openEditForm('Оригінал');
       await app.form.nameInput.fill('Змінено');
 
-      await close(app);
+      await app.form.close(via);
 
       await expect(app.form.root).toBeHidden();
       await expect(app.list.cardNames).toHaveText(['Оригінал']);
@@ -173,6 +172,7 @@ test.describe('CRUD and photos', () => {
     await expect(app.list.photoCount('Небезпечне фото')).toHaveText('3 📷');
 
     await app.openCard('Небезпечне фото');
+    // Image src values: the unsafe URL must never reach any <img> on the page.
     const srcs = await app.images.evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src') ?? ''));
     expect(srcs.filter((v) => /^(javascript:|https?:)/i.test(v))).toEqual([]);
     expect(srcs.filter((v) => v.startsWith('data:image/png'))).not.toHaveLength(0); // the valid photo is still shown

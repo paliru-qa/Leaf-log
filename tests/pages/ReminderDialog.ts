@@ -1,8 +1,10 @@
 import type { Locator, Page } from '@playwright/test';
+import { uiName } from './uiName';
 
 /** Telegram reminder dialog (opened from the footer bell). */
 export class ReminderDialog {
   readonly root: Locator;
+  // CSS: the backdrop has no role; tests check that it is hidden after closing.
   readonly overlay: Locator;
   readonly closeButton: Locator;
   readonly links: Locator;
@@ -10,7 +12,7 @@ export class ReminderDialog {
   constructor(page: Page) {
     this.root = page.getByRole('dialog');
     this.overlay = page.locator('#reminderOverlay');
-    this.closeButton = page.locator('#reminderClose');
+    this.closeButton = this.root.getByRole('button', { name: uiName('Закрити', 'Close') });
     this.links = this.root.getByRole('link');
   }
 

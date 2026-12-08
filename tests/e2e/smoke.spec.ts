@@ -54,7 +54,7 @@ test.describe('Smoke', () => {
     await expect(app.form.root).toBeVisible();
     await expect(app.form.nameInput).toBeVisible();
 
-    await app.form.closeControls.first().click();
+    await app.form.close('closeButton');
     await expect(app.form.root).toBeHidden();
   });
 

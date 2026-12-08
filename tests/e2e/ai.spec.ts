@@ -5,11 +5,9 @@ import { captureDialogs } from '../helpers/dialogs';
 // All AI endpoints are mocked: the real Groq is never called (rate limits, unstable answers).
 
 test.describe('AI (mock)', () => {
-  test('A1: instruction generation fills instructions / water / fert', async ({ openApp, app, page }) => {
+  test('A1: instruction generation fills instructions / water / fert', async ({ openApp, app, backend, page }) => {
     captureDialogs(page, true);
-    await page.route('**/api/generate-instructions', (route) =>
-      route.fulfill({ json: { instructions: 'Поливати помірно, не ставити на сонце', waterDays: 5, fertDays: 21 } }),
-    );
+    backend.mockGenerate({ instructions: 'Поливати помірно, не ставити на сонце', waterDays: 5, fertDays: 21 });
     await openApp();
     await app.header.addPlantButton.click();
     await app.form.nameInput.fill('Монстера');
@@ -37,12 +35,8 @@ test.describe('AI (mock)', () => {
     await expect(app.detail.questionInput).toBeFocused();
   });
 
-  test('A3: the AI answer is shown, the request contains the name and the question', async ({ openApp, app, page }) => {
-    let body: Record<string, string> | undefined;
-    await page.route('**/api/diagnose', (route) => {
-      body = route.request().postDataJSON();
-      return route.fulfill({ json: { answer: 'Схоже на перелив. Дай ґрунту підсохнути.' } });
-    });
+  test('A3: the AI answer is shown, the request contains the name and the question', async ({ openApp, app, backend }) => {
+    backend.mockDiagnose({ answer: 'Схоже на перелив. Дай ґрунту підсохнути.' });
     await openApp({ plants: [makePlant({ name: 'Монстера', room: 'Вітальня' })] });
     await app.openCard('Монстера');
 
@@ -51,14 +45,12 @@ test.describe('AI (mock)', () => {
 
     await expect(app.detail.aiAnswer).toBeVisible();
     await expect(app.detail.aiAnswer).toHaveText('Схоже на перелив. Дай ґрунту підсохнути.');
-    expect(body).toMatchObject({ name: 'Монстера', room: 'Вітальня', question: 'Жовтіє листя' });
+    expect(backend.diagnoseRequests.at(-1)).toMatchObject({ name: 'Монстера', room: 'Вітальня', question: 'Жовтіє листя' });
   });
 
-  test('A4: API error (500) — alert with the error text', async ({ openApp, app, page }) => {
+  test('A4: API error (500) — alert with the error text', async ({ openApp, app, backend, page }) => {
     const dialogs = captureDialogs(page, true);
-    await page.route('**/api/diagnose', (route) =>
-      route.fulfill({ status: 500, json: { error: 'Ліміт вичерпано' } }),
-    );
+    backend.mockDiagnose({ error: 'Ліміт вичерпано' }, 500);
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
     await app.openCard('Монстера');
 
@@ -78,12 +70,8 @@ test.describe('AI (mock)', () => {
     ['UA', 'uk', 'uk'],
     ['EN', 'en', 'en'],
   ] as const) {
-    test(`A5: Ask AI sends the UI language (${label})`, async ({ openApp, app, page }) => {
-      let body: Record<string, string> | undefined;
-      await page.route('**/api/diagnose', (route) => {
-        body = route.request().postDataJSON();
-        return route.fulfill({ json: { answer: 'ok' } });
-      });
+    test(`A5: Ask AI sends the UI language (${label})`, async ({ openApp, app, backend }) => {
+      backend.mockDiagnose({ answer: 'ok' });
       await openApp({ lang: uiLang, plants: [makePlant({ name: 'Монстера' })] });
       await app.openCard('Монстера');
 
@@ -91,16 +79,12 @@ test.describe('AI (mock)', () => {
       await app.detail.askAiButton.click();
 
       await expect(app.detail.aiAnswer).toHaveText('ok');
-      expect(body?.lang).toBe(expected);
+      expect(backend.diagnoseRequests.at(-1)?.lang).toBe(expected);
     });
 
-    test(`A6: instruction generation sends the UI language (${label})`, async ({ openApp, app, page }) => {
+    test(`A6: instruction generation sends the UI language (${label})`, async ({ openApp, app, backend, page }) => {
       captureDialogs(page, true);
-      let body: Record<string, string> | undefined;
-      await page.route('**/api/generate-instructions', (route) => {
-        body = route.request().postDataJSON();
-        return route.fulfill({ json: { instructions: 'x', waterDays: 5, fertDays: 20 } });
-      });
+      backend.mockGenerate({ instructions: 'x', waterDays: 5, fertDays: 20 });
       await openApp({ lang: uiLang });
       await app.header.addPlantButton.click();
       await app.form.nameInput.fill('Монстера');
@@ -108,16 +92,12 @@ test.describe('AI (mock)', () => {
       await app.form.aiGenerateButton.click();
 
       await expect(app.form.instructionsInput).toHaveValue('x');
-      expect(body?.lang).toBe(expected);
+      expect(backend.generateRequests.at(-1)?.lang).toBe(expected);
     });
   }
 
-  test('A7: after switching the language, the new language is sent in the request', async ({ openApp, app, page }) => {
-    const langs: string[] = [];
-    await page.route('**/api/diagnose', (route) => {
-      langs.push(route.request().postDataJSON().lang);
-      return route.fulfill({ json: { answer: 'ok' } });
-    });
+  test('A7: after switching the language, the new language is sent in the request', async ({ openApp, app, backend }) => {
+    backend.mockDiagnose({ answer: 'ok' });
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
     await app.toggleLang(); // UA → EN
@@ -126,6 +106,6 @@ test.describe('AI (mock)', () => {
     await app.detail.askAiButton.click();
     await expect(app.detail.aiAnswer).toBeVisible();
 
-    expect(langs).toEqual(['en']);
+    expect(backend.diagnoseRequests.map((body) => body.lang)).toEqual(['en']);
   });
 });

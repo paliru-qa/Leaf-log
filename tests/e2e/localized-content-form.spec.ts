@@ -1,19 +1,12 @@
 import { test, expect } from '../fixtures';
+import { ui } from '../data/i18n';
 import { daysAgo, TODAY } from '../data/dates';
-import { makePlant } from '../data/plants';
+import { makePlant, monsteraWithEnglish } from '../data/plants';
 import { captureDialogs } from '../helpers/dialogs';
 import { App as AppPage, type App } from '../pages/App';
 
 // Feature: English version of plant name and instructions, stage "form" (LC-020 … LC-043, AC-LC-05 … 12, 14).
 // Ukrainian strings in values are test data (plant names, instructions) or the app's real UI text.
-
-const monstera = () =>
-  makePlant({
-    name: 'Монстера',
-    instructions: 'Поливати після підсихання ґрунту',
-    nameEn: 'Monstera',
-    instructionsEn: 'Water when the soil is dry',
-  });
 
 async function saveForm(app: App, backend: { plantWrites: unknown[] }) {
   const before = backend.plantWrites.length;
@@ -23,7 +16,7 @@ async function saveForm(app: App, backend: { plantWrites: unknown[] }) {
 
 test.describe('English version: edit form', () => {
   test('LC-023: EN form prefills nameEn / instructionsEn', async ({ openApp, app }) => {
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
 
     await app.openEditForm('Monstera');
 
@@ -44,7 +37,7 @@ test.describe('English version: edit form', () => {
   });
 
   test('LC-022: UA form prefills the original even when an English version exists', async ({ openApp, app }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
 
     await app.openEditForm('Монстера');
 
@@ -79,7 +72,7 @@ test.describe('English version: edit form', () => {
   test('AC-LC-07: the name can be cleared in the EN form, then the original is shown again', async ({
     openApp, backend, listId, app,
   }) => {
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Monstera');
     await expect(app.form.nameInput).not.toHaveAttribute('required', /.*/);
 
@@ -114,7 +107,7 @@ test.describe('English version: edit form', () => {
   test('LC-024: a value equal to the original is not saved as an English version', async ({
     openApp, backend, listId, app,
   }) => {
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Monstera');
 
     await app.form.nameInput.fill('  Монстера  ');
@@ -129,7 +122,7 @@ test.describe('English version: other saves do not lose English fields', () => {
   test('AC-LC-05: editing in the UA form keeps the English version (also after reload)', async ({
     openApp, backend, listId, app, page,
   }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Монстера');
 
     await app.form.nameInput.fill('Монстера велика');
@@ -151,7 +144,7 @@ test.describe('English version: other saves do not lose English fields', () => {
   });
 
   test('LC-027: "Полито" (Watered) from the detail view does not lose English fields', async ({ openApp, backend, listId, app }) => {
-    await openApp({ lang: 'en', plants: [{ ...monstera(), lastWatered: daysAgo(10) }] });
+    await openApp({ lang: 'en', plants: [{ ...monsteraWithEnglish(), lastWatered: daysAgo(10) }] });
 
     await app.openCard('Monstera');
     await app.detail.waterButton.click();
@@ -162,7 +155,7 @@ test.describe('English version: other saves do not lose English fields', () => {
   });
 
   test('LC-027: a Caretaker quick action does not lose English fields', async ({ openApp, backend, listId, app }) => {
-    await openApp({ lang: 'en', plants: [{ ...monstera(), lastWatered: daysAgo(10) }] });
+    await openApp({ lang: 'en', plants: [{ ...monsteraWithEnglish(), lastWatered: daysAgo(10) }] });
     await app.header.caretakerToggle.click();
 
     await app.list.quickWaterButton('Monstera').click();
@@ -173,7 +166,7 @@ test.describe('English version: other saves do not lose English fields', () => {
   });
 
   test('LC-027: a bulk action does not lose English fields', async ({ openApp, backend, listId, app }) => {
-    await openApp({ lang: 'en', plants: [{ ...monstera(), lastWatered: daysAgo(10) }] });
+    await openApp({ lang: 'en', plants: [{ ...monsteraWithEnglish(), lastWatered: daysAgo(10) }] });
 
     await app.header.bulkToggle.click();
     await app.list.card('Monstera').click();
@@ -189,7 +182,7 @@ test.describe('English version: other saves do not lose English fields', () => {
     openApp, backend, listId, app, page,
   }) => {
     captureDialogs(page, true);
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Monstera');
 
     await app.form.deleteButton.click();
@@ -247,26 +240,26 @@ test.describe('English version: name hint (LC-030 … LC-032)', () => {
   test('AC-LC-10: UA form — the hint appears on change and disappears when the value is restored', async ({
     openApp, app,
   }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Монстера');
     const hint = app.form.nameLangHint;
     await expect(hint).toBeHidden();
 
     await app.form.nameInput.fill('Монстера велика');
     await expect(hint).toBeVisible();
-    await expect(hint).toHaveText('Зміна застосується лише до української версії'); // UI hint: "This change applies to the Ukrainian version only"
+    await expect(hint).toHaveText(ui.uk.nameLangHint);
 
     await app.form.nameInput.fill('Монстера');
     await expect(hint).toBeHidden();
   });
 
   test('AC-LC-10: EN form — the hint is in English', async ({ openApp, app }) => {
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Monstera');
 
     await app.form.nameInput.fill('Giant monstera');
 
-    await expect(app.form.nameLangHint).toHaveText('This change applies to the English version only');
+    await expect(app.form.nameLangHint).toHaveText(ui.en.nameLangHint);
   });
 
   test('AC-LC-10: no hint in the add form', async ({ openApp, app }) => {
@@ -279,12 +272,12 @@ test.describe('English version: name hint (LC-030 … LC-032)', () => {
   });
 
   test('the hint does not persist after the form is reopened', async ({ openApp, app }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Монстера');
     await app.form.nameInput.fill('Інша назва');
     await expect(app.form.nameLangHint).toBeVisible();
 
-    await app.form.closeButton.click();
+    await app.form.close('closeButton');
     await app.list.card('Монстера').click();
     await app.detail.editButton.click();
 
@@ -294,7 +287,7 @@ test.describe('English version: name hint (LC-030 … LC-032)', () => {
   test('AC-LC-11: switching the language with the form open changes neither the fields nor the save target', async ({
     openApp, backend, listId, app,
   }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Монстера');
 
     // The form covers the header, so the event is dispatched directly.
@@ -303,7 +296,7 @@ test.describe('English version: name hint (LC-030 … LC-032)', () => {
     await expect(app.form.nameInput).toHaveValue('Монстера');
 
     await app.form.nameInput.fill('Монстера 2');
-    await expect(app.form.nameLangHint).toHaveText('Зміна застосується лише до української версії'); // UI hint: "This change applies to the Ukrainian version only"
+    await expect(app.form.nameLangHint).toHaveText(ui.uk.nameLangHint);
     await saveForm(app, backend);
 
     expect(backend.plants(listId)[0]).toMatchObject({ name: 'Монстера 2', nameEn: 'Monstera' });
@@ -318,19 +311,15 @@ test.describe('English version: AI (LC-040 … LC-042)', () => {
     openApp, backend, listId, app, page,
   }) => {
     const dialogs = captureDialogs(page, true);
-    let body: Record<string, string> | undefined;
-    await page.route('**/api/generate-instructions', (route) => {
-      body = route.request().postDataJSON();
-      return route.fulfill({ json: aiResult });
-    });
-    await openApp({ lang: 'en', plants: [monstera()] });
+    backend.mockGenerate(aiResult);
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Monstera');
 
     await app.form.aiGenerateButton.click();
 
     await expect(app.form.instructionsInput).toHaveValue('Water when dry');
     expect(dialogs[0].type).toBe('confirm'); // LC-042: the field was not empty
-    expect(body).toMatchObject({ name: 'Monstera', lang: 'en' });
+    expect(backend.generateRequests.at(-1)).toMatchObject({ name: 'Monstera', lang: 'en' });
 
     await saveForm(app, backend);
     expect(backend.plants(listId)[0]).toMatchObject({
@@ -341,30 +330,22 @@ test.describe('English version: AI (LC-040 … LC-042)', () => {
     await expect(app.detail.instructions).toHaveText('Water when dry');
   });
 
-  test('LC-042: Cancel in the confirm dialog leaves the instructions unchanged', async ({ openApp, app, page }) => {
+  test('LC-042: Cancel in the confirm dialog leaves the instructions unchanged', async ({ openApp, app, page, backend }) => {
     captureDialogs(page, false);
-    let called = false;
-    await page.route('**/api/generate-instructions', (route) => {
-      called = true;
-      return route.fulfill({ json: aiResult });
-    });
-    await openApp({ lang: 'en', plants: [monstera()] });
+    backend.mockGenerate(aiResult);
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Monstera');
 
     await app.form.aiGenerateButton.click();
 
     await expect(app.form.instructionsInput).toHaveValue('Water when the soil is dry');
-    expect(called).toBe(false);
+    expect(backend.generateRequests).toHaveLength(0);
   });
 
   test('LC-041: auto-suggest after leaving the name field in the EN add form', async ({
-    openApp, backend, listId, app, page,
+    openApp, backend, listId, app,
   }) => {
-    let body: Record<string, string> | undefined;
-    await page.route('**/api/generate-instructions', (route) => {
-      body = route.request().postDataJSON();
-      return route.fulfill({ json: aiResult });
-    });
+    backend.mockGenerate(aiResult);
     await openApp({ lang: 'en' });
     await app.header.addPlantButton.click();
 
@@ -372,7 +353,7 @@ test.describe('English version: AI (LC-040 … LC-042)', () => {
     await app.form.nameInput.blur();
 
     await expect(app.form.instructionsInput).toHaveValue('Water when dry');
-    expect(body).toMatchObject({ name: 'Fern', lang: 'en' });
+    expect(backend.generateRequests.at(-1)).toMatchObject({ name: 'Fern', lang: 'en' });
 
     await saveForm(app, backend);
     expect(backend.plants(listId)[0]).toMatchObject({
@@ -387,17 +368,13 @@ test.describe('English version: AI (LC-040 … LC-042)', () => {
     openApp, backend, listId, app, page,
   }) => {
     captureDialogs(page, true);
-    let body: Record<string, string> | undefined;
-    await page.route('**/api/generate-instructions', (route) => {
-      body = route.request().postDataJSON();
-      return route.fulfill({ json: { instructions: 'Поливати рідко', waterDays: 9, fertDays: 40 } });
-    });
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    backend.mockGenerate({ instructions: 'Поливати рідко', waterDays: 9, fertDays: 40 });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
     await app.openEditForm('Монстера');
 
     await app.form.aiGenerateButton.click();
     await expect(app.form.instructionsInput).toHaveValue('Поливати рідко');
-    expect(body).toMatchObject({ name: 'Монстера', lang: 'uk' });
+    expect(backend.generateRequests.at(-1)).toMatchObject({ name: 'Монстера', lang: 'uk' });
 
     await saveForm(app, backend);
     expect(backend.plants(listId)[0]).toMatchObject({

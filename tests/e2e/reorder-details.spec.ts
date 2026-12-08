@@ -1,15 +1,9 @@
 import { test, expect } from '../fixtures';
-import { makePlant } from '../data/plants';
-
-const three = () => [
-  makePlant({ name: 'Алоє' }),
-  makePlant({ name: 'Бегонія' }),
-  makePlant({ name: 'Каланхое' }),
-];
+import { threePlants } from '../data/plants';
 
 test.describe('Reorder', () => {
   test('RD1: in reorder mode clicking a card does not open the details', async ({ openApp, app }) => {
-    await openApp({ plants: three() });
+    await openApp({ plants: threePlants() });
 
     await app.header.reorderToggle.click();
     await expect(app.list.dragHandles).toHaveCount(3);
@@ -19,7 +13,7 @@ test.describe('Reorder', () => {
   });
 
   test('RD2: dragging by the handle changes the order, which is kept after reload', async ({ openApp, app, backend, listId, page }) => {
-    await openApp({ plants: three() });
+    await openApp({ plants: threePlants() });
     await app.header.reorderToggle.click();
 
     const handle = await app.list.dragHandle('Алоє').boundingBox();
@@ -47,7 +41,7 @@ test.describe('Reorder', () => {
 
 test.describe('Plant details', () => {
   test('RD3: prev/next arrows, wrap-around navigation', async ({ openApp, app }) => {
-    await openApp({ plants: three() });
+    await openApp({ plants: threePlants() });
     await app.openCard('Алоє');
     await expect(app.detail.counter).toHaveText('1 / 3');
 
@@ -64,9 +58,9 @@ test.describe('Plant details', () => {
     await expect(app.detail.name).toHaveText('Каланхое');
   });
 
-  test('RD4: opening another detail resets the AI question field', async ({ openApp, app, page }) => {
-    await page.route('**/api/diagnose', (route) => route.fulfill({ json: { answer: 'Поливай рідше' } }));
-    await openApp({ plants: three() });
+  test('RD4: opening another detail resets the AI question field', async ({ openApp, app, backend }) => {
+    backend.mockDiagnose({ answer: 'Поливай рідше' });
+    await openApp({ plants: threePlants() });
     await app.openCard('Алоє');
 
     await app.detail.questionInput.fill('Жовтіє листя');

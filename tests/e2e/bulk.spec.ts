@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { ui } from '../data/i18n';
 import { daysAgo, TODAY } from '../data/dates';
 import { makePlant } from '../data/plants';
 import { captureDialogs } from '../helpers/dialogs';
@@ -68,9 +69,9 @@ test.describe('Bulk', () => {
 
     await applyWaterToTwo(app);
 
-    await expect(app.list.waterBadge('Ліна')).toHaveText('Полито');
-    await expect(app.list.waterBadge('Мона')).toHaveText('Полито');
-    await expect(app.list.waterBadge('Нора')).toHaveText('Полити');
+    await expect(app.list.waterBadge('Ліна')).toHaveText(ui.uk.statusWaterOk);
+    await expect(app.list.waterBadge('Мона')).toHaveText(ui.uk.statusWaterOk);
+    await expect(app.list.waterBadge('Нора')).toHaveText(ui.uk.statusWaterToday);
     await expect(app.bulk.root).toBeHidden();
     await expect(app.header.bulkToggle).not.toHaveClass(/active/);
     await expect(app.bulk.undoToast).toContainText('Оновлено полив для 2 рослин'); // UI label: "Watering updated for 2 plants"
@@ -82,12 +83,12 @@ test.describe('Bulk', () => {
   test('B5: Undo restores the old dates', async ({ openApp, app, backend, listId }) => {
     await openApp({ plants: plants() });
     await applyWaterToTwo(app);
-    await expect(app.list.waterBadge('Ліна')).toHaveText('Полито');
+    await expect(app.list.waterBadge('Ліна')).toHaveText(ui.uk.statusWaterOk);
 
     await app.bulk.undoButton.click();
 
-    await expect(app.list.waterBadge('Ліна')).toHaveText('Полити');
-    await expect(app.list.waterBadge('Мона')).toHaveText('Полити');
+    await expect(app.list.waterBadge('Ліна')).toHaveText(ui.uk.statusWaterToday);
+    await expect(app.list.waterBadge('Мона')).toHaveText(ui.uk.statusWaterToday);
     await expect(app.bulk.undoToast).toBeHidden();
     await expect.poll(() => backend.plant(listId, 'Ліна')?.lastWatered).toBe(OLD);
     expect(backend.plant(listId, 'Мона')?.lastWatered).toBe(OLD);

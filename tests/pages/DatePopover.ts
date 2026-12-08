@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { uiName } from './uiName';
 
 /** Date picker shown before watering / fertilizing (single plant and bulk). */
 export class DatePopover {
@@ -7,9 +8,9 @@ export class DatePopover {
   readonly confirmButton: Locator;
 
   constructor(page: Page) {
-    this.root = page.locator('#datePopover');
-    this.input = page.locator('#datePopoverInput');
-    this.confirmButton = page.locator('#datePopoverConfirm');
+    this.root = page.getByTestId('date-popover');
+    this.input = this.root.getByRole('textbox', { name: uiName('Дата', 'Date') });
+    this.confirmButton = this.root.getByRole('button', { name: 'OK', exact: true });
   }
 
   /** Confirms the popover (the default date is "today"). */

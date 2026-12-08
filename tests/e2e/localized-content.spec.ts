@@ -1,20 +1,13 @@
 import { test, expect } from '../fixtures';
+import { ui } from '../data/i18n';
 import { TODAY } from '../data/dates';
 import { PNG_DATA_URL } from '../data/images';
-import { makePlant } from '../data/plants';
+import { makePlant, monsteraWithEnglish } from '../data/plants';
 
 // Feature: English version of plant name and instructions (LC-010 … LC-016, AC-LC-01 … 04, 13).
 // Stage "display": plants with nameEn / instructionsEn fields are served by the API mock;
 // the form for entering them is a separate stage.
 // Ukrainian strings in values are test data (plant names, instructions) or the app's real UI text.
-
-const monstera = () =>
-  makePlant({
-    name: 'Монстера',
-    instructions: 'Поливати після підсихання ґрунту',
-    nameEn: 'Monstera',
-    instructionsEn: 'Water when the soil is dry',
-  });
 
 test.describe('Localized content: display', () => {
   test('AC-LC-01: without English fields the EN UI shows the original', async ({ openApp, app }) => {
@@ -31,7 +24,7 @@ test.describe('Localized content: display', () => {
   });
 
   test('LC-010: the Ukrainian UI always shows the original, even when an English version exists', async ({ openApp, app }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
 
     await expect(app.list.cardNames).toHaveText(['Монстера']);
     await app.openCard('Монстера');
@@ -39,7 +32,7 @@ test.describe('Localized content: display', () => {
   });
 
   test('AC-LC-02: in EN the card shows nameEn; in Caretaker mode — instructionsEn', async ({ openApp, app }) => {
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
 
     await expect(app.list.cardNames).toHaveText(['Monstera']);
     await expect(app.list.card('Monstera')).not.toContainText('Монстера');
@@ -48,7 +41,7 @@ test.describe('Localized content: display', () => {
   });
 
   test('AC-LC-02: in EN the detail view shows nameEn and instructionsEn', async ({ openApp, app }) => {
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
 
     await app.openCard('Monstera');
 
@@ -57,7 +50,7 @@ test.describe('Localized content: display', () => {
   });
 
   test('AC-LC-02: in EN the photo comparison shows nameEn in the title', async ({ openApp, backend, listId, app }) => {
-    const plant = monstera();
+    const plant = monsteraWithEnglish();
     backend.seedPhotos(listId, plant.id, [
       { id: 'a', url: PNG_DATA_URL, date: TODAY },
       { id: 'b', url: PNG_DATA_URL, date: TODAY },
@@ -71,7 +64,7 @@ test.describe('Localized content: display', () => {
   });
 
   test('AC-LC-02: in EN the fertilizing calendar shows nameEn', async ({ openApp, app }) => {
-    await openApp({ lang: 'en', plants: [monstera()] });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
 
     await app.fertCalendar.openToday();
 
@@ -79,7 +72,7 @@ test.describe('Localized content: display', () => {
   });
 
   test('LC-013: photo alt text on the card and in the detail view is the displayed name', async ({ openApp, backend, listId, app }) => {
-    const plant = monstera();
+    const plant = monsteraWithEnglish();
     backend.seedPhotos(listId, plant.id, [{ id: 'a', url: PNG_DATA_URL, date: TODAY }]);
     await openApp({ lang: 'en', plants: [plant] });
 
@@ -125,7 +118,7 @@ test.describe('Localized content: display', () => {
 
     await app.openCard('Ficus');
 
-    await expect(app.detail.instructions).toHaveText('No instructions yet — add them while editing.');
+    await expect(app.detail.instructions).toHaveText(ui.en.noInstructions);
   });
 
   test('LC-016: plant order does not depend on the language or on English names', async ({ openApp, app }) => {
@@ -143,25 +136,21 @@ test.describe('Localized content: display', () => {
     await expect(app.list.cardNames).toHaveText(['Алоє', 'Бегонія']);
   });
 
-  test('LC-043: Ask AI sends the displayed name and the UI language', async ({ openApp, app, page }) => {
-    const bodies: Record<string, string>[] = [];
-    await page.route('**/api/diagnose', (route) => {
-      bodies.push(route.request().postDataJSON());
-      return route.fulfill({ json: { answer: 'ok' } });
-    });
-    await openApp({ lang: 'en', plants: [monstera()] });
+  test('LC-043: Ask AI sends the displayed name and the UI language', async ({ openApp, app, backend }) => {
+    backend.mockDiagnose({ answer: 'ok' });
+    await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
     await app.openCard('Monstera');
     await app.detail.questionInput.fill('Yellow leaves');
     await app.detail.askAiButton.click();
     await expect(app.detail.aiAnswer).toHaveText('ok');
 
-    expect(bodies[0]).toMatchObject({ name: 'Monstera', lang: 'en' });
+    expect(backend.diagnoseRequests[0]).toMatchObject({ name: 'Monstera', lang: 'en' });
   });
 });
 
 test.describe('Localized content: language switching (LC-015, AC-LC-04)', () => {
   test('an open detail view re-renders without a reload', async ({ openApp, app }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
     await app.openCard('Монстера');
     await expect(app.detail.instructions).toHaveText('Поливати після підсихання ґрунту');
 
@@ -176,7 +165,7 @@ test.describe('Localized content: language switching (LC-015, AC-LC-04)', () => 
   });
 
   test('an open photo comparison re-renders', async ({ openApp, backend, listId, app }) => {
-    const plant = monstera();
+    const plant = monsteraWithEnglish();
     backend.seedPhotos(listId, plant.id, [
       { id: 'a', url: PNG_DATA_URL, date: TODAY },
       { id: 'b', url: PNG_DATA_URL, date: TODAY },
@@ -192,7 +181,7 @@ test.describe('Localized content: language switching (LC-015, AC-LC-04)', () => 
   });
 
   test('an open fertilizing calendar re-renders', async ({ openApp, app }) => {
-    await openApp({ lang: 'uk', plants: [monstera()] });
+    await openApp({ lang: 'uk', plants: [monsteraWithEnglish()] });
     await app.fertCalendar.openToday();
     await expect(app.fertCalendar.selectedPlantNames).toHaveText(['Монстера']);
 
