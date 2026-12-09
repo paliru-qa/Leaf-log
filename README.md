@@ -2,10 +2,6 @@
 
 [![Tests](https://github.com/paliru-qa/Leaf-log/actions/workflows/tests.yml/badge.svg)](https://github.com/paliru-qa/Leaf-log/actions/workflows/tests.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-TypeScript-2EAD33?logo=playwright&logoColor=white)
-![Automated tests](https://img.shields.io/badge/automated%20tests-196-brightgreen)
-![Requirements](https://img.shields.io/badge/requirements-184-blue)
-![Checklist](https://img.shields.io/badge/checklist%20items-364-blue)
-![Security findings](https://img.shields.io/badge/security%20findings-7-orange)
 
 End-to-end QA work on a **live web application**: requirements reverse-engineered from the product, a test plan and checklist, a Playwright automation suite, bug reports, and a security review.
 
@@ -30,7 +26,7 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 | How I plan testing: scope, risks, environments, scenarios | [`Test_Plan.md`](docs/Test_Plan.md) |
 | A working regression checklist | [`Check_List.md`](docs/Check_List.md) |
 | How I report defects | [`Bug_reports.md`](docs/Bug_reports.md) |
-| Automated tests | [`tests/`](tests/) (Playwright, 196 tests) |
+| Automated tests | [`tests/`](tests/) (Playwright + TypeScript) |
 | Security testing results | [`Security_Findings.md`](docs/Security_Findings.md) |
 | Accessibility audit (WCAG 2.2 AA) | [`Accessibility_Audit.md`](docs/Accessibility_Audit.md) |
 | Accessibility bug reports | [`Accessibility_Bug_Reports.md`](docs/Accessibility_Bug_Reports.md) |
@@ -39,14 +35,14 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 
 ## At a glance
 
-| Area | Result |
+| Area | What is there |
 |---|---|
-| Functional requirements | **184** (`FR-001 … FR-184`), plus business rules, known limitations, non-functional requirements |
-| Feature requirement documents | **4**, each with goals, numbered requirements and acceptance criteria |
-| Regression checklist | **364** checks in 26 sections |
-| Automated tests | **196** tests in 17 spec files, **15** tagged `@smoke`, run by CI on every PR |
-| Bug reports | **5** (2 fixed, 1 closed as not reproducible, 2 open) |
-| Security review | **7** findings: 2 Medium, 4 Low, 1 Info. No XSS found. |
+| Functional requirements | numbered requirements (`FR-*`), plus business rules, known limitations, non-functional requirements |
+| Feature requirement documents | one per feature, each with goals, numbered requirements and acceptance criteria |
+| Regression checklist | checks grouped by app area, versioned with the Test Plan |
+| Automated tests | UI and API tests with a `@smoke` subset, run by CI on every pull request |
+| Bug reports | functional and accessibility bug reports with steps, evidence and status |
+| Security review | findings with severity, steps and recommendations; no XSS found |
 
 ---
 
@@ -58,7 +54,7 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 
 **Tests that can fail.** For new features I removed the fix and confirmed that the new tests fail without it (for example 14 of 25 form tests), so a green run means something.
 
-**Safe to run against production.** The suite mocks every API route (`/api/plants`, `/api/photo`, both AI endpoints). It can run against the live site and creates no data in the real database and spends no AI quota.
+**Safe to run against production.** The UI suite mocks every API route (`/api/plants`, `/api/photo`, both AI endpoints, `/api/reminders`). It can run against the live site and creates no data in the real database and spends no AI quota.
 
 **Security thinking, not only a scan.** An automated OWASP ZAP baseline was combined with manual XSS attempts (5 payloads in every text field, UA and EN, across every screen; on the live site and on a local copy with a mocked API), response-header analysis and a code review of the API. Every finding has a severity, steps and a recommendation, and each is marked as confirmed on the live site or found by code review.
 
@@ -68,43 +64,74 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 
 Playwright + TypeScript. Test titles and comments are in English, with stable IDs (`C1`, `W2`, `A5`, `LC-027` …) that map to the checklist and requirements. The application UI is Ukrainian, so UI labels and plant names in assertions stay in Ukrainian (titles give the English meaning, for example `"Полито" (Watered)`).
 
-UI specs are in [`tests/e2e/`](tests/e2e/) (Playwright project `chromium`); specs that call the API handlers directly (`api-*.spec.ts`, `reminders.spec.ts`) are in [`tests/api/`](tests/api/) (project `api`, no browser).
+UI specs are in [`tests/e2e/`](tests/e2e/) (Playwright project `chromium`); specs that call the API handlers directly are in [`tests/api/`](tests/api/) (project `api`, no browser).
 
 | Spec | What it covers |
 |---|---|
-| `smoke.spec.ts` | the app loads, no console errors, empty state, cards, header, forms and details open, footer |
-| `crud.spec.ts` | add / edit / delete plant, validation, persistence after reload |
-| `watering.spec.ts` | watering and fertilizing status logic, boundary values, date popover |
-| `filters.spec.ts` | status filters and empty filter state |
-| `bulk.spec.ts`, `modes.spec.ts`, `reorder-details.spec.ts` | bulk actions with undo, Caretaker mode, reorder, mode exclusivity |
-| `localization.spec.ts` | UA ⇄ EN switching across screens, persistence |
-| `localized-content*.spec.ts` | English plant name/instructions: display fallback, form saving, hint, data preserved by other actions |
-| `ai.spec.ts`, `api-ai-language.spec.ts` | AI generation and Q&A flows, retry, language sent to the API |
-| `shared-list.spec.ts` | list id in the URL, switching lists, copy link |
+| `e2e/smoke.spec.ts` | the app loads, no console errors, empty state, cards, header, forms and details open, footer |
+| `e2e/crud.spec.ts` | add / edit / delete plant, validation, persistence after reload |
+| `e2e/watering.spec.ts` | watering and fertilizing status logic, boundary values, date popover |
+| `e2e/filters.spec.ts` | status filters and empty filter state |
+| `e2e/bulk.spec.ts`, `e2e/modes.spec.ts`, `e2e/reorder-details.spec.ts` | bulk actions with undo, Caretaker mode, reorder, mode exclusivity, details view |
+| `e2e/localization.spec.ts` | UA ⇄ EN switching across screens, persistence |
+| `e2e/localized-content*.spec.ts` | English plant name/instructions: display fallback, form saving, hint, data preserved by other actions |
+| `e2e/ai.spec.ts`, `api/api-ai-language.spec.ts` | AI generation and Q&A flows, retry, language sent to the API |
+| `e2e/shared-list.spec.ts` | list id in the URL, switching lists, copy link |
+| `e2e/reminders-ui.spec.ts`, `api/reminders.spec.ts` | Telegram reminder: footer control and dialog; linking, webhook and daily run on the server side |
+| `api/api-validation.spec.ts`, `api/api-photo-cache.spec.ts` | API input validation and photo cache headers |
 
 How it is built:
 - a fixture with an **in-memory fake backend**, so tests are fast, deterministic and independent of each other;
 - a **frozen clock** for date-dependent logic (watering and fertilizing due dates);
-- page objects per UI component in [`tests/pages/`](tests/pages/) (`App` composes them), and `@smoke` tags for a quick post-deploy check.
+- page objects per UI component in [`tests/pages/`](tests/pages/) (`App` composes them), with role-based locators and `data-testid` where there is no accessible name;
+- `@smoke` tags for a quick post-deploy check;
+- ESLint (typescript-eslint, eslint-plugin-playwright) and strict TypeScript checks.
 
-AI assistance was used to draft tests from the requirements. I review, correct and run them, and keep the checklist as the source of truth.
+Test code was written with Claude Code assistance; test design, review and maintenance are mine.
+
+### Project structure
+
+```
+tests/
+├── e2e/          # UI specs (project chromium)
+├── api/          # API handler specs, no browser (project api)
+├── pages/        # page objects; App composes the components
+├── mocks/        # FakeBackend (route mocks), FakeRedis
+├── data/         # test data factories, dates, i18n labels
+├── helpers/      # small shared helpers
+└── fixtures.ts   # test.extend: backend, app, openApp
+playwright.config.ts   # projects api and chromium, local server, retries 0
+eslint.config.mjs      # lint rules for tests
+tsconfig.json          # strict type check
+```
 
 ### Continuous integration
 
-[GitHub Actions](.github/workflows/tests.yml) runs the full suite on every pull request and every push to `main`. It builds from the commit under test (a local static server, API mocked), so a change is checked before it is deployed. The HTML report is attached to each run as an artifact.
+[GitHub Actions](.github/workflows/tests.yml) runs on every pull request and every push to `main`: lint, type check, then the `api` project and the `chromium` project. It tests the commit itself (a local static server, API mocked), so a change is checked before it is deployed. Retries are off, so a flaky test shows up as a failure. The HTML reports are attached to each run as an artifact.
 
-### Run it
+### How to run
+
+Install once:
 
 ```bash
 npm ci
 npx playwright install chromium
-
-npm test                # full suite against index.html from this repository (local server)
-npm run test:smoke      # only @smoke tests
-npm run test:live       # UI tests against the live site (explicit)
-npm run test:headed     # watch the browser
-npm run test:report     # open the HTML report
 ```
+
+| Command | What it does |
+|---|---|
+| `npm test` | full suite: API tests and UI tests against `index.html` from this repository (local server on port 4173) |
+| `npm run test:smoke` | only tests tagged `@smoke` |
+| `npx playwright test --project=api` | only the API tests (no browser) |
+| `npm run test:live` | UI tests against the live site, only when started explicitly |
+| `npm run test:headed` | watch the browser |
+| `npm run test:report` | open the HTML report of the last run |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript type check (`tsc --noEmit`) |
+
+`npm run test:live` checks only the code that is already deployed. Tests for a change that is not deployed yet will fail there; use `npm test` for it. To check another deployment, for example a Vercel preview: `BASE_URL=https://<preview-url> npx playwright test --project=chromium`.
+
+The tests need no environment variables. The API needs them only when it runs for real (Vercel); see [`.env.example`](.env.example).
 
 ---
 
@@ -120,6 +147,7 @@ Full report: [`docs/Security_Findings.md`](docs/Security_Findings.md).
 | SEC-004 | Subresource Integrity missing on external resources | Low |
 | SEC-005 | `X-Content-Type-Options` header missing | Low |
 | SEC-007 | List id has low entropy, no rate limiting (code review) | Low |
+| SEC-008 | Photo URL put into `<img src>` without a client-side check (CodeQL) | Low, fixed in code |
 | SEC-002 | CORS on a static asset (the API itself is not affected) | Info |
 
 Checked without findings: stored and reflected XSS in all user-entered fields and in the AI answer, XSS through the `?id=` parameter, prompt-injection attempts against the AI endpoints, HSTS, CORS on the API.
@@ -174,12 +202,14 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 │   ├── Bug_reports.md
 │   ├── Security_Findings.md
 │   ├── Accessibility_Audit.md
-│   └── Accessibility_Bug_Reports.md
-├── .github/workflows/tests.yml              # CI: Playwright on every PR and push to main
-├── tests/                                   # Playwright suite, fixtures, page objects
+│   ├── Accessibility_Bug_Reports.md
+│   └── Telegram_Setup.md                    # one-time setup of the reminder bot
+├── .github/workflows/tests.yml              # CI: lint, type check, Playwright on every PR and push to main
+├── tests/                                   # Playwright suite (see Project structure above)
 ├── assets/screenshots/                      # evidence for bug reports
 ├── index.html, api/, vercel.json            # application under test
-├── playwright.config.ts, package.json
+├── playwright.config.ts, eslint.config.mjs, tsconfig.json, package.json
+├── .env.example                             # API environment variables (names only, no values)
 └── README.md
 ```
 
@@ -202,4 +232,4 @@ Planned: a detailed test-case document (`test-cases`) matching the v2.4 scope, a
 - Requirements were derived from actual implemented behavior, including current limitations.
 - This repository is a QA portfolio project, not a product development repository. The application source is included so that the tests can be reproduced.
 
-*Last updated: 2026-11-20*
+*Last updated: 2026-12-09*
