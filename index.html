@@ -838,21 +838,21 @@ main{
 
 <main>
   <div class="legend" id="legend">
-    <button type="button" class="legend-chip" data-key="water-ok" data-i18n="statusWaterOk" style="background:var(--water-ok-bg);color:var(--water-ok-text)">Полито</button>
-    <button type="button" class="legend-chip" data-key="water-today" data-i18n="statusWaterToday" style="background:var(--water-today-bg);color:var(--water-today-text)">Полити</button>
-    <button type="button" class="legend-chip" data-key="fert-ok" data-i18n="statusFertOk" style="background:var(--fert-ok-bg);color:var(--fert-ok-text)">Удобрено</button>
-    <button type="button" class="legend-chip" data-key="fert-due" data-i18n="statusFertDue" style="background:var(--fert-due-bg);color:var(--fert-due-text)">Удобрити</button>
-    <button type="button" class="legend-chip" data-key="fert-off" data-i18n="statusFertOff" style="background:var(--fert-off-bg);color:var(--fert-off-text)">Не удобрювати</button>
+    <button type="button" class="legend-chip" data-key="water-ok" data-testid="legend-chip-water-ok" data-i18n="statusWaterOk" style="background:var(--water-ok-bg);color:var(--water-ok-text)">Полито</button>
+    <button type="button" class="legend-chip" data-key="water-today" data-testid="legend-chip-water-today" data-i18n="statusWaterToday" style="background:var(--water-today-bg);color:var(--water-today-text)">Полити</button>
+    <button type="button" class="legend-chip" data-key="fert-ok" data-testid="legend-chip-fert-ok" data-i18n="statusFertOk" style="background:var(--fert-ok-bg);color:var(--fert-ok-text)">Удобрено</button>
+    <button type="button" class="legend-chip" data-key="fert-due" data-testid="legend-chip-fert-due" data-i18n="statusFertDue" style="background:var(--fert-due-bg);color:var(--fert-due-text)">Удобрити</button>
+    <button type="button" class="legend-chip" data-key="fert-off" data-testid="legend-chip-fert-off" data-i18n="statusFertOff" style="background:var(--fert-off-bg);color:var(--fert-off-text)">Не удобрювати</button>
     <button type="button" class="fertcal-trigger" id="fertCalTriggerBtn" data-i18n-aria="fertCalTrigger" aria-label="Календар підживлення">
       <span class="fertcal-trigger-icon" aria-hidden="true"></span>
     </button>
   </div>
-  <div class="filter-empty-state" id="filterEmptyState" hidden>
+  <div class="filter-empty-state" id="filterEmptyState" data-testid="filter-empty-state" hidden>
     <span data-i18n="filterEmptyText">Немає рослин із таким статусом.</span>
     <button type="button" class="filter-reset-btn" id="filterResetBtn" data-i18n="filterReset">Скинути фільтр</button>
   </div>
 
-  <div class="empty-state" id="emptyState">
+  <div class="empty-state" id="emptyState" data-testid="empty-state">
     <h3 data-i18n="emptyTitle">Поки що немає жодної рослини</h3>
     <p data-i18n="emptyDesc">Додай першу — фото, графік поливу та інструкції завжди будуть під рукою.</p>
     <button type="button" class="btn-primary add-plant-btn" id="addFirstPlantBtn" data-i18n-aria="addPlantAria" aria-label="Нова рослина">
@@ -900,7 +900,7 @@ main{
         </div>
         <div class="question-block">
           <h4 data-i18n="questionH4">Питання (проблема з рослиною?)</h4>
-          <textarea id="questionInput" data-i18n-placeholder="questionPlaceholder" placeholder="напр. листя жовтіє, з'явились плями, дрібні жучки, в'яне..."></textarea>
+          <textarea id="questionInput" data-i18n-aria="questionAria" data-i18n-placeholder="questionPlaceholder" placeholder="напр. листя жовтіє, з'явились плями, дрібні жучки, в'яне..."></textarea>
 
           <button type="button" class="ai-generate-btn" id="askAiBtn" data-i18n="askAi">✨ Запитати ШІ</button>
           <div class="ai-answer-box" id="aiAnswerBox" hidden></div>
@@ -982,8 +982,8 @@ main{
 </div>
 
 <!-- Date popover for quick-mark actions -->
-<div class="date-popover" id="datePopover" hidden>
-  <input type="date" id="datePopoverInput">
+<div class="date-popover" id="datePopover" data-testid="date-popover" hidden>
+  <input type="date" id="datePopoverInput" data-i18n-aria="datePopoverAria">
   <button type="button" id="datePopoverConfirm">OK</button>
 </div>
 
@@ -1013,9 +1013,9 @@ main{
       <button type="button" class="fertcal-close" id="fertCalCloseBtn" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
     </div>
     <div class="fertcal-nav">
-      <button type="button" class="fertcal-nav-btn" id="fertCalPrevBtn" aria-label="‹">‹</button>
+      <button type="button" class="fertcal-nav-btn" id="fertCalPrevBtn" data-i18n-aria="fertCalPrevAria" aria-label="Попередній місяць">‹</button>
       <span class="fertcal-month-label" id="fertCalMonthLabel"></span>
-      <button type="button" class="fertcal-nav-btn" id="fertCalNextBtn" aria-label="›">›</button>
+      <button type="button" class="fertcal-nav-btn" id="fertCalNextBtn" data-i18n-aria="fertCalNextAria" aria-label="Наступний місяць">›</button>
     </div>
     <div class="fertcal-weekdays" id="fertCalWeekdays"></div>
     <div class="fertcal-grid" id="fertCalGrid"></div>
@@ -1023,7 +1023,7 @@ main{
   </div>
 </div>
 
-<div class="bulk-bar" id="bulkBar" hidden>
+<div class="bulk-bar" id="bulkBar" data-testid="bulk-bar" hidden>
   <span id="bulkCount">0</span>
   <div class="bulk-bar-actions">
     <button type="button" class="qa-btn water" id="bulkWaterToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="waterAction">Полито</span></button>
@@ -1033,7 +1033,7 @@ main{
   </div>
 </div>
 
-<div class="undo-toast" id="undoToast" hidden>
+<div class="undo-toast" id="undoToast" data-testid="undo-toast" hidden>
   <span id="undoToastText"></span>
   <div class="undo-toast-actions">
     <button type="button" id="undoToastBtn" data-i18n="undoAction">Скасувати дію</button>
@@ -1122,7 +1122,7 @@ main{
   // ---------- Локалізація (UA / EN) ----------
   var I18N = {
     uk: {
-      addPlantAria: 'Додати рослину',
+      addPlantAria: 'Нова рослина',
       langAria: 'Змінити мову',
       addPlant: 'Нова рослина',
       modeBulk: 'Відмітити кілька',
@@ -1142,6 +1142,7 @@ main{
       prevPlantAria: 'Попередня рослина',
       nextPlantAria: 'Наступна рослина',
       closeAria: 'Закрити',
+      datePopoverAria: 'Дата',
       compareLink: 'Порівняти фото до/після',
       waterAction: 'Полито',
       fertAction: 'Удобрено',
@@ -1154,6 +1155,7 @@ main{
       detailFertOffNow: 'Зараз не потрібне',
       questionH4: 'Питання (проблема з рослиною?)',
       questionPlaceholder: "напр. листя жовтіє, з'явились плями, дрібні жучки, в'яне...",
+      questionAria: 'Питання про рослину',
       askAi: '✨ Запитати ШІ',
       askAiThinking: '✨ Думаю...',
       formTitleAdd: 'Додати рослину',
@@ -1218,6 +1220,8 @@ main{
       plantsMany: 'рослин',
       dateLocale: 'uk-UA',
       fertCalTrigger: 'Календар підживлення',
+      fertCalPrevAria: 'Попередній місяць',
+      fertCalNextAria: 'Наступний місяць',
       fertCalTitle: 'Календар підживлення',
       fertCalHint: 'Обери дату в календарі, щоб побачити рослини.',
       fertCalEmptyDate: 'На цю дату немає підживлень.',
@@ -1251,7 +1255,7 @@ main{
       reminderErrGeneric: 'Не вдалося. Спробуйте ще раз пізніше.'
     },
     en: {
-      addPlantAria: 'Add plant',
+      addPlantAria: 'New plant',
       langAria: 'Change language',
       addPlant: 'New plant',
       modeBulk: 'Select multiple',
@@ -1271,6 +1275,7 @@ main{
       prevPlantAria: 'Previous plant',
       nextPlantAria: 'Next plant',
       closeAria: 'Close',
+      datePopoverAria: 'Date',
       compareLink: 'Compare before/after photos',
       waterAction: 'Watered',
       fertAction: 'Fertilized',
@@ -1283,6 +1288,7 @@ main{
       detailFertOffNow: 'Not needed right now',
       questionH4: 'Question (plant problem?)',
       questionPlaceholder: 'e.g. leaves turning yellow, spots appeared, small bugs, wilting...',
+      questionAria: 'Question about the plant',
       askAi: '✨ Ask AI',
       askAiThinking: '✨ Thinking...',
       formTitleAdd: 'Add plant',
@@ -1347,6 +1353,8 @@ main{
       plantsMany: 'plants',
       dateLocale: 'en-US',
       fertCalTrigger: 'Fertilizing Calendar',
+      fertCalPrevAria: 'Previous month',
+      fertCalNextAria: 'Next month',
       fertCalTitle: 'Fertilizing Calendar',
       fertCalHint: 'Select a date on the calendar to see plants.',
       fertCalEmptyDate: 'No fertilizing on this date.',
@@ -2168,6 +2176,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     var card = document.createElement('div');
     card.className = 'plant-card' + (bulkMode && selectedIds[plant.id] ? ' selected' : '') + (reorderMode ? ' reorder-active' : '');
     card.dataset.id = plant.id;
+    card.setAttribute('data-testid', 'plant-card');
     if(reorderMode){
   var dragHandle = document.createElement('div');
   dragHandle.className = 'card-drag-handle';
@@ -2211,11 +2220,13 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
 
     var name = document.createElement('div');
     name.className = 'card-name';
+    name.setAttribute('data-testid', 'plant-card-name');
     name.textContent = plantName(plant);
     body.appendChild(name);
 
     var waterRow = document.createElement('div');
     waterRow.className = 'card-meta-row';
+    waterRow.setAttribute('data-testid', 'card-water-status');
     var waterLabel = document.createElement('span');
     waterLabel.className = 'card-meta-label';
     waterLabel.textContent = t('cardWaterFreq', {n: plant.waterFreq || 7});
@@ -2225,6 +2236,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
 
     var fertRow = document.createElement('div');
     fertRow.className = 'card-meta-row';
+    fertRow.setAttribute('data-testid', 'card-fert-status');
     var fertLabel = document.createElement('span');
     fertLabel.className = 'card-meta-label';
     fertLabel.textContent = plant.fertEnabled ? t('cardFertFreq', {n: plant.fertFreq || 30}) : t('cardFertOff');

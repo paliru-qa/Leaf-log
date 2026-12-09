@@ -1,4 +1,6 @@
-import { test, expect, makePlant, captureDialogs } from './fixtures';
+import { test, expect } from '../fixtures';
+import { makePlant } from '../data/plants';
+import { captureDialogs } from '../helpers/dialogs';
 
 test.describe('Shared list', () => {
   test('SL1: opening without an id adds ?id=… (16 hex characters) to the URL', { tag: '@smoke' }, async ({ openApp, page }) => {
@@ -7,6 +9,7 @@ test.describe('Shared list', () => {
     await expect(page).toHaveURL(/[?&]id=[a-f0-9]{16}(&|$)/);
 
     const idInUrl = new URL(page.url()).searchParams.get('id');
+    // Storage check: the household id saved in the browser.
     const idInStorage = await page.evaluate(() => localStorage.getItem('leaflog_household_id'));
     expect(idInStorage).toBe(idInUrl);
   });
@@ -16,13 +19,14 @@ test.describe('Shared list', () => {
     backend.seed('list-b', [makePlant({ name: 'Фікус з Б' })]);
 
     await openApp({ id: 'list-a' });
-    await expect(app.cardNames()).toHaveText(['Монстера з А']);
+    await expect(app.list.cardNames).toHaveText(['Монстера з А']);
     expect(new URL(page.url()).searchParams.get('id')).toBe('list-a');
 
     // Someone else's link opens their list but does not replace "our" id in localStorage.
     await page.goto('/?id=list-b');
-    await expect(app.cardNames()).toHaveText(['Фікус з Б']);
+    await expect(app.list.cardNames).toHaveText(['Фікус з Б']);
     expect(new URL(page.url()).searchParams.get('id')).toBe('list-b');
+    // Storage check: someone else's link must not replace our saved id.
     expect(await page.evaluate(() => localStorage.getItem('leaflog_household_id'))).toBe('list-a');
   });
 
@@ -31,9 +35,9 @@ test.describe('Shared list', () => {
   }) => {
     const dialogs = captureDialogs(page, true);
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
-    await expect(app.card('Монстера')).toBeVisible();
+    await expect(app.list.card('Монстера')).toBeVisible();
 
-    await page.locator('#newListBtn').click();
+    await app.footer.newListButton.click();
 
     await page.waitForURL((url) => url.searchParams.get('id') !== listId);
     const newId = new URL(page.url()).searchParams.get('id');
@@ -42,7 +46,7 @@ test.describe('Shared list', () => {
     expect(dialogs[0].type).toBe('confirm');
     expect(dialogs[0].message).toContain('ВЛАСНИЙ'); // the confirm text mentions creating an "OWN" list
 
-    await expect(app.emptyState()).toBeVisible();
+    await expect(app.list.emptyState).toBeVisible();
     expect(backend.plants(listId).map((p) => p.name)).toEqual(['Монстера']);
     expect(backend.plants(newId!)).toEqual([]);
   });
@@ -51,23 +55,24 @@ test.describe('Shared list', () => {
     captureDialogs(page, false);
     await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
-    await page.locator('#newListBtn').click();
+    await app.footer.newListButton.click();
 
-    await expect(app.card('Монстера')).toBeVisible();
+    await expect(app.list.card('Монстера')).toBeVisible();
     expect(new URL(page.url()).searchParams.get('id')).toBe(listId);
   });
 
   test.describe('clipboard', () => {
     test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-    test('SL4: "Скопіювати посилання" (Copy link) puts the current URL into the clipboard', async ({ openApp, page }) => {
+    test('SL4: "Скопіювати посилання" (Copy link) puts the current URL into the clipboard', async ({ openApp, page, app }) => {
       const dialogs = captureDialogs(page, true);
       await openApp({ plants: [makePlant({ name: 'Монстера' })] });
 
-      await page.locator('#shareLinkBtn').click();
+      await app.footer.shareLinkButton.click();
 
       await expect.poll(() => dialogs.length).toBe(1);
       expect(dialogs[0].message).toContain('Посилання скопійовано'); // UI text: "Link copied"
+      // Clipboard: read back what the app copied.
       const copied = await page.evaluate(() => navigator.clipboard.readText());
       expect(copied).toBe(page.url());
     });

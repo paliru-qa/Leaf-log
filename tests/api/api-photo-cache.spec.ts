@@ -1,6 +1,5 @@
-import { test, expect } from './fixtures';
-// @ts-ignore - plain JS module of the API (ESM)
-import { applyPhotoCache, etagOf, PHOTO_CACHE_CONTROL } from '../api/_http-cache.js';
+import { test, expect } from '@playwright/test';
+import { applyPhotoCache, etagOf, PHOTO_CACHE_CONTROL } from '../../api/_http-cache.js';
 
 // Caching of GET /api/photo (performance). Runs without a browser and without a database.
 
@@ -8,7 +7,7 @@ const PHOTO = [{ id: 'a', url: 'data:image/png;base64,iVBORw0KGgo=', date: '2026
 
 function run(headers: Record<string, string>, stored: unknown) {
   const out: { status: number; ended: boolean; headers: Record<string, string> } = { status: 200, ended: false, headers: {} };
-  const res: any = {
+  const res = {
     setHeader(k: string, v: string) { out.headers[k] = v; },
     status(code: number) { out.status = code; return this; },
     end() { out.ended = true; return this; },

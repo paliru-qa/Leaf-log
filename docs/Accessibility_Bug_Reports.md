@@ -12,10 +12,10 @@ Bug reports from the accessibility audit ([`Accessibility_Audit.md`](Accessibili
 | BR-A11Y-002 | Detail, form and calendar overlays are not accessible dialogs | P1 | Open |
 | BR-A11Y-003 | Plants can be reordered only by dragging | P1 | Open |
 | BR-A11Y-004 | Photo thumbnails and comparison images have no `alt` | P1 | Open |
-| BR-A11Y-005 | Date input in the quick-mark popover has no label | P1 | Open |
+| BR-A11Y-005 | Date input in the quick-mark popover has no label | P1 | Fixed (generic name) |
 | BR-A11Y-006 | Mode toggles and filter chips do not expose their state | P2 | Open |
 | BR-A11Y-007 | Text colour contrast is below 4.5:1 | P2 | Open |
-| BR-A11Y-008 | "New plant" button: visible text is not in the accessible name | P2 | Open |
+| BR-A11Y-008 | "New plant" button: visible text is not in the accessible name | P2 | Fixed |
 | BR-A11Y-009 | No level-one heading, heading levels are skipped | P2 | Open |
 | BR-A11Y-010 | Status messages are not announced to screen readers | P2 | Open |
 | BR-A11Y-011 | Overlays and toast are outside landmarks, no `header` landmark | P3 | Open |
@@ -107,7 +107,11 @@ Images in the plant gallery and in the photo comparison have no `alt` attribute.
 
 ## BR-A11Y-005 Date input in the quick-mark popover has no label
 
-**Status:** Open. **WCAG:** 3.3.2, 4.1.2.
+**Status:** Fixed 2026-12-08 (generic name). **WCAG:** 3.3.2, 4.1.2.
+
+**Fix:** `#datePopoverInput` gets a localized accessible name through `data-i18n-aria="datePopoverAria"`: "Дата" in the Ukrainian UI, "Date" in the English UI. Verified with `toHaveAccessibleName('Дата')` and `toHaveAccessibleName('Date')`; the `DatePopover` page object finds the input by this name, so watering and fertilizing tests keep checking it.
+
+**Not done:** the name is generic. It does not follow the recommendation of a per-action name ("Date of watering" / "Date of fertilizing"), because one input serves watering, fertilizing and bulk actions and a per-action name needs a change in `openDatePopover` (application logic). This, the popover role and moving the focus remain a separate proposal.
 
 ### Summary
 In caretaker mode the "Watered" / "Fertilized" popover contains a date input without a label.
@@ -168,7 +172,7 @@ Grey secondary text and the four status chips do not meet the minimum contrast. 
 
 ## BR-A11Y-008 "New plant" button: visible text is not in the accessible name
 
-**Status:** Open. **WCAG:** 2.5.3.
+**Status:** Fixed (2026-12-09). **WCAG:** 2.5.3.
 
 ### Summary
 The header button shows "Нова рослина" but its accessible name is "Додати рослину". The same applies to the button in the empty state.
@@ -182,6 +186,9 @@ The header button shows "Нова рослина" but its accessible name is "Д
 
 ### Expected Result
 - The accessible name contains the visible text (remove the `aria-label` where the text is visible; keep it only on the icon-only mobile button)
+
+### Fix (2026-12-09)
+The localized `aria-label` (`addPlantAria`) of `#addPlantBtn` and `#addFirstPlantBtn` was changed to the visible text: "Нова рослина" / "New plant". The label is kept, so the icon-only mobile variant has the same name. Approved by the product owner on 2026-12-09.
 
 ---
 

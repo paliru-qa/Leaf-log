@@ -1,13 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { FakeRedis } from './fake-redis';
-// @ts-ignore - plain JS modules of the API (ESM)
-import { createHandler as remindersHandler } from '../api/reminders.js';
-// @ts-ignore
-import { createHandler as webhookHandler } from '../api/telegram-webhook.js';
-// @ts-ignore
-import { createHandler as cronHandler } from '../api/cron-reminders.js';
-// @ts-ignore
-import { countDue, reminderText, ukForm, kyivDate } from '../api/_reminder-core.js';
+import { createHandler as remindersHandler } from '../../api/reminders.js';
+import { createHandler as webhookHandler } from '../../api/telegram-webhook.js';
+import { createHandler as cronHandler } from '../../api/cron-reminders.js';
+import { countDue, reminderText, ukForm, kyivDate } from '../../api/_reminder-core.js';
+import { callHandler as call } from '../helpers/call-handler';
+import { FakeRedis } from '../mocks/FakeRedis';
+import { hungryPlant, makePlant, thirstyPlant } from '../data/plants';
 
 // Server side of the Telegram reminder (Feature 9, PN-*, AC-PN-*): no browser, no real database, no real Telegram.
 
@@ -18,12 +16,12 @@ const NOW = new Date('2026-06-15T07:00:00Z');
 
 type Sent = { chatId: number; text: string; button?: { text: string; url: string } };
 
-function setup(opts: { sendResult?: (chatId: number) => any } = {}) {
+function setup(opts: { sendResult?: (chatId: number) => unknown } = {}) {
   const redis = new FakeRedis();
   const sent: Sent[] = [];
   const deps = {
     getRedis: () => redis,
-    send: async (_t: string, chatId: number, text: string, button?: any) => {
+    send: async (_t: string, chatId: number, text: string, button?: Sent['button']) => {
       sent.push({ chatId, text, button });
       return opts.sendResult ? opts.sendResult(chatId) : { ok: true };
     },
@@ -33,22 +31,12 @@ function setup(opts: { sendResult?: (chatId: number) => any } = {}) {
   return { redis, sent, deps, reminders: remindersHandler(deps), webhook: webhookHandler(deps), cron: cronHandler(deps) };
 }
 
-async function call(handler: any, req: { method: string; query?: any; body?: any; headers?: any }) {
-  return new Promise<{ status: number; json: any }>((resolve) => {
-    const res: any = { statusCode: 200, setHeader() {}, status(c: number) { this.statusCode = c; return this; }, json(p: any) { resolve({ status: this.statusCode, json: p }); return this; } };
-    handler({ query: {}, headers: {}, ...req }, res);
-  });
-}
-
-const plant = (o: any = {}) => ({ id: `p_${Math.random().toString(36).slice(2, 8)}`, waterFreq: 7, lastWatered: TODAY, fertEnabled: true, fertFreq: 30, lastFertilized: TODAY, ...o });
-const thirsty = (o: any = {}) => plant({ lastWatered: '2026-06-01', ...o });
-const hungry = (o: any = {}) => plant({ lastFertilized: '2026-05-01', ...o });
 
 async function requestCode(s: ReturnType<typeof setup>, lang = 'en', id = LIST) {
   await s.redis.set(`household:${id}:plants`, []);
   return call(s.reminders, { method: 'POST', body: { action: 'request-code', id, lang } });
 }
-const startMsg = (chatId: number, text: string, extra: any = {}) => ({
+const startMsg = (chatId: number, text: string, extra: { chat?: Record<string, unknown>; userLang?: string } = {}) => ({
   method: 'POST', headers: { 'x-telegram-bot-api-secret-token': SECRETS.webhookSecret },
   body: { message: { chat: { id: chatId, type: 'private', ...extra.chat }, from: { language_code: extra.userLang || 'en' }, text } },
 });
@@ -84,12 +72,12 @@ test.describe('Reminder text and due rules', () => {
   });
 
   test('R3: due rules match the app (interval boundary, missing dates, fertilizing off) (PN-103, AC-PN-08)', () => {
-    expect(countDue([plant({ waterFreq: 7, lastWatered: '2026-06-08' })], TODAY).W).toBe(1); // exactly N days = due
-    expect(countDue([plant({ waterFreq: 7, lastWatered: '2026-06-09' })], TODAY).W).toBe(0);
-    expect(countDue([plant({ lastWatered: undefined })], TODAY).W).toBe(1);
-    expect(countDue([plant({ fertEnabled: false, lastFertilized: '2020-01-01' })], TODAY).F).toBe(0);
-    expect(countDue([plant({ fertEnabled: true, lastFertilized: undefined })], TODAY).F).toBe(1);
-    expect(countDue([plant({ waterFreq: 0, lastWatered: '2026-06-10' })], TODAY).W).toBe(0); // 0 falls back to 7, like the app
+    expect(countDue([makePlant({ waterFreq: 7, lastWatered: '2026-06-08' })], TODAY).W).toBe(1); // exactly N days = due
+    expect(countDue([makePlant({ waterFreq: 7, lastWatered: '2026-06-09' })], TODAY).W).toBe(0);
+    expect(countDue([makePlant({ lastWatered: undefined })], TODAY).W).toBe(1);
+    expect(countDue([makePlant({ fertEnabled: false, lastFertilized: '2020-01-01' })], TODAY).F).toBe(0);
+    expect(countDue([makePlant({ fertEnabled: true, lastFertilized: undefined })], TODAY).F).toBe(1);
+    expect(countDue([makePlant({ waterFreq: 0, lastWatered: '2026-06-10' })], TODAY).W).toBe(0); // 0 falls back to 7, like the app
     expect(countDue(null, TODAY)).toEqual({ W: 0, F: 0 });
   });
 
@@ -177,7 +165,7 @@ test.describe('Linking through the bot', () => {
 
     const before = s.sent.length;
     await call(s.webhook, startMsg(-100, '/start', { chat: { type: 'group' } }));
-    expect(s.sent.length).toBe(before);
+    expect(s.sent).toHaveLength(before);
   });
 });
 
@@ -208,7 +196,7 @@ test.describe('Daily run', () => {
   test('R13: one message per case with the right text and the button (AC-PN-06, PN-110)', async () => {
     const s = setup();
     await link(s, 111, 'en');
-    await s.redis.set(`household:${LIST}:plants`, [thirsty(), thirsty(), thirsty(), hungry(), hungry()]);
+    await s.redis.set(`household:${LIST}:plants`, [thirstyPlant(), thirstyPlant(), thirstyPlant(), hungryPlant(), hungryPlant()]);
     const r = await call(s.cron, cronReq);
     expect(r.json).toMatchObject({ ok: true, sent: 1 });
     const m = s.sent.at(-1)!;
@@ -221,19 +209,19 @@ test.describe('Daily run', () => {
     const s = setup();
     await link(s, 111, 'en');
     const before = s.sent.length;
-    await s.redis.set(`household:${LIST}:plants`, [plant()]);
+    await s.redis.set(`household:${LIST}:plants`, [makePlant()]);
     await call(s.cron, cronReq);
     await s.redis.set(`household:${LIST}:plants`, []);
     await call(s.cron, cronReq);
     await s.redis.del(`household:${LIST}:plants`);
     await call(s.cron, cronReq);
-    expect(s.sent.length).toBe(before);
+    expect(s.sent).toHaveLength(before);
   });
 
   test('R15: running twice on one day sends one message per Link (AC-PN-09)', async () => {
     const s = setup();
     await link(s, 111, 'en');
-    await s.redis.set(`household:${LIST}:plants`, [thirsty()]);
+    await s.redis.set(`household:${LIST}:plants`, [thirstyPlant()]);
     await call(s.cron, cronReq);
     const second = await call(s.cron, cronReq);
     expect(second.json.sent).toBe(0);
@@ -243,7 +231,7 @@ test.describe('Daily run', () => {
   test('R16: the message follows the language at link time and has no plant names (AC-PN-10, AC-PN-15)', async () => {
     const s = setup();
     await link(s, 111, 'uk');
-    await s.redis.set(`household:${LIST}:plants`, [thirsty({ name: 'Секретна Монстера' })]);
+    await s.redis.set(`household:${LIST}:plants`, [thirstyPlant({ name: 'Секретна Монстера' })]);
     await call(s.cron, cronReq);
     const m = s.sent.at(-1)!;
     expect(m.text).toBe('1 ваша рослинка хоче пити');
@@ -254,7 +242,7 @@ test.describe('Daily run', () => {
   test('R17: a plant watered before the run is not counted; fertilizing off is never counted (AC-PN-08)', async () => {
     const s = setup();
     await link(s, 111, 'en');
-    await s.redis.set(`household:${LIST}:plants`, [plant({ lastWatered: TODAY }), thirsty({ fertEnabled: false, lastFertilized: '2020-01-01' })]);
+    await s.redis.set(`household:${LIST}:plants`, [makePlant({ lastWatered: TODAY }), thirstyPlant({ fertEnabled: false, lastFertilized: '2020-01-01' })]);
     await call(s.cron, cronReq);
     expect(s.sent.at(-1)!.text).toBe('1 of your plants is thirsty');
   });
@@ -263,7 +251,7 @@ test.describe('Daily run', () => {
     const s = setup({ sendResult: (chat) => (chat === 111 ? { ok: false, gone: true } : { ok: true }) });
     await link(s, 111, 'en');
     await link(s, 222, 'en');
-    await s.redis.set(`household:${LIST}:plants`, [thirsty()]);
+    await s.redis.set(`household:${LIST}:plants`, [thirstyPlant()]);
     const r = await call(s.cron, cronReq);
     expect(r.json).toMatchObject({ sent: 1, removed: 1 });
     expect(Object.keys((await s.redis.hgetall('rem:links')) || {})).toEqual([`222:${LIST}`]);
@@ -274,7 +262,7 @@ test.describe('Daily run', () => {
     const s = setup({ sendResult: (chat) => (chat === 111 && fail ? { ok: false, gone: false } : { ok: true }) });
     await link(s, 111, 'en');
     await link(s, 222, 'en');
-    await s.redis.set(`household:${LIST}:plants`, [thirsty()]);
+    await s.redis.set(`household:${LIST}:plants`, [thirstyPlant()]);
     const first = await call(s.cron, cronReq);
     expect(first.json).toMatchObject({ sent: 1, failed: 1 });
     fail = false;
@@ -308,7 +296,7 @@ test.describe('Security of the new routes', () => {
   test('R22: invalid list id, language, code, body and oversized body are rejected (AC-PN-13, PN-406)', async () => {
     const s = setup();
     await s.redis.set(`household:${LIST}:plants`, []);
-    const post = (body: any, headers: any = {}) => call(s.reminders, { method: 'POST', body, headers });
+    const post = (body: unknown, headers: Record<string, string> = {}) => call(s.reminders, { method: 'POST', body, headers });
     expect((await post({ action: 'request-code', id: 'bad id!', lang: 'en' })).status).toBe(400);
     expect((await post({ action: 'request-code', id: LIST, lang: 'de' })).status).toBe(400);
     expect((await post({ action: 'unknown', id: LIST })).status).toBe(400);
