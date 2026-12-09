@@ -424,10 +424,13 @@ Testing should include validation in the primary target environments listed belo
 - **Desktop**
   - Google Chrome (latest stable)
   - Microsoft Edge (latest stable)
+  - Safari on macOS (latest stable): checks the WebKit engine that iPhone browsers also use
 
 - **Mobile**
-  - Safari on iPhone with a current iOS version
+  - Safari on iPhone with a current iOS version, on a real device in BrowserStack (no physical iPhone is available)
   - Chrome on Android with a current Android version
+
+Safari on macOS does not replace the iPhone check: touch input, swipe gestures, the iOS native date picker, the on-screen keyboard and the mobile viewport are checked in BrowserStack. Automated tests run in Chromium only (see the README).
 
 ### 12.3 Screen / Viewport Coverage
 
