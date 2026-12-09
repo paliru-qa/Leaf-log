@@ -424,10 +424,13 @@ Testing should include validation in the primary target environments listed belo
 - **Desktop**
   - Google Chrome (latest stable)
   - Microsoft Edge (latest stable)
+  - Safari on macOS (latest stable): checks the WebKit engine that iPhone browsers also use
 
 - **Mobile**
-  - Safari on iPhone with a current iOS version
+  - Safari on iPhone with a current iOS version, on a real device in BrowserStack (no physical iPhone is available)
   - Chrome on Android with a current Android version
+
+Safari on macOS does not replace the iPhone check: touch input, swipe gestures, the iOS native date picker, the on-screen keyboard and the mobile viewport are checked in BrowserStack. Automated tests run in Chromium only (see the README).
 
 ### 12.3 Screen / Viewport Coverage
 
@@ -531,11 +534,14 @@ Example test data set:
 
 ## 14. Roles and Responsibilities
 
-| Role | Responsibility |
+The project has two participants: the QA engineer, who also owns the application, and an AI assistant (Claude Code) that works under her direction.
+
+| Who | Responsibility |
 |---|---|
-| Manual QA Engineer | prepare artifacts, execute tests, record results, report defects |
-| Reviewer / Portfolio Owner | review documentation, confirm scope and artifact quality |
-| Developer / App Owner | fix defects if applicable, clarify intended current behavior if needed |
+| QA Engineer and App Owner (Nina) | decides scope, priorities and what is tested; designs test coverage and approves requirements, test plan and checklist; executes manual and exploratory tests on real devices (desktop browsers, Safari on macOS, Android phone, iPhone in BrowserStack); confirms or rejects every finding; reviews every change before it is merged; merges and deploys; owns production settings and secrets (Vercel environment variables, Telegram bot); decides on intended behavior when the requirements are unclear |
+| AI assistant (Claude Code) | drafts documents (requirements, test plan, checklist, bug reports) for review; writes and refactors automated test code; runs automated checks (Playwright, lint, type check, axe, secret scan) and reports results without hiding failures; proposes fixes for defects as pull requests; never merges, deploys, changes production settings or handles secrets; asks for approval before any change to application behavior |
+
+Every change made by the AI assistant goes through a pull request that the QA engineer reviews before it is merged.
 
 ---
 
