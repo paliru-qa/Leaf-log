@@ -27,7 +27,7 @@ Lighthouse gives the main screen **95 / 100**. This number is misleading: the mo
 | A11Y-005 | Date popover input has no label (fixed 2026-12-08, generic name) | 3.3.2, 4.1.2 | High | axe |
 | A11Y-006 | Mode toggles and filter chips do not expose their state | 4.1.2 | Medium | Code review |
 | A11Y-007 | Insufficient colour contrast (muted text, status chips) | 1.4.3 | Medium | axe |
-| A11Y-008 | Visible text of "New plant" is not part of its accessible name | 2.5.3 | Medium | axe |
+| A11Y-008 | Visible text of "New plant" is not part of its accessible name (fixed 2026-12-09) | 2.5.3 | Medium | axe |
 | A11Y-009 | No level-one heading; heading levels are skipped | 1.3.1, 2.4.6 | Medium | axe |
 | A11Y-010 | Status messages (undo toast, reminder status) are not announced | 4.1.3 | Medium | Code review |
 | A11Y-011 | Overlays and the toast are outside landmarks; no `header` landmark | 1.3.1 (best practice) | Low | axe |
@@ -160,7 +160,7 @@ The header button shows "New plant" ("Нова рослина") but its `aria-la
 
 **Recommendation:** remove the `aria-label` on buttons that have visible text (the visible text is the name), or make the label start with the visible text. The `aria-label` is needed only on the mobile icon-only variant.
 
-**Status (2026-12-08):** open. The change above is proposed and requires separate approval, because it changes an existing accessible name.
+**Status (2026-12-09):** fixed. The localized label `addPlantAria` now equals the visible text: "Нова рослина" / "New plant" (was "Додати рослину" / "Add plant"). The `aria-label` stays, so the mobile icon-only header button keeps the same name. Verified with `toHaveAccessibleName` on `#addPlantBtn` and `#addFirstPlantBtn` in the Ukrainian and English UI, at desktop and mobile width.
 
 ---
 

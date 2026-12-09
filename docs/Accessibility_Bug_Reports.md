@@ -15,7 +15,7 @@ Bug reports from the accessibility audit ([`Accessibility_Audit.md`](Accessibili
 | BR-A11Y-005 | Date input in the quick-mark popover has no label | P1 | Fixed (generic name) |
 | BR-A11Y-006 | Mode toggles and filter chips do not expose their state | P2 | Open |
 | BR-A11Y-007 | Text colour contrast is below 4.5:1 | P2 | Open |
-| BR-A11Y-008 | "New plant" button: visible text is not in the accessible name | P2 | Open |
+| BR-A11Y-008 | "New plant" button: visible text is not in the accessible name | P2 | Fixed |
 | BR-A11Y-009 | No level-one heading, heading levels are skipped | P2 | Open |
 | BR-A11Y-010 | Status messages are not announced to screen readers | P2 | Open |
 | BR-A11Y-011 | Overlays and toast are outside landmarks, no `header` landmark | P3 | Open |
@@ -172,7 +172,7 @@ Grey secondary text and the four status chips do not meet the minimum contrast. 
 
 ## BR-A11Y-008 "New plant" button: visible text is not in the accessible name
 
-**Status:** Open. **WCAG:** 2.5.3.
+**Status:** Fixed (2026-12-09). **WCAG:** 2.5.3.
 
 ### Summary
 The header button shows "Нова рослина" but its accessible name is "Додати рослину". The same applies to the button in the empty state.
@@ -187,8 +187,8 @@ The header button shows "Нова рослина" but its accessible name is "Д
 ### Expected Result
 - The accessible name contains the visible text (remove the `aria-label` where the text is visible; keep it only on the icon-only mobile button)
 
-### Proposed change (requires separate approval)
-Remove `aria-label` / `data-i18n-aria="addPlantAria"` from `#addPlantBtn` and `#addFirstPlantBtn` where the text "Нова рослина" / "New plant" is visible, so the visible text becomes the name. Not applied: it changes an existing accessible name. Tests that find the header button by ID are not affected.
+### Fix (2026-12-09)
+The localized `aria-label` (`addPlantAria`) of `#addPlantBtn` and `#addFirstPlantBtn` was changed to the visible text: "Нова рослина" / "New plant". The label is kept, so the icon-only mobile variant has the same name. Approved by the product owner on 2026-12-09.
 
 ---
 
