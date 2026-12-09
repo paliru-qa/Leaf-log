@@ -1,11 +1,11 @@
 # Test Plan
 ## LeafLOG Web Application
 
-**Version:** 2.4  
-**Status:** Draft  
+**Version:** 2.5  
+**Status:** Active  
 **Application Under Test:** LeafLOG  
 **Test Environment URL:** https://leaf-log-six.vercel.app/?id=rycu0sei  
-**Reference Documents:** Functional Requirements v2.0, Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1 (planned feature, Feature 8), Feature Requirements v3.2 (Feature 9, implemented)  
+**Reference Documents:** [Functional Requirements v3.0](Functional_Requirements.md), [Feature Requirements](Feature_Requirements.md) (Features 1–9, all implemented)  
 **Test Basis:** Reverse-engineered implemented behavior from live application UI
 
 ---
@@ -14,7 +14,7 @@
 
 The purpose of this test plan is to define the scope, approach, resources, test levels, and deliverables for manual testing of the LeafLOG web application.
 
-This test plan is intended to verify that the current implemented version of the application behaves according to the documented **Functional Requirements v2.0**, **Feature Requirements v1.2** (header layout, language switcher, footer), and **Feature Requirements v2.1** (status filters, fertilizing calendar, reorder mode update), including expected business rules, current limitations, and known non-ideal behavior.
+This test plan is intended to verify that the current implemented version of the application behaves according to the documented **Functional Requirements** and **Feature Requirements** (Features 1–9: header layout, language switcher, footer, status filters, fertilizing calendar, reorder mode, Select All, English version of plant content, Telegram reminder), including expected business rules, current limitations, and known non-ideal behavior.
 
 ---
 
@@ -169,7 +169,7 @@ The following functional areas are included in test scope:
     - refresh-based visibility of remote changes
     - last-write-wins behavior
 
-20. **English Version of Plant Name and Care Instructions** *(planned feature, Feature Requirements v3.1; test after implementation)*
+20. **English Version of Plant Name and Care Instructions** *(implemented, Feature 8; covered by automated UI tests, see Check_List section 24)*
     - English UI shows `nameEn` / `instructionsEn` when non-empty (whitespace counts as empty), otherwise the original, per field independently
     - Ukrainian UI always shows the original
     - all display places: plant card (name, alt text, Caretaker instructions), detail view, before/after comparison, fertilizing calendar, Ask AI request
@@ -181,7 +181,7 @@ The following functional areas are included in test scope:
     - English fields preserved by every other save (care actions, bulk, Caretaker, reorder, reload)
     - shared list: English version visible to every session
 
-21. **Daily Watering Reminder in a Telegram Bot** *(implemented, Feature Requirements v3.2; automated server and UI tests exist, manual check on the live site in progress, see Check_List section 25)*
+21. **Daily Watering Reminder in a Telegram Bot** *(implemented, Feature 9; automated server and UI tests exist, manual check on the live site in progress, see Check_List section 25)*
     - footer bell control: off/on state per opened list, explanation before linking, no code created before the user continues
     - linking through the bot: one-time code (single use, 10 minutes), `/start <code>`, confirmation in the stored language, no duplicate Link for the same chat and list
     - turning reminders off from the app and with `/stop`; `/help`, unknown text, group chats
@@ -199,7 +199,7 @@ The following items are out of scope for this test cycle because they are not pa
 
 - user registration / login / authentication;
 - role-based authorization;
-- notifications / reminders other than the Telegram reminder described in Feature Requirements v3.2 (not covered until it is implemented): browser push, e-mail, snooze, user-selected time, time zones;
+- notifications / reminders other than the Telegram reminder (Feature 9): browser push, e-mail, snooze, user-selected time, time zones;
 - real-time synchronization;
 - conflict detection and merge resolution;
 - plant history timeline;
@@ -249,8 +249,8 @@ The following items will be tested:
 - AI-assisted instruction generation;
 - AI question-answer flow;
 - shared access limitations;
-- English version of plant name and care instructions (after implementation);
-- daily watering reminder in a Telegram bot (after implementation).
+- English version of plant name and care instructions;
+- daily watering reminder in a Telegram bot.
 
 ### 5.2 UI/UX Behavior
 - visibility and hiding of controls depending on mode;
@@ -267,7 +267,7 @@ The following items will be tested:
 - session-scoped undo limitation;
 - selected language persistence;
 - persistence of `nameEn` / `instructionsEn` after save, reload and unrelated plant updates;
-- Telegram reminder state: "on" is remembered per browser and list (Feature Requirements v3.2, PN-006); the Link itself is stored on the server.
+- Telegram reminder state: "on" is remembered per browser and list (Feature 9, PN-006); the Link itself is stored on the server.
 
 ---
 
@@ -310,7 +310,7 @@ The following test design techniques will be applied where relevant:
 - exploratory scenario-based testing.
 
 ### 7.3 Testing Strategy
-Testing will be executed module by module using Functional Requirements v2.0 (content version 2.1), Feature Requirements v1.2, Feature Requirements v2.1, Feature Requirements v3.1, and Feature Requirements v3.2 as the baseline.  
+Testing will be executed module by module using Functional Requirements v3.0 and Feature Requirements (Features 1–9) as the baseline.  
 For each functional area, testing will cover:
 
 - positive flows;
@@ -369,7 +369,7 @@ Testing may start when the following conditions are met:
 
 - live environment is accessible;
 - test URL is available;
-- Functional Requirements v2.0, Feature Requirements v1.2, and Feature Requirements v2.1 are approved as the baseline;
+- Functional Requirements v3.0 and Feature Requirements (Features 1–9) are approved as the baseline;
 - tester has access to at least one clean browser session;
 - basic test data can be created or already exists in the test list.
 
@@ -543,13 +543,10 @@ Example test data set:
 
 The expected QA deliverables for this project are:
 
-- Functional Requirements v2.0
-- Feature Requirements v1.2
-- Feature Requirements v2.1
-- Feature Requirements v3.1
-- Feature Requirements v3.2
-- Test Plan v2.4
-- Checklist v2.4
+- Functional Requirements v3.0
+- Feature Requirements (Features 1–9)
+- Test Plan v2.5
+- Checklist v2.5
 - Detailed Test Cases (updated)
 - Bug Reports / Known Issues
 - Test Summary Report
@@ -604,7 +601,7 @@ Suggested priority model:
 - reminder tests touch real Telegram accounts: use test accounts only, and never real user data.
 
 ### 17.2 Assumptions
-- the current Functional Requirements v2.0 and Feature Requirements v1.2 / v2.1 correctly reflect implemented behavior; Feature Requirements v3.1 describes a feature that is not live until it is released; Feature Requirements v3.2 is live (bot `leaflog_reminder_bot`); the security prerequisite PN-410 (validation and limits) is merged before Feature 9 is tested;
+- the current Functional Requirements and Feature Requirements correctly reflect implemented behavior; Features 8 and 9 are live (Telegram bot `leaflog_reminder_bot`); the security prerequisite PN-410 (validation and limits) is merged;
 - the provided test URL remains accessible during the test cycle;
 - browser-native date input behavior is acceptable if functionally consistent with requirements;
 - AI correctness is evaluated only from integration/behavior perspective, not botanical accuracy;
@@ -625,8 +622,9 @@ Testing shall be traceable to:
 - Status Filter Requirements (`FL-*`)
 - Fertilizing Calendar Requirements (`FC-*`)
 - Reorder Mode Update Requirements (`RF-*`)
-- Localized Content Requirements (`LC-*`, `AC-LC-*`, Feature Requirements v3.1)
-- Reminder Requirements (`PN-*`, `AC-PN-*`, `KL-PN-*`, Feature Requirements v3.2)
+- Select All Requirements (`SA-*`)
+- Localized Content Requirements (`LC-*`, `AC-LC-*`, Feature 8)
+- Reminder Requirements (`PN-*`, `AC-PN-*`, `KL-PN-*`, Feature 9)
 
 Each checklist item and test case should reference related requirement IDs where applicable.
 

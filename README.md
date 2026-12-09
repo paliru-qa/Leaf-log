@@ -21,8 +21,8 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 
 | If you want to see… | Open |
 |---|---|
-| How I turn a working product into requirements | [`Functional_Requirements_v2_0.md`](docs/Functional_Requirements_v2_0.md) |
-| How requirements evolve with each feature | [`Feature_Requirements_v1.2`](docs/Feature_Requirements_v1.2.md) · [`v2.1`](docs/Feature_Requirements_v2.1.md) · [`v3.0`](docs/Feature_Requirements_v3.0.md) · [`v3.1`](docs/Feature_Requirements_v3.1.md) · [`v3.2`](docs/Feature_Requirements_v3.2.md) |
+| How I turn a working product into requirements | [`Functional_Requirements.md`](docs/Functional_Requirements.md): the product as a whole |
+| How each new feature is specified before it is built | [`Feature_Requirements.md`](docs/Feature_Requirements.md): 9 features with goals, numbered requirements and acceptance criteria |
 | How I plan testing: scope, risks, environments, scenarios | [`Test_Plan.md`](docs/Test_Plan.md) |
 | A working regression checklist | [`Check_List.md`](docs/Check_List.md) |
 | How I report defects | [`Bug_reports.md`](docs/Bug_reports.md) |
@@ -48,7 +48,7 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 
 ## Highlights
 
-**Requirements before tests, tests before code.** The English-name feature (`nameEn`, `instructionsEn`) was specified first ([Feature Requirements v3.1](docs/Feature_Requirements_v3.1.md), IDs `LC-*` with acceptance criteria), then the Test Plan and Checklist were updated, then the feature was implemented together with 40 automated tests that trace back to those IDs.
+**Requirements before tests, tests before code.** The English-name feature (`nameEn`, `instructionsEn`) was specified first ([Feature 8](docs/Feature_Requirements.md#feature-8-english-version-of-plant-name-and-care-instructions), IDs `LC-*` with acceptance criteria), then the Test Plan and Checklist were updated, then the feature was implemented together with 40 automated tests that trace back to those IDs.
 
 **Found a gap between requirement and behaviour.** The requirements said AI answers follow the selected UI language, but the product always replied in Ukrainian ([BR-003](docs/Bug_reports.md)). The bug was fixed, and it is now covered by automated tests, including checks of the request sent to the backend.
 
@@ -154,6 +154,23 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 
 ---
 
+## Accessibility
+
+Full report: [`docs/Accessibility_Audit.md`](docs/Accessibility_Audit.md), bug reports: [`docs/Accessibility_Bug_Reports.md`](docs/Accessibility_Bug_Reports.md).
+
+Audit against WCAG 2.2 AA: axe-core scans of 13 screen states, scripted keyboard checks with Playwright (tab order, dialogs, focus, target size, reflow at 320 px) and a code review. Lighthouse gives 95 / 100, but the most serious problems are keyboard problems that automated tools do not detect.
+
+| Severity | Findings |
+|---|---|
+| Critical | A11Y-001: plant cards cannot be reached or opened with the keyboard |
+| High | A11Y-002 dialogs, A11Y-003 reordering only by dragging, A11Y-004 missing `alt`; A11Y-005 date input label (fixed) |
+| Medium | A11Y-006 states not exposed, A11Y-007 contrast, A11Y-009 headings, A11Y-010 status messages; A11Y-008 label in name (fixed) |
+| Low | A11Y-011 landmarks, A11Y-012 reduced motion |
+
+Fixes are made in small steps with tests, starting with the low-risk ones; changes to cards, dialogs and drag and drop are planned separately because they touch the riskiest parts of the app.
+
+---
+
 ## Bug reports
 
 | ID | Summary | Status |
@@ -172,7 +189,7 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 - plant list and detail view
 - add / edit / delete plant flows
 - watering and fertilizing logic
-- status filtering by badge
+- status filtering through the legend chips
 - fertilizing calendar (monthly highlight view, forecasted dates)
 - bulk-select mode, select all, bulk actions with undo
 - reorder mode via a dedicated drag handle
@@ -181,7 +198,9 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 - header, footer and layout stability across modes and viewports
 - UI language switcher (Ukrainian / English), English version of plant name and instructions
 - AI-generated care instructions and plant problem Q&A, output in the selected language
+- daily watering reminder in a Telegram bot (server side with fakes, footer control and dialog)
 - shared access and synchronization limitations
+- accessibility: WCAG 2.2 AA audit (axe, keyboard, code review)
 - security: XSS, response headers, API input handling, AI prompt injection
 
 ---
@@ -191,14 +210,10 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 ```
 .
 ├── docs/
-│   ├── Functional_Requirements_v2_0.md      # content version 2.1
-│   ├── Feature_Requirements_v1.2.md         # header, language switcher, footer
-│   ├── Feature_Requirements_v2.1.md         # status filters, fertilizing calendar, reorder
-│   ├── Feature_Requirements_v3.0.md         # Select All
-│   ├── Feature_Requirements_v3.1.md         # English version of plant name and instructions
-│   ├── Feature_Requirements_v3.2.md         # Daily watering reminder (Telegram bot)
-│   ├── Test_Plan.md                         # v2.4
-│   ├── Check_List.md                        # v2.4
+│   ├── Functional_Requirements.md           # the product as a whole (v3.0)
+│   ├── Feature_Requirements.md              # Features 1–9 in detail, with acceptance criteria
+│   ├── Test_Plan.md                         # v2.5
+│   ├── Check_List.md                        # v2.5
 │   ├── Bug_reports.md
 │   ├── Security_Findings.md
 │   ├── Accessibility_Audit.md
@@ -213,7 +228,7 @@ Checked without findings: stored and reflected XSS in all user-entered fields an
 └── README.md
 ```
 
-Planned: a detailed test-case document (`test-cases`) matching the v2.4 scope, and live-API checks of input validation on a separate test list.
+Planned: a detailed test-case document (`test-cases`) matching the v2.5 scope, and live-API checks of input validation on a separate test list.
 
 ---
 
@@ -221,6 +236,7 @@ Planned: a detailed test-case document (`test-cases`) matching the v2.4 scope, a
 
 **Analysis and design:** requirements analysis, reverse engineering of product behavior, traceability from requirement to test, risk-based test planning, test design (equivalence classes, boundaries, state transitions, decision tables).
 **Manual testing:** exploratory and regression testing, checklist design, localization testing, bug reporting.
+**Accessibility:** WCAG 2.2 AA audit, axe-core, keyboard and focus testing, accessible names and roles.
 **Automation:** Playwright, TypeScript, API mocking, fixtures and page objects, deterministic time, smoke tagging, test-quality checks (tests must fail without the fix), AI-assisted test authoring with human review.
 **Security:** OWASP-based review, XSS and prompt-injection testing, HTTP header analysis, API input-validation review, OWASP ZAP.
 

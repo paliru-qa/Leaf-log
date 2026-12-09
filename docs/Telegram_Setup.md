@@ -1,6 +1,6 @@
 # Telegram reminder: one-time setup
 
-For Feature 9 (see `Feature_Requirements_v3.2.md`). Done once by the project owner, in Vercel and Telegram. Secrets are never put in the repository (PN-404).
+For Feature 9 (see [Feature Requirements](Feature_Requirements.md#feature-9-daily-watering-reminder-in-a-telegram-bot)). Done once by the project owner, in Vercel and Telegram. Secrets are never put in the repository (PN-404).
 
 ## 1. Environment variables (Vercel, Project Settings, Environment Variables)
 
