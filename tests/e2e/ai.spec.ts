@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { ui } from '../data/i18n';
 import { makePlant } from '../data/plants';
 import { captureDialogs } from '../helpers/dialogs';
 
@@ -61,7 +62,7 @@ test.describe('AI (mock)', () => {
     expect(dialogs[0].message).toBe('Не вдалося отримати відповідь: Ліміт вичерпано'); // UI alert: "Could not get an answer: <error>"
     await expect(app.detail.aiAnswer).toBeHidden();
     await expect(app.detail.askAiButton).toBeEnabled();
-    await expect(app.detail.askAiButton).toContainText('Запитати ШІ'); // UI label: "Ask AI"
+    await expect(app.detail.askAiButton).toContainText(ui.uk.askAi);
   });
 
   // BR-003: the AI answer language = the UI language. This checks the client side:

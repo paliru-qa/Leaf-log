@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { ui } from '../data/i18n';
 import { TODAY } from '../data/dates';
 import { PNG_1X1, PNG_DATA_URL } from '../data/images';
 import { makePlant } from '../data/plants';
@@ -11,7 +12,7 @@ test.describe('CRUD and photos', () => {
     await expect(app.list.emptyState).toBeVisible();
 
     await app.header.addPlantButton.click();
-    await expect(app.form.title).toHaveText('Додати рослину'); // UI label: "Add plant"
+    await expect(app.form.title).toHaveText(ui.uk.formTitleAdd);
     await app.fillPlantForm({ name: 'Монстера' });
     await app.savePlant();
 
@@ -48,7 +49,7 @@ test.describe('CRUD and photos', () => {
 
     await app.openEditForm('Фікус');
 
-    await expect(app.form.title).toHaveText('Редагувати рослину'); // UI label: "Edit plant"
+    await expect(app.form.title).toHaveText(ui.uk.formTitleEdit);
     await expect(app.form.nameInput).toHaveValue('Фікус');
     await expect(app.form.latinInput).toHaveValue('Ficus');
     await expect(app.form.roomInput).toHaveValue('Кухня');
@@ -73,8 +74,7 @@ test.describe('CRUD and photos', () => {
     const dialogs = captureDialogs(page, true);
     await openApp({ plants: [plant] });
 
-    await app.openEditForm('Фікус');
-    await app.form.deleteButton.click();
+    await app.deletePlant('Фікус');
 
     await expect(app.form.root).toBeHidden();
     await expect(app.list.emptyState).toBeVisible();
@@ -88,8 +88,7 @@ test.describe('CRUD and photos', () => {
     captureDialogs(page, false);
     await openApp({ plants: [plant] });
 
-    await app.openEditForm('Фікус');
-    await app.form.deleteButton.click();
+    await app.deletePlant('Фікус');
 
     await expect(app.form.root).toBeVisible();
     expect(backend.plants(listId)).toHaveLength(1);

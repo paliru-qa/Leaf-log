@@ -62,10 +62,10 @@ test.describe('Watering and fertilizing logic', () => {
     await openApp({ plants: [makePlant({ name: 'Кактус', fertEnabled: false })] });
 
     await expect(app.list.fertBadge('Кактус')).toHaveText(ui.uk.statusFertOff);
-    await expect(app.list.card('Кактус')).toContainText('Добриво не потрібне'); // UI text: "Fertilizer not needed"
+    await expect(app.list.card('Кактус')).toContainText(ui.uk.cardFertOff);
 
     await app.openCard('Кактус');
-    await expect(app.detail.fertInfo).toHaveText('Зараз не потрібне'); // UI text: "Not needed right now"
+    await expect(app.detail.fertInfo).toHaveText(ui.uk.detailFertOffNow);
   });
 
   test('W5: fertilizer enabled — "Удобрено" (Fertilized) / "Удобрити" (Fertilize) by interval', async ({ openApp, app }) => {

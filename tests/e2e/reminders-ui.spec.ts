@@ -55,8 +55,8 @@ test.describe('Explanation and linking', () => {
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
     await expect(app.reminder.root).toBeVisible();
-    await expect(app.reminder.root).toContainText('одне коротке повідомлення');
-    await expect(app.reminder.root).toContainText('лише кількість рослин, без назв');
+    await expect(app.reminder.root).toContainText(ui.uk.reminderIntro);
+    await expect(app.reminder.root).toContainText(ui.uk.reminderPoint2);
     await expect(app.reminder.root).toContainText('/stop');
     await expect(app.reminder.text('Що ми зберігаємо')).toBeVisible();
     expect(backend.reminderRequests).toHaveLength(0);
@@ -65,7 +65,7 @@ test.describe('Explanation and linking', () => {
   test('U9: Cancel closes the dialog and requests nothing; the page does not ask again (PN-012)', async ({ openApp, app, page, backend }) => {
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await app.reminder.button('Скасувати').click();
+    await app.reminder.button(ui.uk.reminderCancel).click();
     await expect(app.reminder.overlay).toBeHidden();
     await page.reload();
     await expect(app.reminder.overlay).toBeHidden();
@@ -87,12 +87,12 @@ test.describe('Explanation and linking', () => {
   test('U11: when the bot confirms, the control turns on and the state survives a reload (PN-006)', async ({ openApp, app, page, backend }) => {
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await app.reminder.button('Продовжити').click();
-    await expect(app.reminder.link('Відкрити Telegram')).toBeVisible();
+    await app.reminder.button(ui.uk.reminderContinue).click();
+    await expect(app.reminder.link(ui.uk.reminderOpenTelegram)).toBeVisible();
 
     backend.reminder.codeStatus = 'linked';
     await page.clock.fastForward(3500);
-    await expect(app.reminder.root).toContainText('Нагадування увімкнено для цього списку');
+    await expect(app.reminder.root).toContainText(ui.uk.reminderDoneText);
     await expect(app.footer.reminderButton).toHaveText(ui.uk.reminderOn);
     await expect(app.footer.reminderIcon).toHaveAttribute('src', /bell-on\.png$/);
 
@@ -103,8 +103,8 @@ test.describe('Explanation and linking', () => {
   test('U12: the status is also checked when the user returns to the page (PN-006)', async ({ openApp, app, page, backend }) => {
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await app.reminder.button('Продовжити').click();
-    await expect(app.reminder.link('Відкрити Telegram')).toBeVisible();
+    await app.reminder.button(ui.uk.reminderContinue).click();
+    await expect(app.reminder.link(ui.uk.reminderOpenTelegram)).toBeVisible();
     backend.reminder.codeStatus = 'linked';
     // The window focus event (user returns to the tab) cannot be produced by a page interaction.
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -114,12 +114,12 @@ test.describe('Explanation and linking', () => {
   test('U13: an expired code shows a message and a way to start again', async ({ openApp, app, page, backend }) => {
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await app.reminder.button('Продовжити').click();
+    await app.reminder.button(ui.uk.reminderContinue).click();
     backend.reminder.codeStatus = 'expired';
     await page.clock.fastForward(3500);
-    await expect(app.reminder.root).toContainText('Посилання застаріло');
-    await app.reminder.button('Спробувати ще раз').click();
-    await expect(app.reminder.root).toContainText('одне коротке повідомлення');
+    await expect(app.reminder.root).toContainText(ui.uk.reminderExpired);
+    await app.reminder.button(ui.uk.reminderTryAgain).click();
+    await expect(app.reminder.root).toContainText(ui.uk.reminderIntro);
     await expect(app.footer.reminderButton).toHaveText(ui.uk.reminderOff);
   });
 
@@ -133,7 +133,7 @@ test.describe('Explanation and linking', () => {
       backend.reminder.requestStatus = status;
       await openApp({ lang: 'uk' });
       await app.footer.reminderButton.click();
-      await app.reminder.button('Продовжити').click();
+      await app.reminder.button(ui.uk.reminderContinue).click();
       await expect(app.reminder.root).toContainText(text);
       await expect(app.reminder.links).toHaveCount(0);
       await expect(app.footer.reminderButton).toHaveText(ui.uk.reminderOff);
@@ -144,8 +144,8 @@ test.describe('Explanation and linking', () => {
     backend.reminder.botUrl = 'javascript:alert(1)';
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await app.reminder.button('Продовжити').click();
-    await expect(app.reminder.root).toContainText('Не вдалося');
+    await app.reminder.button(ui.uk.reminderContinue).click();
+    await expect(app.reminder.root).toContainText(ui.uk.reminderErrGeneric);
     await expect(app.reminder.links).toHaveCount(0);
   });
 });
@@ -158,10 +158,10 @@ test.describe('Turning off', () => {
   test('U16: turn off sends the token, the control goes back to "off" (PN-007, AC-PN-05)', async ({ openApp, app, page, backend, listId }) => {
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await expect(app.reminder.root).toContainText('Нагадування увімкнено');
-    await app.reminder.button('Вимкнути нагадування').click();
+    await expect(app.reminder.root).toContainText(ui.uk.reminderOnTitle);
+    await app.reminder.button(ui.uk.reminderTurnOff).click();
     expect(backend.reminderRequests.at(-1)!.body).toEqual({ action: 'off', id: listId, token: TOKEN });
-    await expect(app.reminder.root).toContainText('Нагадування вимкнено.');
+    await expect(app.reminder.root).toContainText(ui.uk.reminderOffDone);
     await expect(app.footer.reminderButton).toHaveText(ui.uk.reminderOff);
     // Storage check: the token must be removed from the browser.
     expect(await page.evaluate((k) => localStorage.getItem(k), `leaflog_reminder_${listId}`)).toBeNull();
@@ -171,7 +171,7 @@ test.describe('Turning off', () => {
     backend.reminder.offStatus = 403;
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await app.reminder.button('Вимкнути нагадування').click();
+    await app.reminder.button(ui.uk.reminderTurnOff).click();
     await expect(app.footer.reminderButton).toHaveText(ui.uk.reminderOff);
   });
 
@@ -179,8 +179,8 @@ test.describe('Turning off', () => {
     backend.reminder.offStatus = 500;
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await app.reminder.button('Вимкнути нагадування').click();
-    await expect(app.reminder.root).toContainText('Не вдалося');
+    await app.reminder.button(ui.uk.reminderTurnOff).click();
+    await expect(app.reminder.root).toContainText(ui.uk.reminderErrGeneric);
     await expect(app.footer.reminderButton).toHaveText(ui.uk.reminderOn);
   });
 });
@@ -191,7 +191,7 @@ test.describe('Keyboard, language and the rest of the app', () => {
     await app.footer.reminderButton.focus();
     await page.keyboard.press('Enter');
     await expect(app.reminder.root).toBeVisible();
-    await expect(app.reminder.button('Продовжити')).toBeFocused();
+    await expect(app.reminder.button(ui.uk.reminderContinue)).toBeFocused();
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press('Tab');
       // Focus trap: document.activeElement is the only way to check where the focus is after each Tab.
@@ -205,7 +205,7 @@ test.describe('Keyboard, language and the rest of the app', () => {
   test('U20: switching the UI language updates the open dialog and the control (PN-011)', async ({ openApp, app }) => {
     await openApp({ lang: 'uk' });
     await app.footer.reminderButton.click();
-    await expect(app.reminder.root).toContainText('одне коротке повідомлення');
+    await expect(app.reminder.root).toContainText(ui.uk.reminderIntro);
     // The backdrop covers the language button for the mouse, so the click is dispatched directly (robustness check).
     await app.toggleLangDirect();
     await expect(app.reminder.root).toContainText('one short message');
@@ -226,7 +226,7 @@ test.describe('Keyboard, language and the rest of the app', () => {
     await openApp({ lang: 'uk', plants: [{ id: 'p_1', name: 'Монстера', waterFreq: 7, lastWatered: '2026-06-15', fertEnabled: false } as Plant] });
     await expect(app.list.cards).toHaveCount(1);
     await app.footer.reminderButton.click();
-    await app.reminder.button('Скасувати').click();
+    await app.reminder.button(ui.uk.reminderCancel).click();
     await expect(app.list.cards).toHaveCount(1);
     expect(backend.plantWrites).toHaveLength(0);
     expect(backend.reminderRequests).toHaveLength(0);

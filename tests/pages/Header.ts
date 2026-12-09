@@ -32,4 +32,9 @@ export class Header {
   langOption(lang: Lang): Locator {
     return this.langList.getByRole('option', { name: lang === 'uk' ? 'UA' : 'EN', exact: true });
   }
+
+  /** Rendered widths in px, rounded. Element geometry is read in the page because Playwright has no width assertion. */
+  async buttonWidths(buttons: Locator[]): Promise<number[]> {
+    return Promise.all(buttons.map((b) => b.evaluate((el) => Math.round(el.getBoundingClientRect().width))));
+  }
 }

@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { ui, format } from '../data/i18n';
 import { makePlant } from '../data/plants';
 
 test.describe('Modes', () => {
@@ -125,7 +126,7 @@ test.describe('Modes', () => {
 
       await app.list.card('Ліна').click();
       await expect(app.bulk.root).toBeVisible();
-      await expect(app.bulk.count).toContainText('1 обрано'); // UI text: "1 selected"
+      await expect(app.bulk.count).toContainText(format(ui.uk.bulkSelectedCount, { n: 1 }));
       // quick buttons on the card stay in Caretaker mode
       await expect(app.list.quickWaterButton('Мона')).toBeVisible();
     });

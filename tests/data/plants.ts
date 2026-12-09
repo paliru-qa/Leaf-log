@@ -64,3 +64,20 @@ export function monsteraWithEnglish(overrides: Partial<Plant> = {}): Plant {
     ...overrides,
   });
 }
+
+/** Last watered date of the plants in thirstyTrio(): 10 days ago, so all three need water. */
+export const TRIO_LAST_WATERED = daysAgo(10);
+
+/** Three plants that all need water, in this order: Ліна, Мона, Нора (bulk actions). */
+export function thirstyTrio(): Plant[] {
+  return ['Ліна', 'Мона', 'Нора'].map((name) => makePlant({ name, lastWatered: TRIO_LAST_WATERED }));
+}
+
+/** One plant per status group (filters): Свіжа (watered, fertilized), Спрагла (needs water), Без добрива (fertilizer off). */
+export function oneOfEachStatus(): Plant[] {
+  return [
+    makePlant({ name: 'Свіжа' }),
+    makePlant({ name: 'Спрагла', lastWatered: daysAgo(10) }),
+    makePlant({ name: 'Без добрива', fertEnabled: false }),
+  ];
+}

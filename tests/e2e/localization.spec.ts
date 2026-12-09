@@ -1,5 +1,5 @@
 import { test, expect } from '../fixtures';
-import { ui } from '../data/i18n';
+import { ui, format } from '../data/i18n';
 import { makePlant } from '../data/plants';
 
 test.describe('Localization', () => {
@@ -7,13 +7,13 @@ test.describe('Localization', () => {
   test('L1: switching UA → EN', { tag: '@smoke' }, async ({ openApp, page, app }) => {
     await openApp();
 
-    await page.getByRole('button', { name: 'Змінити мову' }).click(); // UI label: "Change language"
+    await page.getByRole('button', { name: ui.uk.langAria }).click();
     await page.getByRole('option', { name: 'EN' }).click();
 
-    const langButton = page.getByRole('button', { name: 'Change language' });
+    const langButton = page.getByRole('button', { name: ui.en.langAria });
     await expect(langButton).toBeVisible();
     await expect(langButton).toHaveText('EN');
-    await expect(page.getByRole('button', { name: 'Select multiple' })).toBeVisible();
+    await expect(page.getByRole('button', { name: ui.en.modeBulk })).toBeVisible();
     await expect(app.document).toHaveAttribute('lang', 'en');
   });
 
@@ -22,15 +22,15 @@ test.describe('Localization', () => {
     await openApp({ lang: 'en' });
 
     // Precondition: the page really opened in English
-    await expect(page.getByRole('button', { name: 'Change language' })).toBeVisible();
+    await expect(page.getByRole('button', { name: ui.en.langAria })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Change language' }).click();
+    await page.getByRole('button', { name: ui.en.langAria }).click();
     await page.getByRole('option', { name: 'UA' }).click();
 
-    const langButton = page.getByRole('button', { name: 'Змінити мову' }); // UI label: "Change language"
+    const langButton = page.getByRole('button', { name: ui.uk.langAria });
     await expect(langButton).toBeVisible();
     await expect(langButton).toHaveText('UA');
-    await expect(page.getByRole('button', { name: 'Відмітити кілька' })).toBeVisible(); // UI label: "Select multiple"
+    await expect(page.getByRole('button', { name: ui.uk.modeBulk })).toBeVisible();
     await expect(app.document).toHaveAttribute('lang', 'uk');
   });
 
@@ -83,11 +83,11 @@ test.describe('Localization', () => {
     await app.header.bulkToggle.click();
     await app.list.card('Ліна').click();
     await app.list.card('Мона').click();
-    await expect(app.bulk.count).toHaveText('2 обрано · застосується: нічого не вибрано'); // UI text: "2 selected · will apply: nothing selected"
+    await expect(app.bulk.count).toHaveText(format(ui.uk.bulkSelectedCount, { n: 2 }) + ui.uk.bulkWillApply + ui.uk.bulkNothingSelected);
 
     await app.toggleLang();
 
-    await expect(app.bulk.count).toHaveText('2 selected · will apply: nothing selected');
+    await expect(app.bulk.count).toHaveText(format(ui.en.bulkSelectedCount, { n: 2 }) + ui.en.bulkWillApply + ui.en.bulkNothingSelected);
   });
 
   test('L8: the language switcher is a dropdown with UA and EN; choosing a value changes the language', async ({ openApp, app }) => {
@@ -134,10 +134,8 @@ test.describe('Localization', () => {
     test(`L11: button widths in the header do not change with the language (${name})`, async ({ openApp, app, page }) => {
       await page.setViewportSize({ width, height: 800 });
       await openApp({ lang: 'uk' });
-      const ids = ['#bulkToggle', '#selectAllBtn', '#reorderToggle', '#addPlantBtn', '#caretakerToggle', '#langSwitcherBtn'];
-      // Element dimensions: read in one pass; hidden buttons report 0 instead of failing.
-      const widths = () =>
-        page.evaluate((list) => list.map((sel) => Math.round(document.querySelector(sel)!.getBoundingClientRect().width)), ids);
+      const h = app.header;
+      const widths = () => h.buttonWidths([h.bulkToggle, h.selectAllButton, h.reorderToggle, h.addPlantButton, h.caretakerToggle, h.langButton]);
 
       const uk = await widths();
       await app.setLang('en');
@@ -153,10 +151,8 @@ test.describe('Localization', () => {
       await page.setViewportSize({ width: 1100, height: 800 });
       await openApp({ lang: 'uk' });
       await page.addStyleTag({ content: `body, button, select { font-family: ${font} !important; }` });
-      const ids = ['#bulkToggle', '#selectAllBtn', '#reorderToggle', '#addPlantBtn', '#caretakerToggle'];
-      // Element dimensions: read in one pass; hidden buttons report 0 instead of failing.
-      const widths = () =>
-        page.evaluate((list) => list.map((sel) => Math.round(document.querySelector(sel)!.getBoundingClientRect().width)), ids);
+      const h = app.header;
+      const widths = () => h.buttonWidths([h.bulkToggle, h.selectAllButton, h.reorderToggle, h.addPlantButton, h.caretakerToggle]);
 
       const uk = await widths();
       await app.setLang('en');

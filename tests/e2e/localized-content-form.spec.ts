@@ -183,9 +183,7 @@ test.describe('English version: other saves do not lose English fields', () => {
   }) => {
     captureDialogs(page, true);
     await openApp({ lang: 'en', plants: [monsteraWithEnglish()] });
-    await app.openEditForm('Monstera');
-
-    await app.form.deleteButton.click();
+    await app.deletePlant('Monstera');
 
     await expect(app.list.emptyState).toBeVisible();
     await expect.poll(() => backend.plants(listId)).toHaveLength(0);
