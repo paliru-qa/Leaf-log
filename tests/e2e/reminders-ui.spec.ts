@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import { ui } from '../data/i18n';
+import type { Plant } from '../data/plants';
 
 // Footer bell control and dialog of the Telegram reminder (Feature 9: PN-002, PN-003, PN-006, PN-007, PN-011, PN-012, PN-501, PN-502).
 // /api/reminders is mocked by FakeBackend: no real bot, no real database.
@@ -222,7 +223,7 @@ test.describe('Keyboard, language and the rest of the app', () => {
   });
 
   test('U22: reminders do not change the rest of the app: plants load and save as before', async ({ openApp, app, backend }) => {
-    await openApp({ lang: 'uk', plants: [{ id: 'p_1', name: 'Монстера', waterFreq: 7, lastWatered: '2026-06-15', fertEnabled: false } as any] });
+    await openApp({ lang: 'uk', plants: [{ id: 'p_1', name: 'Монстера', waterFreq: 7, lastWatered: '2026-06-15', fertEnabled: false } as Plant] });
     await expect(app.list.cards).toHaveCount(1);
     await app.footer.reminderButton.click();
     await app.reminder.button('Скасувати').click();

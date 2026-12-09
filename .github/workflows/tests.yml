@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   playwright:
-    name: Playwright (Chromium, build from this commit)
+    name: Lint, type check, Playwright (build from this commit)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,19 +23,36 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      # Runs against index.html from this commit (local static server).
+      # Server-side route tests: no browser, no real database or AI.
+      - name: Run API tests
+        id: api
+        run: npx playwright test --project=api
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/api
+
+      # UI tests against index.html from this commit (local static server).
       # The API is mocked in tests/mocks/FakeBackend.ts, so no real data or AI quota is used.
-      - name: Run tests
-        run: npm test
+      # Runs even if the API tests failed, so one CI run shows both results.
+      - name: Run UI tests (Chromium)
+        if: ${{ !cancelled() && (steps.api.outcome == 'success' || steps.api.outcome == 'failure') }}
+        run: npx playwright test --project=chromium
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/chromium
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}

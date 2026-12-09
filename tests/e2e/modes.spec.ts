@@ -12,6 +12,7 @@ test.describe('Modes', () => {
     await expect(app.header.addPlantButton).toBeDisabled();
     await expect(app.header.addPlantButton).toHaveClass(/is-disabled/);
     // force: a real mouse click on the disabled button; without it Playwright waits for the button to become enabled.
+    // eslint-disable-next-line playwright/no-force-option -- the test checks that clicking a disabled button does nothing
     await app.header.addPlantButton.click({ force: true });
     await expect(app.form.root).toBeHidden();
 

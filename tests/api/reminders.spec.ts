@@ -165,7 +165,7 @@ test.describe('Linking through the bot', () => {
 
     const before = s.sent.length;
     await call(s.webhook, startMsg(-100, '/start', { chat: { type: 'group' } }));
-    expect(s.sent.length).toBe(before);
+    expect(s.sent).toHaveLength(before);
   });
 });
 
@@ -215,7 +215,7 @@ test.describe('Daily run', () => {
     await call(s.cron, cronReq);
     await s.redis.del(`household:${LIST}:plants`);
     await call(s.cron, cronReq);
-    expect(s.sent.length).toBe(before);
+    expect(s.sent).toHaveLength(before);
   });
 
   test('R15: running twice on one day sends one message per Link (AC-PN-09)', async () => {

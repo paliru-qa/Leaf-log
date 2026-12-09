@@ -7,7 +7,7 @@ const PHOTO = [{ id: 'a', url: 'data:image/png;base64,iVBORw0KGgo=', date: '2026
 
 function run(headers: Record<string, string>, stored: unknown) {
   const out: { status: number; ended: boolean; headers: Record<string, string> } = { status: 200, ended: false, headers: {} };
-  const res: any = {
+  const res = {
     setHeader(k: string, v: string) { out.headers[k] = v; },
     status(code: number) { out.status = code; return this; },
     end() { out.ended = true; return this; },

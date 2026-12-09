@@ -4,6 +4,7 @@
  * like the real client does, so objects come back as copies. Time is controlled by the test.
  */
 export class FakeRedis {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- like the real Upstash client, stored values are arbitrary JSON and specs read their fields
   private data = new Map<string, any>();
   private expires = new Map<string, number>();
   now = 0; // ms

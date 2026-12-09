@@ -23,7 +23,7 @@ export class FakeBackend {
   private aiReplies: { diagnose?: AiReply; generate?: AiReply } = {};
   photoDeletes: string[] = [];
   /** Requests to /api/reminders (Telegram reminder), in the order received. */
-  reminderRequests: { method: string; query: string; body: any }[] = [];
+  reminderRequests: { method: string; query: string; body: unknown }[] = [];
   /** What the mocked /api/reminders answers. Tests change these values. */
   reminder = {
     requestStatus: 200,
