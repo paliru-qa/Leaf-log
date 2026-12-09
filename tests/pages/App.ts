@@ -63,6 +63,15 @@ export class App {
     await expect(this.form.root).toBeVisible();
   }
 
+  /**
+   * Opens the plant's Edit form and presses Delete. The answer to the confirm dialog
+   * (OK or Cancel) is set in the test with captureDialogs(page, accept), which also records the message.
+   */
+  async deletePlant(name: string) {
+    await this.openEditForm(name);
+    await this.form.deleteButton.click();
+  }
+
   async fillPlantForm(fields: PlantFormFields) {
     if (fields.name !== undefined) await this.form.nameInput.fill(fields.name);
     if (fields.latin !== undefined) await this.form.latinInput.fill(fields.latin);
