@@ -129,6 +129,8 @@ npx playwright install chromium
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript type check (`tsc --noEmit`) |
 
+Step-by-step guide with more options (one test by ID, UI mode, debugging, traces, common problems): [`docs/Running_Tests.md`](docs/Running_Tests.md).
+
 `npm run test:live` checks only the code that is already deployed. Tests for a change that is not deployed yet will fail there; use `npm test` for it. To check another deployment, for example a Vercel preview: `BASE_URL=https://<preview-url> npx playwright test --project=chromium`.
 
 The tests need no environment variables. The API needs them only when it runs for real (Vercel); see [`.env.example`](.env.example).
@@ -218,7 +220,8 @@ Fixes are made in small steps with tests, starting with the low-risk ones; chang
 │   ├── Security_Findings.md
 │   ├── Accessibility_Audit.md
 │   ├── Accessibility_Bug_Reports.md
-│   └── Telegram_Setup.md                    # one-time setup of the reminder bot
+│   ├── Telegram_Setup.md                    # one-time setup of the reminder bot
+│   └── Running_Tests.md                     # how to run the tests manually
 ├── .github/workflows/tests.yml              # CI: lint, type check, Playwright on every PR and push to main
 ├── tests/                                   # Playwright suite (see Project structure above)
 ├── assets/screenshots/                      # evidence for bug reports
