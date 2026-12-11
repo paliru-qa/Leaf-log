@@ -1,10 +1,53 @@
 /**
  * Application UI strings used in assertions, in both UI languages.
+ * English is the default UI language; Ukrainian is the second one.
  * Keys and values follow the app's own I18N table in index.html; templates keep the app's
  * `{name}` placeholders and are filled with `format()`. Plant names and other test data are not here.
  * Server and Telegram bot texts stay as constants in the API tests.
  */
 export const ui = {
+  en: {
+    statusWaterOk: 'Watered',
+    statusWaterToday: 'Water',
+    statusFertOk: 'Fertilized',
+    statusFertDue: 'Needs fertilizer',
+    statusFertOff: "Don't fertilize",
+    waterAction: 'Watered',
+    fertAction: 'Fertilized',
+    editAction: 'Edit',
+    modeBulk: 'Select multiple',
+    langAria: 'Change language',
+    formTitleAdd: 'Add plant',
+    formTitleEdit: 'Edit plant',
+    cardFertOff: 'No fertilizer needed',
+    detailFertOffNow: 'Not needed right now',
+    filterEmptyText: 'No plants with this status.',
+    askAi: '✨ Ask AI',
+    bulkSelectedCount: '{n} selected',
+    bulkWillApply: ' · will apply: ',
+    bulkNothingSelected: 'nothing selected',
+    bulkWater: 'watering',
+    bulkWaterAndFert: 'watering and fertilizing',
+    undoUpdated: 'Updated {what} for {count} {noun}.',
+    plantsFew: 'plants',
+    plantsMany: 'plants',
+    reminderOff: 'Telegram reminders',
+    reminderOn: 'Reminders on',
+    reminderOnTitle: 'Reminders are on',
+    reminderIntro: 'A Telegram bot will send one short message in the morning when plants in this list need water or fertilizer.',
+    reminderPoint2: 'The message has only the number of plants, no names.',
+    reminderContinue: 'Continue',
+    reminderCancel: 'Cancel',
+    reminderOpenTelegram: 'Open Telegram',
+    reminderDoneText: 'Reminders are on for this list.',
+    reminderTurnOff: 'Turn off reminders',
+    reminderOffDone: 'Reminders are off.',
+    reminderExpired: 'The link has expired.',
+    reminderTryAgain: 'Try again',
+    reminderErrGeneric: 'Something went wrong. Try again later.',
+    nameLangHint: 'This change applies to the English version only',
+    noInstructions: 'No instructions yet — add them while editing.',
+  },
   uk: {
     statusWaterOk: 'Полито',
     statusWaterToday: 'Полити',
@@ -12,6 +55,8 @@ export const ui = {
     statusFertDue: 'Удобрити',
     statusFertOff: 'Не удобрювати',
     waterAction: 'Полито',
+    fertAction: 'Удобрено',
+    editAction: 'Редагувати',
     modeBulk: 'Відмітити кілька',
     langAria: 'Змінити мову',
     formTitleAdd: 'Додати рослину',
@@ -43,28 +88,11 @@ export const ui = {
     reminderTryAgain: 'Спробувати ще раз',
     reminderErrGeneric: 'Не вдалося. Спробуйте ще раз пізніше.',
     nameLangHint: 'Зміна застосується лише до української версії',
-  },
-  en: {
-    statusWaterOk: 'Watered',
-    statusWaterToday: 'Water',
-    statusFertOk: 'Fertilized',
-    statusFertDue: 'Needs fertilizer',
-    statusFertOff: "Don't fertilize",
-    waterAction: 'Watered',
-    fertAction: 'Fertilized',
-    editAction: 'Edit',
-    modeBulk: 'Select multiple',
-    langAria: 'Change language',
-    bulkSelectedCount: '{n} selected',
-    bulkWillApply: ' · will apply: ',
-    bulkNothingSelected: 'nothing selected',
-    reminderOff: 'Telegram reminders',
-    nameLangHint: 'This change applies to the English version only',
-    noInstructions: 'No instructions yet — add them while editing.',
+    noInstructions: 'Інструкцій ще немає — додай їх при редагуванні.',
   },
 } as const;
 
-/** Fills `{name}` placeholders the way the app does, e.g. format(ui.uk.bulkSelectedCount, { n: 1 }). */
+/** Fills `{name}` placeholders the way the app does, e.g. format(ui.en.bulkSelectedCount, { n: 1 }). */
 export function format(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
 }

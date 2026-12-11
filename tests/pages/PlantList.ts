@@ -29,11 +29,11 @@ export class PlantList {
     this.dragHandles = page.locator('.card-drag-handle');
     this.emptyState = page.getByTestId('empty-state');
     this.filterEmptyState = page.getByTestId('filter-empty-state');
-    this.filterResetButton = page.getByRole('button', { name: uiName('Скинути фільтр', 'Reset filter') });
+    this.filterResetButton = page.getByRole('button', { name: uiName('Reset filter', 'Скинути фільтр') });
     this.activeChips = page.locator('#legend .legend-chip.active');
   }
 
-  /** The card whose name is exactly `name` ("Рослина 1" never matches "Рослина 10"). */
+  /** The card whose name is exactly `name` ("Plant 1" never matches "Plant 10"). */
   card(name: string): Locator {
     return this.cards.filter({ has: this.page.getByTestId('plant-card-name').getByText(name, { exact: true }) });
   }
@@ -53,10 +53,10 @@ export class PlantList {
     return this.card(name).getByRole('button');
   }
   quickWaterButton(name: string): Locator {
-    return this.card(name).getByRole('button', { name: uiName('Полито', 'Watered') });
+    return this.card(name).getByRole('button', { name: uiName('Watered', 'Полито') });
   }
   quickFertButton(name: string): Locator {
-    return this.card(name).getByRole('button', { name: uiName('Удобрено', 'Fertilized') });
+    return this.card(name).getByRole('button', { name: uiName('Fertilized', 'Удобрено') });
   }
   /** The plant photo on the card (alt = the displayed name; the placeholder has an empty alt). */
   cardPhoto(name: string): Locator {

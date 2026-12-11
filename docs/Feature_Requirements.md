@@ -14,7 +14,7 @@ Each feature has its own goal, numbered requirements and acceptance criteria. Re
 | Feature | What it covers | ID prefixes | Status |
 |---|---|---|---|
 | [1. Header Layout Update](#feature-1-header-layout-update) | three-row header, stable button widths across modes | `HF-*` | Implemented |
-| [2. Language Switcher (UA / EN)](#feature-2-language-switcher-ua--en) | UI language, saved choice, what is not translated | `LF-*` | Implemented |
+| [2. Language Switcher (EN / UA)](#feature-2-language-switcher-en--ua) | UI language, default language, saved choice, what is not translated | `LF-*` | Implemented |
 | [3. Footer](#feature-3-footer) | shared-list actions in the footer | `FF-*` | Implemented |
 | [4. Status Filters](#feature-4-status-filters) | filter the list by one status with the legend chips | `FL-*` | Implemented |
 | [5. Fertilizing Calendar](#feature-5-fertilizing-calendar) | monthly view of past and forecast fertilizing dates | `FC-*` | Implemented |
@@ -87,16 +87,16 @@ Improve header stability and layout consistency across modes and screen sizes.
 
 ---
 
-## Feature 2. Language Switcher (UA / EN)
+## Feature 2. Language Switcher (EN / UA)
 
 ### Goal
-Allow users to switch the site UI between Ukrainian and English.
+Allow users to switch the site UI between English (the default) and Ukrainian.
 
 ### Requirements
 
 **LF-001.** The application shall provide a compact language switcher in the right corner of header row 1.
 
-**LF-002.** The language switcher shall be displayed as a compact toggle button labeled with the currently selected language code (`UA` or `EN`). Each click switches to the other language.
+**LF-002.** The language switcher shall be displayed as a compact toggle button labeled with the currently selected language code (`EN` or `UA`). Each click switches to the other language.
 
 **LF-003.** Changing the selected language shall update visible UI text across the application, including:
 - header controls,
@@ -124,15 +124,23 @@ Allow users to switch the site UI between Ukrainian and English.
 
 **LF-008.** Using the language switcher shall not cause header controls to shift or resize unexpectedly.
 
-**LF-009.** The `lang` attribute of the page shall follow the selected language (`uk` / `en`).
+**LF-009.** The `lang` attribute of the page shall follow the selected language (`en` / `uk`).
 
-**LF-010.** Dates shown in the UI shall be formatted according to the selected language (e.g. «15 черв.» in Ukrainian, «Jun 15» in English).
+**LF-010.** Dates shown in the UI shall be formatted according to the selected language (e.g. «Jun 15» in English, «15 черв.» in Ukrainian).
+
+**LF-011.** English is the default UI language. When the user has not chosen a language yet (no saved choice, see LF-004), the application shall use the first supported language in the browser's language preferences (`navigator.languages`): Ukrainian (`uk`) or English (`en`). If neither is listed, the UI shall be in English. A saved choice always wins over the browser language.
+
+*Status (2026-12-11): implemented. Before this change Ukrainian was the default for everyone; users who never used the switcher and have a Ukrainian browser keep the Ukrainian UI.*
+
+**LF-012.** The language list shall show the options in the order `EN`, `UA`.
+
+**LF-013.** When the client does not send a supported language, the AI endpoints shall answer in English.
 
 ### Acceptance Criteria
 
 **AC-L-01.** A language switcher is visible in the right corner of header row 1.
 
-**AC-L-02.** The user can switch between Ukrainian and English.
+**AC-L-02.** The user can switch between English and Ukrainian.
 
 **AC-L-03.** When English is selected, visible UI labels are displayed in English.
 
@@ -143,6 +151,10 @@ Allow users to switch the site UI between Ukrainian and English.
 **AC-L-06.** User-entered plant data is not auto-translated when the UI language is changed.
 
 **AC-L-07.** The selected language remains active after page refresh.
+
+**AC-L-08.** On the first visit, a browser with Ukrainian as its preferred supported language opens the Ukrainian UI; a browser in English or in any other language (for example German) opens the English UI.
+
+**AC-L-09.** A saved language choice is used even when the browser language is different.
 
 **AC-L-08.** Opening or using the language switcher does not cause header layout instability.
 
@@ -164,8 +176,8 @@ Add a lightweight footer with product identity information, shared-list actions,
 - shared-list actions.
 
 **FF-003.** The footer tagline shall be:
-- Ukrainian: `Доглядай за рослинами без зайвого клопоту`
 - English: `Care for your plants with ease`
+- Ukrainian: `Доглядай за рослинами без зайвого клопоту`
 
 **FF-004.** Footer text shall follow the currently selected UI language.
 
@@ -453,14 +465,14 @@ Allow users to select all plants currently shown in the plant list for a bulk ca
 
 **AC-SA-06.** Selecting all plants alone does not change watering dates, fertilizing dates, or other plant data.
 
-**AC-SA-07.** The button label is localized in Ukrainian and English.
+**AC-SA-07.** The button label is localized in English and Ukrainian.
 
 ---
 
 ## Feature 8. English Version of Plant Name and Care Instructions
 
 ### Goal
-Plant data is typed by the user in one language (usually Ukrainian), so in the English UI the names and care instructions stay in Ukrainian (LF-007). The goal is to let the user store an optional English version of the plant name and of the care instructions, and to show it automatically when the interface language is English.
+Plant data is typed by the user in one language. Lists created in the Ukrainian UI hold Ukrainian names and care instructions, which would stay in Ukrainian in the English UI (LF-007). The original (`name` / `instructions`) is whatever the user typed first, in either language. The goal is to let the user store an optional English version of the plant name and of the care instructions, and to show it automatically when the interface language is English.
 
 Nothing is translated automatically at display time: the English text is entered by the user (manually or with the AI generation button) and stored together with the plant.
 
@@ -507,7 +519,7 @@ Nothing is translated automatically at display time: the English text is entered
 
 #### Add / Edit form
 
-**LC-020.** The Add/Edit form works with the version of the text that matches the UI language at the moment the form is opened. In the Ukrainian UI the Plant name and Care instructions fields represent `name` / `instructions`. In the English UI they represent `nameEn` / `instructionsEn`.
+**LC-020.** The Add/Edit form works with the version of the text that matches the UI language at the moment the form is opened. In the English UI the Plant name and Care instructions fields represent `nameEn` / `instructionsEn`. In the Ukrainian UI they represent `name` / `instructions`.
 
 **LC-021.** The language of the form is fixed when it opens. Switching the UI language while the form is open shall not change the form fields or what they will be saved to.
 
@@ -528,8 +540,8 @@ Nothing is translated automatically at display time: the English text is entered
 #### Hint when the name is changed in one language
 
 **LC-030.** In the Edit form, when the user changes the name so that the field value differs from the value it had when the form was opened, a hint shall appear directly under the Plant name field:
-- Ukrainian form: «Зміна застосується лише до української версії»;
-- English form: «This change applies to the English version only».
+- English form: «This change applies to the English version only»;
+- Ukrainian form: «Зміна застосується лише до української версії» ("The change applies to the Ukrainian version only").
 
 **LC-031.** The hint shall disappear if the user returns the name to its initial value. It is not shown in the Add form. It is informational and does not block saving. No hint is shown for the care instructions.
 
@@ -631,7 +643,7 @@ Telegram is used instead of browser push notifications because it works the same
 
 **PN-006.** The browser that requested the code shall learn that the Link was created (the application checks the code status while the explanation is open and after the user returns to the page). It then stores a turn-off token (PN-403) and shows the control as "on". Another browser or device that opens the same list shows "off" until reminders are turned on there; this does not affect the existing Link.
 
-**PN-007.** Turning reminders off from the application shall delete the Link on the server and confirm it to the user. The bot sends one last short message: *"Reminders are off."* / *"Нагадування вимкнено."* No more Reminders are sent to that chat for that list.
+**PN-007.** Turning reminders off from the application shall delete the Link on the server and confirm it to the user. The bot sends one last short message: *"Reminders are off."* (Ukrainian: *"Нагадування вимкнено."*) No more Reminders are sent to that chat for that list.
 
 **PN-008.** The bot understands only these commands in a private chat:
 
@@ -639,13 +651,13 @@ Telegram is used instead of browser push notifications because it works the same
 |---|---|
 | `/start <code>` | creates the Link (PN-005) |
 | `/start` without a code, `/help`, any other text | replies with a short help in both languages: what the bot does and how to turn it on (open LeafLOG, tap the bell in the footer) |
-| `/stop` | deletes all Links of this chat and replies *"Reminders are off."* / *"Нагадування вимкнено."* in the language of the removed Link |
+| `/stop` | deletes all Links of this chat and replies *"Reminders are off."* (Ukrainian: *"Нагадування вимкнено."*) in the language of the removed Link |
 
 **PN-009.** If Telegram reports that the bot was blocked by the user or that the chat no longer exists, the server shall delete the Links of that chat.
 
 **PN-010.** A chat may be linked to several lists (up to the limit in PN-408). Linking the same chat and list again shall not create a duplicate Link.
 
-**PN-011.** All texts of the control, the explanation and the confirmations in the application shall exist in Ukrainian and English. The control reflects the list that is currently open. Reminders enabled for one list do not turn on reminders for another list.
+**PN-011.** All texts of the control, the explanation and the confirmations in the application shall exist in English and Ukrainian. The control reflects the list that is currently open. Reminders enabled for one list do not turn on reminders for another list.
 
 **PN-012.** The application shall never ask the user to turn on reminders on its own after the user declined or turned them off. All other features of the application work as before whether reminders are on or off.
 

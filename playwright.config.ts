@@ -14,6 +14,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'html',
   use: {
     baseURL,
+    // English browser: with no saved choice the app opens in English (LF-011).
+    // Tests for the Ukrainian UI pick the language explicitly.
+    locale: 'en-US',
     trace: 'retain-on-failure',
   },
   // A static server for index.html when running locally. The API is mocked in tests (tests/mocks/FakeBackend.ts).

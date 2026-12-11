@@ -12,11 +12,11 @@ export class ReminderDialog {
   constructor(page: Page) {
     this.root = page.getByRole('dialog');
     this.overlay = page.locator('#reminderOverlay');
-    this.closeButton = this.root.getByRole('button', { name: uiName('Закрити', 'Close') });
+    this.closeButton = this.root.getByRole('button', { name: uiName('Close', 'Закрити') });
     this.links = this.root.getByRole('link');
   }
 
-  /** Dialog button by its visible name, e.g. "Продовжити" / "Continue". */
+  /** Dialog button by its visible name, e.g. "Continue" / "Продовжити". */
   button(name: string): Locator {
     return this.root.getByRole('button', { name });
   }

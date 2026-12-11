@@ -52,7 +52,7 @@ A plant card is a `div` with a click handler. It has no `tabindex` and no role, 
 The plant detail, the add/edit form and the fertilizing calendar are plain overlays, not dialogs. The Telegram reminder dialog works correctly and can be used as the reference.
 
 ### Steps to Reproduce
-1. Open the plant detail (or click **"Додати рослину"**, or **"Календар підживлення"**).
+1. Open the plant detail (or click **"Add plant"** ("Додати рослину"), or **"Fertilizing Calendar"** ("Календар підживлення")).
 2. Check where the focus is, press Tab, then press Escape.
 
 ### Actual Result
@@ -74,7 +74,7 @@ The plant detail, the add/edit form and the fertilizing calendar are plain overl
 In reorder mode the only way to change the order is to drag a card by its handle (`☰`, a `div`).
 
 ### Steps to Reproduce
-1. Click **"Змінити порядок"**.
+1. Click **"Reorder"** ("Змінити порядок").
 2. Try to move a plant using only the keyboard.
 
 ### Actual Result
@@ -95,7 +95,7 @@ Images in the plant gallery and in the photo comparison have no `alt` attribute.
 ### Steps to Reproduce
 1. Open a plant that has two or more photos.
 2. Inspect the gallery thumbnails (`.gthumb > img`) and the active photo.
-3. Click **"Порівняти фото до/після"** and inspect the images in `.compare-col`.
+3. Click **"Compare before/after photos"** ("Порівняти фото до/після") and inspect the images in `.compare-col`.
 
 ### Actual Result
 - 2 images in the detail and 4 in the comparison have no `alt` (axe rule `image-alt`, critical)
@@ -109,7 +109,7 @@ Images in the plant gallery and in the photo comparison have no `alt` attribute.
 
 **Status:** Fixed 2026-12-08 (generic name). **WCAG:** 3.3.2, 4.1.2.
 
-**Fix:** `#datePopoverInput` gets a localized accessible name through `data-i18n-aria="datePopoverAria"`: "Дата" in the Ukrainian UI, "Date" in the English UI. Verified with `toHaveAccessibleName('Дата')` and `toHaveAccessibleName('Date')`; the `DatePopover` page object finds the input by this name, so watering and fertilizing tests keep checking it.
+**Fix:** `#datePopoverInput` gets a localized accessible name through `data-i18n-aria="datePopoverAria"`: "Date" in the English UI, "Дата" in the Ukrainian UI. Verified with `toHaveAccessibleName('Date')` and `toHaveAccessibleName('Дата')`; the `DatePopover` page object finds the input by this name, so watering and fertilizing tests keep checking it.
 
 **Not done:** the name is generic. It does not follow the recommendation of a per-action name ("Date of watering" / "Date of fertilizing"), because one input serves watering, fertilizing and bulk actions and a per-action name needs a change in `openDatePopover` (application logic). This, the popover role and moving the focus remain a separate proposal.
 
@@ -117,8 +117,8 @@ Images in the plant gallery and in the photo comparison have no `alt` attribute.
 In caretaker mode the "Watered" / "Fertilized" popover contains a date input without a label.
 
 ### Steps to Reproduce
-1. Click **"Режим доглядача"**.
-2. Click **"Полито"** on a card.
+1. Click **"Caretaker mode"** ("Режим доглядача").
+2. Click **"Watered"** ("Полито") on a card.
 3. Inspect `#datePopoverInput`.
 
 ### Actual Result
@@ -138,7 +138,7 @@ In caretaker mode the "Watered" / "Fertilized" popover contains a date input wit
 Toggle buttons change the screen but do not tell assistive technology whether they are on.
 
 ### Steps to Reproduce
-1. Inspect the buttons **"Режим доглядача"**, **"Відмітити кілька"**, **"Змінити порядок"** and the five legend chips.
+1. Inspect the buttons **"Caretaker mode"** ("Режим доглядача"), **"Select multiple"** ("Відмітити кілька"), **"Reorder"** ("Змінити порядок") and the five legend chips.
 2. Switch each one on and off.
 
 ### Actual Result
@@ -175,11 +175,11 @@ Grey secondary text and the four status chips do not meet the minimum contrast. 
 **Status:** Fixed (2026-12-09). **WCAG:** 2.5.3.
 
 ### Summary
-The header button shows "Нова рослина" but its accessible name is "Додати рослину". The same applies to the button in the empty state.
+The header button shows "New plant" ("Нова рослина") but its accessible name is "Add plant" ("Додати рослину"). The same applies to the button in the empty state.
 
 ### Steps to Reproduce
 1. Inspect `#addPlantBtn` (desktop width): visible text and `aria-label`.
-2. Use voice control: say "click Нова рослина" (or "click New plant" in English).
+2. Use voice control: say "click New plant" (or "click Нова рослина" in the Ukrainian UI).
 
 ### Actual Result
 - The visible text is not part of the accessible name; the voice command does not find the button (axe rule `label-content-name-mismatch`)
@@ -188,7 +188,7 @@ The header button shows "Нова рослина" but its accessible name is "Д
 - The accessible name contains the visible text (remove the `aria-label` where the text is visible; keep it only on the icon-only mobile button)
 
 ### Fix (2026-12-09)
-The localized `aria-label` (`addPlantAria`) of `#addPlantBtn` and `#addFirstPlantBtn` was changed to the visible text: "Нова рослина" / "New plant". The label is kept, so the icon-only mobile variant has the same name. Approved by the product owner on 2026-12-09.
+The localized `aria-label` (`addPlantAria`) of `#addPlantBtn` and `#addFirstPlantBtn` was changed to the visible text: "New plant" / "Нова рослина". The label is kept, so the icon-only mobile variant has the same name. Approved by the product owner on 2026-12-09.
 
 ---
 
@@ -205,7 +205,7 @@ The main screen has no headings. In the plant detail the heading goes from `h2` 
 
 ### Actual Result
 - No `h1` on the page (the logo is an image inside a button)
-- `h2` (plant name) is followed by `h4` ("Полив")
+- `h2` (plant name) is followed by `h4` ("Watering" / "Полив")
 
 ### Expected Result
 - One `h1` for the page, dialog titles as `h2`, sections as `h3`, no skipped levels
@@ -221,7 +221,7 @@ The page has no live regions. The undo toast and the status line in the reminder
 
 ### Steps to Reproduce
 1. Select several plants in bulk mode and apply an action: the undo toast appears.
-2. Open the Telegram reminder dialog, click **"Продовжити"**: the status changes while waiting.
+2. Open the Telegram reminder dialog, click **"Continue"** ("Продовжити"): the status changes while waiting.
 3. Check for `role="status"`, `role="alert"` or `aria-live` in the DOM.
 
 ### Actual Result

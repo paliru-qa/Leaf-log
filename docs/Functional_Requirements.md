@@ -55,7 +55,7 @@ The application allows users to:
 - single-plant and bulk care actions, undo of the last bulk action;
 - reorder mode and Caretaker mode;
 - AI care suggestions and AI plant problem Q&A;
-- UI language switcher (UA / EN) and an optional English version of the plant name and care instructions;
+- UI language switcher (EN / UA) and an optional English version of the plant name and care instructions;
 - status filters, fertilizing calendar, header and footer;
 - daily watering reminder in a Telegram bot.
 
@@ -163,11 +163,11 @@ The Add and Edit forms contain all fields of the plant record (FR-024). Dates us
 
 **FR-181.** A plant may have an English version of the name (`nameEn`) and of the care instructions (`instructionsEn`). In the English UI the system shall show the English version when it is not empty and the original otherwise, for each field independently. In the Ukrainian UI the original is always shown. The rule applies to plant cards, the detail view, the before/after comparison, the fertilizing calendar and the Ask AI request (Feature 8, LC-010 … LC-016).
 
-**FR-182.** The Add/Edit form edits the version of the name and care instructions that matches the UI language at the moment the form is opened (original in the Ukrainian UI, English version in the English UI). The form language is fixed while the form is open (LC-020 … LC-026).
+**FR-182.** The Add/Edit form edits the version of the name and care instructions that matches the UI language at the moment the form is opened (English version in the English UI, original in the Ukrainian UI). The form language is fixed while the form is open (LC-020 … LC-026).
 
 **FR-183.** Saving a plant shall not remove or change `nameEn` / `instructionsEn` unless they are edited in the English form. In the English form the value is stored only when it is not empty and differs from the original; otherwise the English version is removed (LC-022 … LC-028).
 
-**FR-184.** In the Edit form, when the name is changed, a hint shall be shown under the name field saying that the change applies only to the version of the language of the form (UA: «Зміна застосується лише до української версії», EN: «This change applies to the English version only»). The hint does not block saving (LC-030 … LC-032).
+**FR-184.** In the Edit form, when the name is changed, a hint shall be shown under the name field saying that the change applies only to the version of the language of the form (EN: «This change applies to the English version only», UA: «Зміна застосується лише до української версії»). The hint does not block saving (LC-030 … LC-032).
 
 **FR-046.** The system shall request confirmation before deleting a plant.
 
@@ -221,7 +221,7 @@ Each photo is stamped with the date it was added; photos load in the background 
 
 **FR-086.** The system shall support the following fertilizing statuses:
 - Fertilized
-- Fertilize (UA: «Удобрити»; English UI label: «Needs fertilizer»)
+- Needs fertilizer (UA: «Удобрити»)
 - Do not fertilize
 
 **FR-087.** If fewer days have passed since the last fertilizing than the configured fertilizing interval, the status shall be Fertilized.
@@ -323,7 +323,7 @@ Statuses are recalculated after every saved care action. The fertilizing calenda
 
 **NFR-001.** The application shall work in modern desktop and mobile browsers.
 
-**NFR-002.** The application UI shall be available in Ukrainian (default) and English. The selected language is stored in the browser and applied to the `lang` attribute of the page.
+**NFR-002.** The application UI shall be available in English (default) and Ukrainian. Without a saved choice the language comes from the browser (Ukrainian browsers get the Ukrainian UI, all others English, LF-011). The selected language is stored in the browser and applied to the `lang` attribute of the page.
 
 **NFR-003.** List data shall persist across page refreshes for the same shared list ID.
 
@@ -390,3 +390,4 @@ Limitations of the Telegram reminder (time zones, delivery, "on" state per brows
 | 2026-10-29 | 2.0 | Detailed requirements checked against the implemented behavior; new IDs FR-169 … FR-180 |
 | 2026-11-09 | 2.1 | English version of plant name and care instructions added (FR-181 … FR-184, KL-014 … KL-017) |
 | 2026-12-09 | 3.0 | Rewritten as a general overview. Key requirements keep their IDs and meaning; detailed per-feature requirements moved to [Feature Requirements](Feature_Requirements.md). English plant content (Feature 8) and the Telegram reminder (Feature 9) are implemented and in scope. The detailed version 2.1 is in the git history as `docs/Functional_Requirements_v2_0.md` |
+| 2026-12-11 | 3.1 | English-first: English is the default UI language, Ukrainian browsers keep the Ukrainian UI (NFR-002, LF-011 … LF-013) |

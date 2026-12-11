@@ -16,8 +16,8 @@ export class Footer {
   constructor(page: Page) {
     this.root = page.getByRole('contentinfo');
     this.tagline = this.root.locator('.footer-tagline');
-    this.shareLinkButton = this.root.getByRole('button', { name: uiName('Скопіювати посилання', 'Copy share link') });
-    this.newListButton = this.root.getByRole('button', { name: uiName('Створити свій список', 'Create your own list') });
+    this.shareLinkButton = this.root.getByRole('button', { name: uiName('Copy share link', 'Скопіювати посилання') });
+    this.newListButton = this.root.getByRole('button', { name: uiName('Create your own list', 'Створити свій список') });
     this.reminderButton = page.locator('#reminderBtn');
     this.reminderIcon = page.locator('#reminderIcon');
   }

@@ -10,7 +10,7 @@ export class FertilizingCalendar {
   readonly selectedPlantNames: Locator;
 
   constructor(page: Page) {
-    this.trigger = page.getByRole('button', { name: uiName('Календар підживлення', 'Fertilizing Calendar') });
+    this.trigger = page.getByRole('button', { name: uiName('Fertilizing Calendar', 'Календар підживлення') });
     this.todayCell = page.locator('#fertCalGrid .fertcal-today');
     this.selectedPlantNames = page.locator('#fertCalSelectedList .fertcal-plant-name');
   }

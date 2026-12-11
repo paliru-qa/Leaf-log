@@ -1,28 +1,28 @@
 ## BR-001 Rename unclear fertilizing checkbox label in Add and Edit Plant forms
 
-**Status:** Fixed (verified 2026-10-29): the label is now «Увімкнути підживлення» / «Fertilizing enabled».
+**Status:** Fixed (verified 2026-10-29): the label is now «Fertilizing enabled» / «Увімкнути підживлення».
 
 ### Summary
 Fertilizing checkbox label uses unclear wording in Add Plant and Edit Plant forms and should be renamed for better clarity and future English localization
 
 ### Steps to Reproduce
 1. Open the site https://leaf-log-six.vercel.app/?id=rycu0sei
-2. Click **"Додати рослину"**
+2. Click **"Add plant"** ("Додати рослину")
 3. Observe the fertilizing checkbox label in the Add Plant form
 4. Close the form
 5. Open any existing plant card
-6. Click **"Редагувати"**
+6. Click **"Edit"** ("Редагувати")
 7. Observe the same fertilizing checkbox label in the Edit Plant form
 
 ### Actual Result
-- The checkbox label is displayed as **"Потрібне добриво зараз"**
+- The checkbox label is displayed as **"Fertilizer needed now"** ("Потрібне добриво зараз")
 - The wording is ambiguous and may suggest an immediate one-time fertilizing action instead of a setting that enables fertilizing tracking
 - The same unclear wording is used in both Add Plant and Edit Plant forms
 
 ### Expected Result
 - The checkbox label should be renamed in both Add Plant and Edit Plant forms
-  - Ukrainian label should be: **"Увімкнути підживлення"**
   - English label should be: **"Fertilizing enabled"**
+  - Ukrainian label should be: **"Увімкнути підживлення"**
 
 ### Attachment
 ![BR-001 screenshot](../assets/screenshots/br-001-checkbox-label.png)
@@ -36,7 +36,7 @@ When Caretaker mode is enabled, the user cannot use bulk-select / bulk-edit styl
 
 ### Steps to Reproduce
 1. Open the site.
-2. Enable **"Режим доглядача"**.
+2. Enable **"Caretaker mode"** ("Режим доглядача").
 3. Try to update multiple plants at once.
 4. Check whether bulk-select mode can be entered or whether a multi-plant watering action is available.
 
@@ -81,7 +81,7 @@ The language switcher changes the interface language, but AI care suggestions an
 **Status:** Open (re-checked 2026-11-20).
 
 ### Summary
-The "Нова рослина" button icon file is much larger than its displayed size and adds unnecessary weight to every page load.
+The "New plant" ("Нова рослина") button icon file is much larger than its displayed size and adds unnecessary weight to every page load.
 
 ### Steps to Reproduce
 1. Open the site https://leaf-log-six.vercel.app/?id=rycu0sei with DevTools → Network open (filter "Img", cache disabled).

@@ -12,7 +12,7 @@ const IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
 test.describe('API validation: helpers', () => {
   test('V1: list id - allowed characters and length (old 8-char ids still work)', () => {
     for (const ok of ['rycu0sei', 'list-a', 'a1b2c3d4e5f6a7b8', 'A_b-9xyz']) expect(isValidId(ok), ok).toBe(true);
-    for (const bad of ['', 'abc', 'a b c d e f', 'id/../x', 'id:with:colon', 'ід-кирилиця', 'x'.repeat(LIMITS.idMax + 1), 123, null, undefined, ['abcdefgh']]) {
+    for (const bad of ['', 'abc', 'a b c d e f', 'id/../x', 'id:with:colon', 'ід-кирилиця' /* Cyrillic letters */, 'x'.repeat(LIMITS.idMax + 1), 123, null, undefined, ['abcdefgh']]) {
       expect(isValidId(bad), String(bad)).toBe(false);
     }
   });

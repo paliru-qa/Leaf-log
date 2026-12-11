@@ -15,10 +15,10 @@ export class BulkBar {
   constructor(page: Page) {
     this.root = page.getByTestId('bulk-bar');
     this.count = page.locator('#bulkCount');
-    this.waterToggle = this.root.getByRole('button', { name: uiName('Полито', 'Watered') });
-    this.fertToggle = this.root.getByRole('button', { name: uiName('Удобрено', 'Fertilized') });
-    this.applyButton = this.root.getByRole('button', { name: uiName('Застосувати', 'Apply') });
+    this.waterToggle = this.root.getByRole('button', { name: uiName('Watered', 'Полито') });
+    this.fertToggle = this.root.getByRole('button', { name: uiName('Fertilized', 'Удобрено') });
+    this.applyButton = this.root.getByRole('button', { name: uiName('Apply', 'Застосувати') });
     this.undoToast = page.getByTestId('undo-toast');
-    this.undoButton = this.undoToast.getByRole('button', { name: uiName('Скасувати дію', 'Undo') });
+    this.undoButton = this.undoToast.getByRole('button', { name: uiName('Undo', 'Скасувати дію') });
   }
 }

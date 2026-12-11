@@ -231,11 +231,11 @@ test.describe('Daily run', () => {
   test('R16: the message follows the language at link time and has no plant names (AC-PN-10, AC-PN-15)', async () => {
     const s = setup();
     await link(s, 111, 'uk');
-    await s.redis.set(`household:${LIST}:plants`, [thirstyPlant({ name: 'Секретна Монстера' })]);
+    await s.redis.set(`household:${LIST}:plants`, [thirstyPlant({ name: 'Secret Monstera' })]);
     await call(s.cron, cronReq);
     const m = s.sent.at(-1)!;
-    expect(m.text).toBe('1 ваша рослинка хоче пити');
-    expect(JSON.stringify(m)).not.toContain('Монстера');
+    expect(m.text).toBe('1 ваша рослинка хоче пити'); // "1 of your plants is thirsty"
+    expect(JSON.stringify(m)).not.toContain('Monstera');
     expect(m.button!.text).toBe('Відкрити LeafLOG');
   });
 

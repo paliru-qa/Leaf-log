@@ -9,7 +9,7 @@ export class DatePopover {
 
   constructor(page: Page) {
     this.root = page.getByTestId('date-popover');
-    this.input = this.root.getByRole('textbox', { name: uiName('Дата', 'Date') });
+    this.input = this.root.getByRole('textbox', { name: uiName('Date', 'Дата') });
     this.confirmButton = this.root.getByRole('button', { name: 'OK', exact: true });
   }
 

@@ -115,7 +115,7 @@ In reorder mode each card gets a drag handle (`☰`, a `div`). The only way to c
 **Actual:** the date input has no label or `aria-label`. The popover has no role or name, and the focus is not moved to it.  
 **Recommendation:** add a label ("Date of watering" / "Date of fertilizing", depending on the action), give the popover `role="dialog"` and move the focus to the input.
 
-**Status (2026-12-08):** the input now has a localized accessible name, "Дата" / "Date" (`data-i18n-aria="datePopoverAria"`), verified with `toHaveAccessibleName` in both UI languages. The name is generic, not per action as recommended above; per-action names, the dialog role and focus handling remain open as a separate proposal.
+**Status (2026-12-08):** the input now has a localized accessible name, "Date" / "Дата" (`data-i18n-aria="datePopoverAria"`), verified with `toHaveAccessibleName` in both UI languages. The name is generic, not per action as recommended above; per-action names, the dialog role and focus handling remain open as a separate proposal.
 
 ---
 
@@ -160,7 +160,7 @@ The header button shows "New plant" ("Нова рослина") but its `aria-la
 
 **Recommendation:** remove the `aria-label` on buttons that have visible text (the visible text is the name), or make the label start with the visible text. The `aria-label` is needed only on the mobile icon-only variant.
 
-**Status (2026-12-09):** fixed. The localized label `addPlantAria` now equals the visible text: "Нова рослина" / "New plant" (was "Додати рослину" / "Add plant"). The `aria-label` stays, so the mobile icon-only header button keeps the same name. Verified with `toHaveAccessibleName` on `#addPlantBtn` and `#addFirstPlantBtn` in the Ukrainian and English UI, at desktop and mobile width.
+**Status (2026-12-09):** fixed. The localized label `addPlantAria` now equals the visible text: "New plant" / "Нова рослина" (was "Add plant" / "Додати рослину"). The `aria-label` stays, so the mobile icon-only header button keeps the same name. Verified with `toHaveAccessibleName` on `#addPlantBtn` and `#addFirstPlantBtn` in the Ukrainian and English UI, at desktop and mobile width.
 
 ---
 
@@ -206,8 +206,8 @@ Cards lift on hover and several elements use transitions; there is no `@media (p
 
 ## Small fixes outside the findings (2026-12-08)
 
-- The "Ask AI" question field (`#questionInput`) had a name only from its placeholder, which disappears while typing. It now has a localized name, "Питання про рослину" / "Question about the plant" (`data-i18n-aria="questionAria"`).
-- The month buttons of the fertilizing calendar were named "‹" and "›", so a screen reader read the symbols. They are now "Попередній місяць" / "Previous month" and "Наступний місяць" / "Next month" (`fertCalPrevAria`, `fertCalNextAria`).
+- The "Ask AI" question field (`#questionInput`) had a name only from its placeholder, which disappears while typing. It now has a localized name, "Question about the plant" / "Питання про рослину" (`data-i18n-aria="questionAria"`).
+- The month buttons of the fertilizing calendar were named "‹" and "›", so a screen reader read the symbols. They are now "Previous month" / "Попередній місяць" and "Next month" / "Наступний місяць" (`fertCalPrevAria`, `fertCalNextAria`).
 
 Both verified with `toHaveAccessibleName` in the Ukrainian and English UI.
 

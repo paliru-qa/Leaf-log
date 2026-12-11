@@ -26,7 +26,7 @@ export function makePlant(overrides: Partial<Plant> = {}): Plant {
   plantCounter += 1;
   return {
     id: `p_test${plantCounter}`,
-    name: `Рослина ${plantCounter}`,
+    name: `Plant ${plantCounter}`,
     latin: '',
     room: '',
     waterFreq: 7,
@@ -49,12 +49,15 @@ export function hungryPlant(overrides: Partial<Plant> = {}): Plant {
   return makePlant({ lastFertilized: daysAgo(45), ...overrides });
 }
 
-/** Three fresh plants, in this order: Алоє, Бегонія, Каланхое. */
+/** Three fresh plants, in this order: Aloe, Begonia, Kalanchoe. */
 export function threePlants(): Plant[] {
-  return [makePlant({ name: 'Алоє' }), makePlant({ name: 'Бегонія' }), makePlant({ name: 'Каланхое' })];
+  return [makePlant({ name: 'Aloe' }), makePlant({ name: 'Begonia' }), makePlant({ name: 'Kalanchoe' })];
 }
 
-/** Монстера with an English name and instructions (localized content, LC-*). */
+/**
+ * A plant whose original was typed in Ukrainian ("Монстера"), with an English version
+ * of the name and instructions (localized content, LC-*).
+ */
 export function monsteraWithEnglish(overrides: Partial<Plant> = {}): Plant {
   return makePlant({
     name: 'Монстера',
@@ -68,16 +71,16 @@ export function monsteraWithEnglish(overrides: Partial<Plant> = {}): Plant {
 /** Last watered date of the plants in thirstyTrio(): 10 days ago, so all three need water. */
 export const TRIO_LAST_WATERED = daysAgo(10);
 
-/** Three plants that all need water, in this order: Ліна, Мона, Нора (bulk actions). */
+/** Three plants that all need water, in this order: Lina, Mona, Nora (bulk actions). */
 export function thirstyTrio(): Plant[] {
-  return ['Ліна', 'Мона', 'Нора'].map((name) => makePlant({ name, lastWatered: TRIO_LAST_WATERED }));
+  return ['Lina', 'Mona', 'Nora'].map((name) => makePlant({ name, lastWatered: TRIO_LAST_WATERED }));
 }
 
-/** One plant per status group (filters): Свіжа (watered, fertilized), Спрагла (needs water), Без добрива (fertilizer off). */
+/** One plant per status group (filters): Fresh (watered, fertilized), Thirsty (needs water), No fertilizer (fertilizer off). */
 export function oneOfEachStatus(): Plant[] {
   return [
-    makePlant({ name: 'Свіжа' }),
-    makePlant({ name: 'Спрагла', lastWatered: daysAgo(10) }),
-    makePlant({ name: 'Без добрива', fertEnabled: false }),
+    makePlant({ name: 'Fresh' }),
+    makePlant({ name: 'Thirsty', lastWatered: daysAgo(10) }),
+    makePlant({ name: 'No fertilizer', fertEnabled: false }),
   ];
 }

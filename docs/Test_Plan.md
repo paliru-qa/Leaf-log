@@ -55,8 +55,9 @@ The following functional areas are included in test scope:
    - control stability across hover/press/toggle states
    - stability across modes and viewport sizes
 
-3. **Language Switcher (UA / EN)**
-   - switching between Ukrainian and English
+3. **Language Switcher (EN / UA)**
+   - default language on the first visit (from the browser language, English if not Ukrainian)
+   - switching between English and Ukrainian
    - coverage of all UI text areas
    - persistence after refresh
    - AI output language consistency
@@ -220,7 +221,7 @@ The following items will be tested:
 - interaction flows and state changes
 - browser-native date input behavior
 - shared-list behavior through URL
-- localization behavior (UA/EN) across UI and AI output
+- localization behavior (EN/UA) across UI and AI output
 - AI-related front-end request flows
 - persistence behavior after refresh
 - visible error handling and user feedback where implemented
@@ -641,7 +642,7 @@ Each checklist item and test case should reference related requirement IDs where
 The following high-level scenarios shall be covered:
 
 1. Open application with shared list ID and validate list loading.
-2. Switch UI language between Ukrainian and English and validate coverage across all screens.
+2. Open the app for the first time with an English, a German and a Ukrainian browser and validate the default language (English, English, Ukrainian). Then switch the UI language between English and Ukrainian and validate coverage across all screens.
 3. Refresh the page and validate the selected language persists.
 4. Validate header layout stability across normal, Caretaker, bulk-select, and reorder modes.
 5. Validate footer content, share-link action, and create-new-list action.
@@ -697,7 +698,7 @@ The following high-level scenarios shall be covered:
 55. Use an expired, used, unknown and malformed code, and validate the bot answers "link expired" and creates no Link; press Start twice for the same chat and list and validate there is no duplicate (AC-PN-03, AC-PN-04).
 56. Turn reminders off in the app and with `/stop`, run the daily job, and validate nothing is sent (AC-PN-05).
 57. Run the daily job for lists with W/F = 3/2, 3/0, 0/2, 0/0 and validate the text and that nothing is sent when nothing is due (AC-PN-06).
-58. Validate the number grammar for 0, 1, 2, 4, 5, 11, 12, 21 in Ukrainian and English (AC-PN-07).
+58. Validate the number grammar for 0, 1, 2, 4, 5, 11, 12, 21 in English and Ukrainian (AC-PN-07).
 59. Water a plant before the run, and disable fertilizing for an overdue plant, and validate the counts (AC-PN-08).
 60. Run the job twice on the same day and validate one reminder per Link (AC-PN-09).
 61. Link in one language, switch the UI language, and validate the reminder language does not change (AC-PN-10).

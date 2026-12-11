@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LeafLOG — догляд за рослинами</title>
+<title>LeafLOG — plant care</title>
 <link rel="icon" type="image/png" href="assets/icons/favicon.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,7 +145,7 @@ input,textarea{ font-family:'Manrope', sans-serif; }
   justify-content:center;
   white-space:nowrap;
 }
-/* Список мов: під кнопкою, тієї ж ширини, без стрілки */
+/* Language list: below the button, same width, no arrow */
 .lang-list{
   position:absolute;
   top:calc(100% + 6px);
@@ -217,8 +217,8 @@ input,textarea{ font-family:'Manrope', sans-serif; }
 }
 
 
-/* Ширина кнопок не залежить від мови і від шрифту системи: у підпис додається
-   невидимий текст іншої мови (data-sizer-text), тому кнопка завжди має ширину довшого підпису */
+/* Button width does not depend on the language or the system font: the label gets
+   invisible text in the other language (data-sizer-text), so the button always has the width of the longer label */
 [data-sizer-text]{ display:inline-flex; flex-direction:column; align-items:center; }
 [data-sizer-text]::after{ content:attr(data-sizer-text); display:block; height:0; overflow:hidden; visibility:hidden; white-space:nowrap; pointer-events:none; }
 #bulkToggle, #reorderToggle{ padding-left:20px; justify-content:center; }
@@ -260,7 +260,7 @@ input,textarea{ font-family:'Manrope', sans-serif; }
   color:var(--accent-dark);
 }
 
-/* Галочка режиму лежить у лівому відступі кнопки й не додає ширини тексту */
+/* The mode checkmark sits in the button's left padding and does not add to the text width */
 .mode-toggle{ position:relative; }
 .mode-toggle .mt-check{ position:absolute; left:4px; top:50%; transform:translateY(-50%); width:auto; font-size:12px; }
 .mt-check{
@@ -323,7 +323,7 @@ input,textarea{ font-family:'Manrope', sans-serif; }
     justify-content:flex-start;
   }
 
-  /* Нова рослина в row 1 — на мобільному лишається лише іконка */
+  /* New plant in row 1 — only the icon is left on mobile */
   .add-plant-btn-header{
     width:44px;
     height:36px;
@@ -341,7 +341,7 @@ input,textarea{ font-family:'Manrope', sans-serif; }
     height:32px;
   }
 
-  /* Режим доглядача в row 1 — на мобільному лишається лише іконка (світлий фон) */
+  /* Caretaker mode in row 1 — only the icon is left on mobile (light background) */
   #caretakerToggle{
     display:inline-flex;
     align-items:center;
@@ -407,9 +407,9 @@ main{
     grid-template-columns:1fr 1fr;
     gap:8px;
   }
-  /* Два рядки по дві кнопки: Полито/Удобрено зверху, Застосувати/Скасувати
-     знизу — компактніше за окремі повноширинні рядки, а стійкий хедер і так
-     забирає половину екрана. */
+  /* Two rows of two buttons: Watered/Fertilized on top, Apply/Cancel
+     at the bottom — more compact than separate full-width rows, and the sticky header
+     already takes up half the screen. */
   .bulk-bar-actions .qa-btn,
   .bulk-bar-actions .btn-primary,
   .bulk-bar-actions .btn-secondary{
@@ -797,9 +797,9 @@ main{
 <div class="topbar">
   <div class="topbar-row topbar-row-1">
     <div class="topbar-row-side topbar-row-side-left">
-      <button type="button" class="mode-toggle" id="caretakerToggle" data-i18n-aria="modeCaretakerAria" aria-label="Режим доглядача">
+      <button type="button" class="mode-toggle" id="caretakerToggle" data-i18n-aria="modeCaretakerAria" aria-label="Caretaker mode">
         <img class="caretaker-toggle-icon" src="assets/icons/caretaker-mode.png" alt="">
-        <span class="mt-label" data-i18n="modeCaretaker" data-sizer>Режим доглядача</span>
+        <span class="mt-label" data-i18n="modeCaretaker" data-sizer>Caretaker mode</span>
       </button>
     </div>
 
@@ -814,50 +814,50 @@ main{
 
     <div class="topbar-row-side topbar-row-side-right">
       <div class="lang-menu" id="langMenu">
-        <button type="button" class="lang-switcher" id="langSwitcherBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-aria="langAria" aria-label="Змінити мову">UA</button>
-        <ul class="lang-list" id="langList" role="listbox" tabindex="-1" data-i18n-aria="langAria" aria-label="Змінити мову" hidden>
-          <li class="lang-option" id="langOptionUk" role="option" data-value="uk" aria-selected="true">UA</li>
-          <li class="lang-option" id="langOptionEn" role="option" data-value="en" aria-selected="false">EN</li>
+        <button type="button" class="lang-switcher" id="langSwitcherBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="langList" data-i18n-aria="langAria" aria-label="Change language">EN</button>
+        <ul class="lang-list" id="langList" role="listbox" tabindex="-1" data-i18n-aria="langAria" aria-label="Change language" hidden>
+          <li class="lang-option" id="langOptionEn" role="option" data-value="en" aria-selected="true">EN</li>
+          <li class="lang-option" id="langOptionUk" role="option" data-value="uk" aria-selected="false">UA</li>
         </ul>
       </div>
-      <button type="button" class="btn-primary add-plant-btn add-plant-btn-header" id="addPlantBtn" data-i18n-aria="addPlantAria" aria-label="Нова рослина">
+      <button type="button" class="btn-primary add-plant-btn add-plant-btn-header" id="addPlantBtn" data-i18n-aria="addPlantAria" aria-label="New plant">
         <img class="add-plant-btn-icon" src="assets/icons/add-plant-mobile-white.png" alt="">
-        <span class="add-plant-btn-label" data-i18n="addPlant" data-sizer>Нова рослина</span>
+        <span class="add-plant-btn-label" data-i18n="addPlant" data-sizer>New plant</span>
       </button>
     </div>
   </div>
 
   <div class="topbar-row topbar-row-2">
     <div class="topbar-actions">
-      <button type="button" class="mode-toggle" id="bulkToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeBulk" data-sizer>Відмітити кілька</span></button>
-      <button type="button" class="mode-toggle" id="selectAllBtn"><span class="mt-label" data-i18n="selectAll" data-sizer>Відмітити всі</span></button>
-      <button type="button" class="mode-toggle" id="reorderToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeReorder" data-sizer>Змінити порядок</span></button>
+      <button type="button" class="mode-toggle" id="bulkToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeBulk" data-sizer>Select multiple</span></button>
+      <button type="button" class="mode-toggle" id="selectAllBtn"><span class="mt-label" data-i18n="selectAll" data-sizer>Select all</span></button>
+      <button type="button" class="mode-toggle" id="reorderToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="modeReorder" data-sizer>Reorder</span></button>
     </div>
   </div>
 </div>
 
 <main>
   <div class="legend" id="legend">
-    <button type="button" class="legend-chip" data-key="water-ok" data-testid="legend-chip-water-ok" data-i18n="statusWaterOk" style="background:var(--water-ok-bg);color:var(--water-ok-text)">Полито</button>
-    <button type="button" class="legend-chip" data-key="water-today" data-testid="legend-chip-water-today" data-i18n="statusWaterToday" style="background:var(--water-today-bg);color:var(--water-today-text)">Полити</button>
-    <button type="button" class="legend-chip" data-key="fert-ok" data-testid="legend-chip-fert-ok" data-i18n="statusFertOk" style="background:var(--fert-ok-bg);color:var(--fert-ok-text)">Удобрено</button>
-    <button type="button" class="legend-chip" data-key="fert-due" data-testid="legend-chip-fert-due" data-i18n="statusFertDue" style="background:var(--fert-due-bg);color:var(--fert-due-text)">Удобрити</button>
-    <button type="button" class="legend-chip" data-key="fert-off" data-testid="legend-chip-fert-off" data-i18n="statusFertOff" style="background:var(--fert-off-bg);color:var(--fert-off-text)">Не удобрювати</button>
-    <button type="button" class="fertcal-trigger" id="fertCalTriggerBtn" data-i18n-aria="fertCalTrigger" aria-label="Календар підживлення">
+    <button type="button" class="legend-chip" data-key="water-ok" data-testid="legend-chip-water-ok" data-i18n="statusWaterOk" style="background:var(--water-ok-bg);color:var(--water-ok-text)">Watered</button>
+    <button type="button" class="legend-chip" data-key="water-today" data-testid="legend-chip-water-today" data-i18n="statusWaterToday" style="background:var(--water-today-bg);color:var(--water-today-text)">Water</button>
+    <button type="button" class="legend-chip" data-key="fert-ok" data-testid="legend-chip-fert-ok" data-i18n="statusFertOk" style="background:var(--fert-ok-bg);color:var(--fert-ok-text)">Fertilized</button>
+    <button type="button" class="legend-chip" data-key="fert-due" data-testid="legend-chip-fert-due" data-i18n="statusFertDue" style="background:var(--fert-due-bg);color:var(--fert-due-text)">Needs fertilizer</button>
+    <button type="button" class="legend-chip" data-key="fert-off" data-testid="legend-chip-fert-off" data-i18n="statusFertOff" style="background:var(--fert-off-bg);color:var(--fert-off-text)">Don't fertilize</button>
+    <button type="button" class="fertcal-trigger" id="fertCalTriggerBtn" data-i18n-aria="fertCalTrigger" aria-label="Fertilizing Calendar">
       <span class="fertcal-trigger-icon" aria-hidden="true"></span>
     </button>
   </div>
   <div class="filter-empty-state" id="filterEmptyState" data-testid="filter-empty-state" hidden>
-    <span data-i18n="filterEmptyText">Немає рослин із таким статусом.</span>
-    <button type="button" class="filter-reset-btn" id="filterResetBtn" data-i18n="filterReset">Скинути фільтр</button>
+    <span data-i18n="filterEmptyText">No plants with this status.</span>
+    <button type="button" class="filter-reset-btn" id="filterResetBtn" data-i18n="filterReset">Reset filter</button>
   </div>
 
   <div class="empty-state" id="emptyState" data-testid="empty-state">
-    <h3 data-i18n="emptyTitle">Поки що немає жодної рослини</h3>
-    <p data-i18n="emptyDesc">Додай першу — фото, графік поливу та інструкції завжди будуть під рукою.</p>
-    <button type="button" class="btn-primary add-plant-btn" id="addFirstPlantBtn" data-i18n-aria="addPlantAria" aria-label="Нова рослина">
+    <h3 data-i18n="emptyTitle">No plants yet</h3>
+    <p data-i18n="emptyDesc">Add your first one — photo, watering schedule, and care instructions will always be at hand.</p>
+    <button type="button" class="btn-primary add-plant-btn" id="addFirstPlantBtn" data-i18n-aria="addPlantAria" aria-label="New plant">
   <img class="add-plant-btn-icon" src="assets/icons/add-plant-mobile-white.png" alt="">
-  <span data-i18n="addPlant">Нова рослина</span>
+  <span data-i18n="addPlant">New plant</span>
     </button>
   </div>
 
@@ -866,43 +866,43 @@ main{
 
 <!-- Detail overlay -->
 <div class="overlay" id="detailOverlay" hidden>
-  <button type="button" class="nav-arrow nav-arrow-left" id="prevPlantBtn" data-i18n-aria="prevPlantAria" aria-label="Попередня рослина">‹</button>
-  <button type="button" class="nav-arrow nav-arrow-right" id="nextPlantBtn" data-i18n-aria="nextPlantAria" aria-label="Наступна рослина">›</button>
+  <button type="button" class="nav-arrow nav-arrow-left" id="prevPlantBtn" data-i18n-aria="prevPlantAria" aria-label="Previous plant">‹</button>
+  <button type="button" class="nav-arrow nav-arrow-right" id="nextPlantBtn" data-i18n-aria="nextPlantAria" aria-label="Next plant">›</button>
   <div class="detail-panel" id="detailPanel">
     <span class="swipe-counter" id="swipeCounter"></span>
-    <button type="button" class="close-btn" data-close-detail data-i18n-aria="closeAria" aria-label="Закрити">×</button>
+    <button type="button" class="close-btn" data-close-detail data-i18n-aria="closeAria" aria-label="Close">×</button>
     <div class="detail-content">
       <div class="detail-left">
         <div class="detail-photo-wrap" id="detailPhotoWrap"></div>
         <div class="detail-gallery" id="detailGallery"></div>
-        <button type="button" class="compare-link" id="compareLink" data-i18n="compareLink" hidden>Порівняти фото до/після</button>
+        <button type="button" class="compare-link" id="compareLink" data-i18n="compareLink" hidden>Compare before/after photos</button>
         <div class="detail-actions">
-          <button type="button" class="action-btn water-action" id="waterBtn" data-i18n="waterAction">Полито</button>
-          <button type="button" class="action-btn fert-action" id="fertBtn" data-i18n="fertAction">Удобрено</button>
-          <button type="button" class="action-btn edit-action" id="editBtn" data-i18n="editAction">Редагувати</button>
+          <button type="button" class="action-btn water-action" id="waterBtn" data-i18n="waterAction">Watered</button>
+          <button type="button" class="action-btn fert-action" id="fertBtn" data-i18n="fertAction">Fertilized</button>
+          <button type="button" class="action-btn edit-action" id="editBtn" data-i18n="editAction">Edit</button>
         </div>
       </div>
       <div class="detail-right">
         <h2 id="detailName"></h2>
         <p class="latin" id="detailLatin"></p>
-        <div class="meta-row"><span class="meta-label" data-i18n="detailRoomLabel">Розташування:</span><span id="detailRoom"></span></div>
+        <div class="meta-row"><span class="meta-label" data-i18n="detailRoomLabel">Location:</span><span id="detailRoom"></span></div>
         <div class="info-block">
-          <h4 data-i18n="detailWaterH4">Полив</h4>
+          <h4 data-i18n="detailWaterH4">Watering</h4>
           <p id="detailWaterInfo"></p>
         </div>
         <div class="info-block">
-          <h4 data-i18n="detailFertH4">Добриво</h4>
+          <h4 data-i18n="detailFertH4">Fertilizing</h4>
           <p id="detailFertInfo"></p>
         </div>
         <div class="instructions-block" id="detailInstructionsBlock">
-          <h4 data-i18n="detailInstructionsH4">Інструкції з догляду</h4>
+          <h4 data-i18n="detailInstructionsH4">Care instructions</h4>
           <p id="detailInstructions"></p>
         </div>
         <div class="question-block">
-          <h4 data-i18n="questionH4">Питання (проблема з рослиною?)</h4>
-          <textarea id="questionInput" data-i18n-aria="questionAria" data-i18n-placeholder="questionPlaceholder" placeholder="напр. листя жовтіє, з'явились плями, дрібні жучки, в'яне..."></textarea>
+          <h4 data-i18n="questionH4">Question (plant problem?)</h4>
+          <textarea id="questionInput" data-i18n-aria="questionAria" data-i18n-placeholder="questionPlaceholder" placeholder="e.g. leaves turning yellow, spots appeared, small bugs, wilting..."></textarea>
 
-          <button type="button" class="ai-generate-btn" id="askAiBtn" data-i18n="askAi">✨ Запитати ШІ</button>
+          <button type="button" class="ai-generate-btn" id="askAiBtn" data-i18n="askAi">✨ Ask AI</button>
           <div class="ai-answer-box" id="aiAnswerBox" hidden></div>
         </div>
       </div>
@@ -913,11 +913,11 @@ main{
 <!-- Add / Edit form overlay -->
 <div class="overlay" id="formOverlay" hidden>
   <div class="form-panel">
-    <button type="button" class="close-btn" data-close-form data-i18n-aria="closeAria" aria-label="Закрити">×</button>
-    <h2 id="formTitle" data-i18n="formTitleAdd">Додати рослину</h2>
+    <button type="button" class="close-btn" data-close-form data-i18n-aria="closeAria" aria-label="Close">×</button>
+    <h2 id="formTitle" data-i18n="formTitleAdd">Add plant</h2>
     <form id="plantForm">
       <div class="field">
-        <label data-i18n="photoFieldLabel">Фото (можна кілька — щоб порівнювати до/після)</label>
+        <label data-i18n="photoFieldLabel">Photos (you can add several — to compare before/after)</label>
         <div class="photo-upload">
           <div class="photo-thumbs" id="photoThumbs"></div>
           <input type="file" id="photoInput" accept="image/*" hidden>
@@ -925,56 +925,56 @@ main{
         </div>
       </div>
       <div class="field">
-        <label for="nameInput" data-i18n="nameLabel">Назва рослини *</label>
-        <input type="text" id="nameInput" required data-i18n-placeholder="namePlaceholder" placeholder="напр. Monstera">
+        <label for="nameInput" data-i18n="nameLabel">Plant name *</label>
+        <input type="text" id="nameInput" required data-i18n-placeholder="namePlaceholder" placeholder="e.g. Monstera">
         <div class="field-hint" id="nameLangHint" role="note" hidden></div>
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="latinInput" data-i18n="latinLabel">Латинська назва</label>
-          <input type="text" id="latinInput" data-i18n-placeholder="latinPlaceholder" placeholder="необов'язково">
+          <label for="latinInput" data-i18n="latinLabel">Latin name</label>
+          <input type="text" id="latinInput" data-i18n-placeholder="latinPlaceholder" placeholder="optional">
         </div>
         <div class="field">
-          <label for="roomInput" data-i18n="roomLabel">Кімната / підвіконня</label>
-          <input type="text" id="roomInput" data-i18n-placeholder="roomPlaceholder" placeholder="напр. вітальня, південне вікно">
+          <label for="roomInput" data-i18n="roomLabel">Room / windowsill</label>
+          <input type="text" id="roomInput" data-i18n-placeholder="roomPlaceholder" placeholder="e.g. living room, south window">
         </div>
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="waterFreqInput" data-i18n="waterFreqLabel">Полив кожні (днів)</label>
+          <label for="waterFreqInput" data-i18n="waterFreqLabel">Water every (days)</label>
           <input type="number" id="waterFreqInput" min="1" value="7">
         </div>
         <div class="field">
-          <label for="lastWateredInput" data-i18n="lastWateredLabel">Востаннє поливали</label>
+          <label for="lastWateredInput" data-i18n="lastWateredLabel">Last watered</label>
           <input type="date" id="lastWateredInput">
         </div>
       </div>
       <div class="checkbox-row">
         <input type="checkbox" id="fertEnabled" checked>
-        <label for="fertEnabled" data-i18n="fertEnabledLabel">Увімкнути підживлення</label>
+        <label for="fertEnabled" data-i18n="fertEnabledLabel">Fertilizing enabled</label>
       </div>
       <div class="field-row" id="fertFields">
         <div class="field">
-          <label for="fertFreqInput" data-i18n="fertFreqLabel">Добриво кожні (днів)</label>
+          <label for="fertFreqInput" data-i18n="fertFreqLabel">Fertilize every (days)</label>
           <input type="number" id="fertFreqInput" min="1" value="30">
         </div>
         <div class="field">
-          <label for="lastFertilizedInput" data-i18n="lastFertilizedLabel">Востаннє удобрювали</label>
+          <label for="lastFertilizedInput" data-i18n="lastFertilizedLabel">Last fertilized</label>
           <input type="date" id="lastFertilizedInput">
         </div>
       </div>
       <div class="field">
         <div class="instructions-label-row">
-          <label for="instructionsInput" data-i18n="instructionsLabel">Інструкції з догляду</label>
-          <button type="button" class="ai-generate-btn" id="aiGenerateBtn" data-i18n="aiGenerate">✨ Згенерувати ШІ</button>
+          <label for="instructionsInput" data-i18n="instructionsLabel">Care instructions</label>
+          <button type="button" class="ai-generate-btn" id="aiGenerateBtn" data-i18n="aiGenerate">✨ Generate with AI</button>
         </div>
-        <textarea id="instructionsInput" data-i18n-placeholder="instructionsPlaceholder" placeholder="напр. перевіряти ґрунт перед поливом, не заливати, не ставити на пряме сонце..."></textarea>
+        <textarea id="instructionsInput" data-i18n-placeholder="instructionsPlaceholder" placeholder="e.g. check soil before watering, don't overwater, avoid direct sun..."></textarea>
       </div>
       <div class="form-actions">
-        <button type="button" class="btn-danger" id="deleteBtn" data-i18n="deletePlant" hidden>Видалити рослину</button>
+        <button type="button" class="btn-danger" id="deleteBtn" data-i18n="deletePlant" hidden>Delete plant</button>
         <div style="display:flex; gap:10px;">
-          <button type="button" class="btn-secondary" data-close-form data-i18n="cancel">Скасувати</button>
-          <button type="submit" class="btn-primary" data-i18n="save">Зберегти</button>
+          <button type="button" class="btn-secondary" data-close-form data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-i18n="save">Save</button>
         </div>
       </div>
     </form>
@@ -989,17 +989,17 @@ main{
 
 <!-- Full-size single photo view -->
 <div class="lightbox-overlay" id="lightboxOverlay" hidden>
-  <button type="button" class="lightbox-close" id="lightboxClose" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
+  <button type="button" class="lightbox-close" id="lightboxClose" data-i18n-aria="closeAria" aria-label="Close">×</button>
   <img id="lightboxImg" alt="">
 </div>
 
 <!-- Before/after comparison -->
 <div class="overlay" id="compareOverlay" hidden>
   <div class="compare-panel" id="comparePanel">
-    <button type="button" class="close-btn" id="compareClose" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
+    <button type="button" class="close-btn" id="compareClose" data-i18n-aria="closeAria" aria-label="Close">×</button>
     <div class="compare-header">
       <span class="compare-swipe-counter" id="compareSwipeCounter"></span>
-      <h2 class="compare-title"><span id="compareplantName"></span><span class="compare-subtitle" data-i18n="compareSubtitle">до і після</span></h2>
+      <h2 class="compare-title"><span id="compareplantName"></span><span class="compare-subtitle" data-i18n="compareSubtitle">before and after</span></h2>
     </div>
     <div class="compare-grid" id="compareGrid"></div>
   </div>
@@ -1009,13 +1009,13 @@ main{
 <div class="fertcal-overlay" id="fertCalOverlay" hidden>
   <div class="fertcal-sidebar" id="fertCalSidebar">
     <div class="fertcal-sidebar-header">
-      <h3 data-i18n="fertCalTitle">Календар підживлення</h3>
-      <button type="button" class="fertcal-close" id="fertCalCloseBtn" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
+      <h3 data-i18n="fertCalTitle">Fertilizing Calendar</h3>
+      <button type="button" class="fertcal-close" id="fertCalCloseBtn" data-i18n-aria="closeAria" aria-label="Close">×</button>
     </div>
     <div class="fertcal-nav">
-      <button type="button" class="fertcal-nav-btn" id="fertCalPrevBtn" data-i18n-aria="fertCalPrevAria" aria-label="Попередній місяць">‹</button>
+      <button type="button" class="fertcal-nav-btn" id="fertCalPrevBtn" data-i18n-aria="fertCalPrevAria" aria-label="Previous month">‹</button>
       <span class="fertcal-month-label" id="fertCalMonthLabel"></span>
-      <button type="button" class="fertcal-nav-btn" id="fertCalNextBtn" data-i18n-aria="fertCalNextAria" aria-label="Наступний місяць">›</button>
+      <button type="button" class="fertcal-nav-btn" id="fertCalNextBtn" data-i18n-aria="fertCalNextAria" aria-label="Next month">›</button>
     </div>
     <div class="fertcal-weekdays" id="fertCalWeekdays"></div>
     <div class="fertcal-grid" id="fertCalGrid"></div>
@@ -1026,25 +1026,25 @@ main{
 <div class="bulk-bar" id="bulkBar" data-testid="bulk-bar" hidden>
   <span id="bulkCount">0</span>
   <div class="bulk-bar-actions">
-    <button type="button" class="qa-btn water" id="bulkWaterToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="waterAction">Полито</span></button>
-    <button type="button" class="qa-btn fert" id="bulkFertToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="fertAction">Удобрено</span></button>
-    <button type="button" class="btn-primary" id="bulkApplyBtn" data-i18n="bulkApply">Застосувати</button>
-    <button type="button" class="btn-secondary" id="bulkCancelBtn" data-i18n="bulkCancel">Скасувати</button>
+    <button type="button" class="qa-btn water" id="bulkWaterToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="waterAction">Watered</span></button>
+    <button type="button" class="qa-btn fert" id="bulkFertToggle"><span class="mt-check" aria-hidden="true">✓</span><span class="mt-label" data-i18n="fertAction">Fertilized</span></button>
+    <button type="button" class="btn-primary" id="bulkApplyBtn" data-i18n="bulkApply">Apply</button>
+    <button type="button" class="btn-secondary" id="bulkCancelBtn" data-i18n="bulkCancel">Cancel</button>
   </div>
 </div>
 
 <div class="undo-toast" id="undoToast" data-testid="undo-toast" hidden>
   <span id="undoToastText"></span>
   <div class="undo-toast-actions">
-    <button type="button" id="undoToastBtn" data-i18n="undoAction">Скасувати дію</button>
-    <button type="button" id="undoToastClose" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
+    <button type="button" id="undoToastBtn" data-i18n="undoAction">Undo</button>
+    <button type="button" id="undoToastClose" data-i18n-aria="closeAria" aria-label="Close">×</button>
   </div>
 </div>
 
 <!-- Telegram reminder (Feature 9) -->
 <div class="overlay" id="reminderOverlay" hidden>
   <div class="reminder-panel" id="reminderPanel" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
-    <button type="button" class="close-btn" id="reminderClose" data-i18n-aria="closeAria" aria-label="Закрити">×</button>
+    <button type="button" class="close-btn" id="reminderClose" data-i18n-aria="closeAria" aria-label="Close">×</button>
     <h2 id="reminderTitle"></h2>
     <div id="reminderBody"></div>
     <div class="reminder-actions" id="reminderActions"></div>
@@ -1055,17 +1055,17 @@ main{
   <div class="footer-inner">
     <div class="footer-left">
       <div class="footer-copy">© 2026 LeafLOG</div>
-      <div class="footer-tagline" data-i18n="footerTagline">Доглядай за рослинами без зайвого клопоту</div>
+      <div class="footer-tagline" data-i18n="footerTagline">Care for your plants with ease</div>
     </div>
 
     <div class="footer-right">
       <div class="footer-actions">
         <button type="button" id="reminderBtn" class="reminder-btn" aria-haspopup="dialog">
           <img class="reminder-icon" id="reminderIcon" src="assets/icons/bell-off.png" alt="" width="20" height="20">
-          <span class="reminder-label" id="reminderLabel">Нагадування в Telegram</span>
+          <span class="reminder-label" id="reminderLabel">Telegram reminders</span>
         </button>
-        <button type="button" id="shareLinkBtn" data-i18n="copyLink">Скопіювати посилання</button>
-        <button type="button" id="newListBtn" data-i18n="newList">Створити свій список</button>
+        <button type="button" id="shareLinkBtn" data-i18n="copyLink">Copy share link</button>
+        <button type="button" id="newListBtn" data-i18n="newList">Create your own list</button>
       </div>
     </div>
   </div>
@@ -1076,8 +1076,8 @@ main{
 (function(){
   var STORAGE_KEY = 'plants';
 
-  // Нові id: 16 символів (hex) з криптографічно стійкого генератора (SEC-007).
-  // Старі 8-символьні id продовжують працювати.
+  // New ids: 16 characters (hex) from a cryptographically secure generator (SEC-007).
+  // Old 8-character ids keep working.
   function newListId(){
     try{
       var bytes = new Uint8Array(8);
@@ -1099,12 +1099,12 @@ main{
       id = newListId();
     }
 
-    // ВАЖЛИВО: перезаписуємо localStorage лише якщо це "свій" ідентифікатор —
-    // тобто щойно згенерований, або вже й так той, що там лежав. Якщо в URL
-    // прийшов ЧУЖИЙ id (наприклад, хтось поділився посиланням на свій список),
-    // ми відкриваємо цей список на поточний сеанс, але НЕ підміняємо ним
-    // збережений "свій" список — інакше після переходу за чужим посиланням
-    // забудеться, де твій власний список.
+    // IMPORTANT: overwrite localStorage only if this is our "own" id —
+    // i.e. freshly generated, or the same one that was already stored. If the URL
+    // brings SOMEONE ELSE'S id (e.g. someone shared a link to their list),
+    // we open that list for the current session but do NOT replace
+    // the saved "own" list with it — otherwise, after following someone else's link,
+    // you would lose track of where your own list is.
     var isForeignSharedLink = !!idFromUrl && !!idFromStorage && idFromUrl !== idFromStorage;
     if(!isForeignSharedLink){
       try{ localStorage.setItem('leaflog_household_id', id); }catch(e){}
@@ -1113,13 +1113,13 @@ main{
     if(params.get('id') !== id){
       params.set('id', id);
       var newUrl = window.location.pathname + '?' + params.toString();
-      try{ window.history.replaceState({}, '', newUrl); }catch(e){ /* напр. пісочниця about:srcdoc — ігноруємо */ }
+      try{ window.history.replaceState({}, '', newUrl); }catch(e){ /* e.g. the about:srcdoc sandbox — ignore */ }
     }
     return id;
   }
   var HOUSEHOLD_ID = getHouseholdId();
 
-  // ---------- Локалізація (UA / EN) ----------
+  // ---------- Localization (UA / EN) ----------
   var I18N = {
     uk: {
       addPlantAria: 'Нова рослина',
@@ -1389,15 +1389,29 @@ main{
     }
   };
 
-  var currentLang = 'uk';
+  // UI language (LF-011): the user's saved choice first; otherwise the first supported
+  // language in the browser's preference list; English if neither is found.
+  function detectBrowserLang(){
+    var prefs = [];
+    try{
+      if(navigator.languages && navigator.languages.length) prefs = Array.prototype.slice.call(navigator.languages);
+      else if(navigator.language) prefs = [navigator.language];
+    }catch(e){}
+    for(var i = 0; i < prefs.length; i++){
+      var code = String(prefs[i] || '').toLowerCase().split('-')[0];
+      if(code === 'uk' || code === 'en') return code;
+    }
+    return 'en';
+  }
+  var currentLang = detectBrowserLang();
   try{
     var savedLang = localStorage.getItem('leaflog_lang');
     if(savedLang === 'uk' || savedLang === 'en') currentLang = savedLang;
   }catch(e){}
 
   function t(key, vars){
-    var dict = I18N[currentLang] || I18N.uk;
-    var str = (dict[key] !== undefined) ? dict[key] : (I18N.uk[key] !== undefined ? I18N.uk[key] : key);
+    var dict = I18N[currentLang] || I18N.en;
+    var str = (dict[key] !== undefined) ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
     if(vars){
       for(var k in vars){
         str = str.replace('{' + k + '}', vars[k]);
@@ -1406,9 +1420,9 @@ main{
     return str;
   }
 
-  // Локалізований контент рослини (LC-010 … LC-012): в англійському інтерфейсі показуємо
-  // англійську версію, якщо вона заповнена (пробіли = порожньо), інакше оригінал.
-  // Для кожного поля окремо. В українському інтерфейсі завжди оригінал.
+  // Localized plant content (LC-010 … LC-012): in the English UI we show
+  // the English version if it is filled in (whitespace = empty), otherwise the original.
+  // Each field separately. The Ukrainian UI always shows the original.
   function localizedTextFor(lang, base, en){
     if(lang === 'en' && typeof en === 'string' && en.trim()) return en;
     return base;
@@ -1417,17 +1431,17 @@ main{
   function plantName(p){ return localizedText(p.name, p.nameEn); }
   function plantInstructions(p){ return localizedText(p.instructions, p.instructionsEn); }
 
-  // Переклад за явно заданою мовою (форма фіксує мову на час відкриття, LC-021)
+  // Translation for an explicitly given language (the form locks its language when opened, LC-021)
   function tFor(lang, key){
-    var dict = I18N[lang] || I18N.uk;
-    return dict[key] !== undefined ? dict[key] : (I18N.uk[key] !== undefined ? I18N.uk[key] : key);
+    var dict = I18N[lang] || I18N.en;
+    return dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
   }
 
   function applyStaticI18n(){
     document.querySelectorAll('[data-i18n]').forEach(function(el){
       el.textContent = t(el.getAttribute('data-i18n'));
     });
-    // Невидимий підпис іншою мовою: ширина кнопки не залежить від мови (див. [data-sizer-text])
+    // Invisible label in the other language: button width does not depend on the language (see [data-sizer-text])
     var otherDict = I18N[currentLang === 'uk' ? 'en' : 'uk'];
     document.querySelectorAll('[data-sizer]').forEach(function(el){
       var other = otherDict[el.getAttribute('data-i18n')];
@@ -1450,7 +1464,7 @@ main{
     if(typeof langMenuSync === 'function') langMenuSync();
     applyStaticI18n();
 
-    // Перерендерюємо все, що вже намальовано з текстом попередньої мови
+    // Re-render everything already drawn with the previous language's text
     render();
     if(!bulkBar.hidden) updateBulkBar();
     if(!detailOverlay.hidden && currentDetailId) openDetail(currentDetailId);
@@ -1556,9 +1570,9 @@ main{
   var fertCalGrid = document.getElementById('fertCalGrid');
   var fertCalSelectedList = document.getElementById('fertCalSelectedList');
 
-  // Максимальний рівень підсвітки — 5. Досягається вже при 10+ рослинах на
-  // одну дату (тобто і 10, і 30 рослин виглядають однаково інтенсивно) —
-  // подальше збільшення кількості не додає візуальної інформації.
+  // The maximum highlight level is 5. It is reached at 10+ plants on
+  // one date (so 10 and 30 plants look equally intense) —
+  // a further increase in count adds no visual information.
   function fertCalGetHighlightLevel(count){
     if(!count || count <= 0) return 0;
     if(count === 1) return 1;
@@ -1583,7 +1597,7 @@ main{
     return y + '-' + m + '-' + day;
   }
 
-  // Тільки рослини з увімкненим добривом беруть участь у календарі (FC-011)
+  // Only plants with fertilizing turned on take part in the calendar (FC-011)
   function fertCalBuildMaps(){
     var lastMap = {}, nextMap = {};
     plants.forEach(function(p){
@@ -1657,7 +1671,7 @@ main{
 
     var monthDate = new Date(calFertViewYear, calFertViewMonth, 1);
     var monthLabelText = monthDate.toLocaleDateString(t('dateLocale'), { month:'long', year:'numeric' });
-    // Прибираємо суфікс "р." після року в українській локалі
+    // Strip the "р." suffix after the year in the Ukrainian locale
     monthLabelText = monthLabelText.replace(/\s*р\.?\s*$/i, '');
     monthLabelText = monthLabelText.charAt(0).toUpperCase() + monthLabelText.slice(1);
     fertCalMonthLabel.textContent = monthLabelText;
@@ -1665,7 +1679,7 @@ main{
     var maps = fertCalBuildMaps();
     var todayIso = todayISO();
     var firstDay = new Date(calFertViewYear, calFertViewMonth, 1);
-    var startOffset = (firstDay.getDay() + 6) % 7; // понеділок = 0
+    var startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
     var daysInMonth = new Date(calFertViewYear, calFertViewMonth + 1, 0).getDate();
 
     fertCalGrid.innerHTML = '';
@@ -1753,7 +1767,7 @@ main{
           var data = await r.json();
           plants = data.plants || null;
         }
-      }catch(e){ /* API недоступне — йдемо далі */ }
+      }catch(e){ /* API unavailable — move on */ }
     }
     if(plants === null){
       try{
@@ -1765,7 +1779,7 @@ main{
     loadAllPhotos();
   }
 
-  // Приводить будь-яке старе/нове значення фото до єдиного формату: масив {id, url, date}
+  // Normalizes any old/new photo value to a single format: an array of {id, url, date}
   function normalizePhotos(raw){
     if(!raw) return [];
     if(Array.isArray(raw)){
@@ -1787,7 +1801,7 @@ main{
     return arr[arr.length - 1].url;
   }
 
-  // Зберігає ЛИШЕ текстові дані рослин (без фото) — завжди лишається легким
+  // Saves ONLY the plants' text data (no photos) — always stays lightweight
   async function savePlantsMeta(){
     var metaPlants = plants.map(function(p){
       var copy = {};
@@ -1798,7 +1812,7 @@ main{
       try{
         await window.storage.set(STORAGE_KEY, JSON.stringify(plants), false);
         return true;
-      }catch(e){ /* впало — йдемо далі */ }
+      }catch(e){ /* failed — move on */ }
     }
     try{
       var r = await fetch('/api/plants', {
@@ -1807,7 +1821,7 @@ main{
         body: JSON.stringify({ id: HOUSEHOLD_ID, plants: metaPlants })
       });
       if(r.ok) return true;
-    }catch(e){ /* API недоступне — йдемо далі */ }
+    }catch(e){ /* API unavailable — move on */ }
     try{
       localStorage.setItem(STORAGE_KEY, JSON.stringify(plants));
     }catch(e){
@@ -1816,7 +1830,7 @@ main{
     return false;
   }
 
-  // Зберігає ВСІ фото однієї рослини (масив) одним записом у базі
+  // Saves ALL photos of one plant (an array) as a single database record
   var lastPhotoError = '';
   async function savePhoto(plantId, photos){
     lastPhotoError = '';
@@ -1852,9 +1866,9 @@ main{
     return null;
   }
 
-  // Підвантажує фото всіх рослин у фоні, невеликими партіями, і оновлює картки по мірі надходження
+  // Loads photos of all plants in the background, in small batches, and updates the cards as they arrive
   async function loadAllPhotos(){
-    if(typeof window.storage !== 'undefined' && window.storage) return; // у Claude-артефакті фото вже в самому записі
+    if(typeof window.storage !== 'undefined' && window.storage) return; // in a Claude artifact the photos are already in the record itself
     var CONCURRENCY = 6;
     var queue = plants.slice();
     async function worker(){
@@ -1876,12 +1890,12 @@ main{
   }
 
   function render(){
-    // Захист від "привидів" у режимі перетягування: якщо саме зараз триває
-    // drag картки (палець/курсор ще не відпущено), grid.innerHTML='' нижче
-    // видалив би картку просто з-під пальця — pointerup на ній більше не
-    // спрацював би, і прибирання (cleanup) ніколи б не відбулось. Тож поки
-    // triває drag — відкладаємо перерендер і виконуємо його одразу після
-    // завершення drag (див. onCardDragEnd).
+    // Guard against "ghosts" in reorder mode: if a card drag is in progress
+    // right now (finger/cursor not released yet), grid.innerHTML='' below
+    // would remove the card right from under the finger — pointerup on it would no longer
+    // fire, and cleanup would never happen. So while
+    // a drag is in progress we postpone the re-render and run it right after
+    // the drag ends (see onCardDragEnd).
     if(dragState){
       renderPending = true;
       return;
@@ -1927,7 +1941,7 @@ main{
     visiblePlants.forEach(function(p){ grid.appendChild(renderCard(p)); });
   }
 
-  // ---------- Drag-n-drop для режиму "Змінити порядок" ----------
+  // ---------- Drag-n-drop for "Change order" mode ----------
   var dragState = null;
   var repositionRafId = null;
   var pendingPointerX = 0, pendingPointerY = 0;
@@ -1937,7 +1951,7 @@ main{
 
  function initCardDrag(handle, card, plantId){
   handle.addEventListener('pointerdown', function(e){
-    if(e.button !== undefined && e.button !== 0) return; // тільки ліва кнопка миші
+    if(e.button !== undefined && e.button !== 0) return; // left mouse button only
 
     var rect = card.getBoundingClientRect();
     dragState = {
@@ -1981,15 +1995,15 @@ main{
     ds.card.style.top = rect.top + 'px';
     ds.active = true;
 
-    // Набір карток не змінюється протягом усього drag (ми не робимо render()
-    // посеред перетягування — це вже гарантовано окремим фіксом), тож досить
-    // зібрати список один раз тут, а не робити querySelectorAll по всій сітці
-    // на кожен кадр. При великій кількості рослин це помітно знімає
-    // навантаження саме під час авто-скролу вниз.
+    // The set of cards does not change during the whole drag (we do not call render()
+    // mid-drag — that is already guaranteed by a separate fix), so it is enough
+    // to collect the list once here instead of running querySelectorAll over the whole grid
+    // on every frame. With many plants this noticeably reduces
+    // the load, especially during auto-scroll down.
     ds.otherCards = Array.from(grid.querySelectorAll('.plant-card:not(.dragging-card):not(.reorder-placeholder)'));
   }
 
-// Пересуває плейсхолдер до найближчої картки під точкою (x, y)
+// Moves the placeholder to the nearest card under the point (x, y)
 function repositionPlaceholder(x, y){
   var ds = dragState;
   if(!ds || !ds.active) return;
@@ -1997,10 +2011,10 @@ function repositionPlaceholder(x, y){
   var cards = ds.otherCards;
   if(!cards || !cards.length) return;
 
-  // Читаємо всі rect一 РАЗ за виклик (а не по колу всередині forEach з паралельними
-  // записами) — саме почергове читання/запис макета на кожен pixel руху миші
-  // й було головною причиною "смикання": браузер змушений синхронно
-  // перераховувати layout по кілька разів на кожен pointermove.
+  // Read all rects ONCE per call (not in a loop inside forEach with interleaved
+  // writes) — alternating layout reads/writes on every pixel of mouse movement
+  // was the main cause of the "jitter": the browser had to synchronously
+  // recalculate layout several times on every pointermove.
   var closest = null;
   var closestDistance = Infinity;
   var closestRect = null;
@@ -2021,16 +2035,16 @@ function repositionPlaceholder(x, y){
 
   if(!closest) return;
 
-  // ВАЖЛИВО: це сітка з кількома колонками (2-4 в ряд), а не список в один стовпчик.
-  // Якщо курсор вертикально перебуває в межах рядка цільової картки — порівнюємо по X (ліво/право).
-  // Якщо курсор явно вище/нижче рядка картки — тоді вже по Y (інший рядок).
+  // IMPORTANT: this is a grid with several columns (2-4 per row), not a single-column list.
+  // If the cursor is vertically within the target card's row — compare by X (left/right).
+  // If the cursor is clearly above/below the card's row — then compare by Y (another row).
   var sameRow = (y >= closestRect.top && y <= closestRect.bottom);
   var before;
   if(sameRow){
-    // Невеликий "мертвий" буфер навколо середини картки (гістерезис) —
-    // без нього курсор, що стоїть майже точно посередині, перемикав би
-    // "до/після" на кожен субпіксельний рух миші, і плейсхолдер стрибав
-    // би вперед-назад щокадру.
+    // A small "dead" buffer around the middle of the card (hysteresis) —
+    // without it, a cursor sitting almost exactly in the middle would toggle
+    // "before/after" on every sub-pixel mouse movement, and the placeholder would jump
+    // back and forth every frame.
     var midX = closestRect.left + closestRect.width / 2;
     var buffer = Math.min(16, closestRect.width * 0.12);
     if(x < midX - buffer) before = true;
@@ -2077,10 +2091,10 @@ function repositionPlaceholder(x, y){
 
   ds.lastX = e.clientX;
   ds.lastY = e.clientY;
-  // Позицію картки, що тягнеться, рухаємо одразу (це просто transform-подібний
-  // стиль, дешево), а важку роботу — пошук найближчої картки й переставляння
-  // плейсхолдера — відкладаємо до наступного кадру замальовки через
-  // scheduleReposition (спільний з авто-скролом, щоб не рахувати двічі за кадр).
+  // The dragged card's position is updated immediately (it is just a transform-like
+  // style, cheap), while the heavy work — finding the nearest card and moving
+  // the placeholder — is deferred to the next animation frame via
+  // scheduleReposition (shared with auto-scroll, so it is not computed twice per frame).
   ds.card.style.left = (e.clientX - ds.grabOffsetX) + 'px';
   ds.card.style.top = (e.clientY - ds.grabOffsetY) + 'px';
 
@@ -2103,12 +2117,12 @@ function repositionPlaceholder(x, y){
         if(autoScrollSpeed === 0) return;
         var before = window.scrollY;
         window.scrollBy(0, autoScrollSpeed);
-        // ВАЖЛИВО: раніше тут напряму викликався repositionPlaceholder() —
-        // окремо від rAF-циклу з onCardDragMove. Під час авто-скролу (саме
-        // сценарій "тягну вниз, рослин багато") обидва шляхи спрацьовували
-        // паралельно щокадру — подвійний прохід по всіх картках з
-        // getBoundingClientRect(). Тепер обидва йдуть через один
-        // scheduleReposition(), тож на кадр — максимум один важкий перерахунок.
+        // IMPORTANT: repositionPlaceholder() used to be called directly here —
+        // separately from the rAF loop of onCardDragMove. During auto-scroll (exactly
+        // the "dragging down, many plants" scenario) both paths fired
+        // in parallel every frame — a double pass over all cards with
+        // getBoundingClientRect(). Now both go through a single
+        // scheduleReposition(), so there is at most one heavy recalculation per frame.
         if(window.scrollY !== before && dragState && dragState.active){
           scheduleReposition(dragState.lastX, dragState.lastY);
         }
@@ -2125,15 +2139,15 @@ function repositionPlaceholder(x, y){
   async function onCardDragEnd(e){
   var ds = dragState;
   if(!ds) return;
-  // ВАЖЛИВО (мобільний баг): раніше тут була перевірка `e.pointerId !== ds.pointerId`,
-  // і якщо вона не збігалась (на телефонах під час авто-скролу трапляється, що
-  // pointerup/pointercancel прилітає з "іншим" pointerId, ніж очікувалось),
-  // функція просто виходила — БЕЗ releasePointerCapture, без прибирання
-  // dragState. Захоплення вказівника (pointer capture) лишалося на кнопці
-  // "тягання" назавжди, і браузер продовжував направляти ВСІ дотики саме
-  // туди замість того, щоб дати сторінці скролитись — звідси "фриз, не можу
-  // скролити". Ми ніколи не тягаємо дві картки одночасно, тож тепер будь-який
-  // up/cancel завершує поточний єдиний drag, незалежно від pointerId.
+  // IMPORTANT (mobile bug): there used to be an `e.pointerId !== ds.pointerId` check here,
+  // and if it did not match (on phones during auto-scroll it happens that
+  // pointerup/pointercancel arrives with a "different" pointerId than expected),
+  // the function simply returned — WITHOUT releasePointerCapture and without cleaning up
+  // dragState. The pointer capture stayed on the drag handle
+  // forever, and the browser kept routing ALL touches
+  // there instead of letting the page scroll — hence the "freeze, can't
+  // scroll". We never drag two cards at once, so now any
+  // up/cancel ends the current (single) drag, regardless of pointerId.
 
   stopAutoScroll();
   if(repositionRafId !== null){
@@ -2357,7 +2371,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     detailActivePhotoIdx = (plant.photos && plant.photos.length) ? plant.photos.length - 1 : 0;
     renderDetailMainPhoto(plant);
 
-    // Галерея мініатюр
+    // Thumbnail gallery
     detailGallery.innerHTML = '';
     var photos = plant.photos || [];
     if(photos.length > 1){
@@ -2399,7 +2413,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     prevPlantBtn.style.display = plants.length > 1 ? 'flex' : 'none';
     nextPlantBtn.style.display = plants.length > 1 ? 'flex' : 'none';
 
-    // Скидаємо блок питання ШІ при переході на іншу рослину
+    // Reset the AI question block when switching to another plant
     questionInput.value = '';
     aiAnswerBox.hidden = true;
     aiAnswerBox.textContent = '';
@@ -2413,7 +2427,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
   prevPlantBtn.addEventListener('click', function(){ showAdjacentPlant(-1); });
   nextPlantBtn.addEventListener('click', function(){ showAdjacentPlant(1); });
 
-  // ---------- Lightbox (перегляд одного фото на весь екран) ----------
+  // ---------- Lightbox (single photo full screen) ----------
   var lightboxOverlay = document.getElementById('lightboxOverlay');
   var lightboxImg = document.getElementById('lightboxImg');
   function openLightbox(url){
@@ -2425,7 +2439,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
   lightboxOverlay.addEventListener('mousedown', function(e){ lightboxMouseDownOnBackdrop = (e.target === lightboxOverlay); });
   lightboxOverlay.addEventListener('click', function(e){ if(e.target === lightboxOverlay && lightboxMouseDownOnBackdrop) lightboxOverlay.hidden = true; });
 
-  // ---------- Порівняння фото до/після ----------
+  // ---------- Before/after photo comparison ----------
   var compareOverlay = document.getElementById('compareOverlay');
   var compareGrid = document.getElementById('compareGrid');
   var comparePanel = document.getElementById('comparePanel');
@@ -2515,7 +2529,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     }
   }, { passive: true });
 
-  // ---------- Питання ШІ (діагностика проблем рослини) ----------
+  // ---------- AI question (plant problem diagnosis) ----------
   var questionInput = document.getElementById('questionInput');
   var askAiBtn = document.getElementById('askAiBtn');
   var aiAnswerBox = document.getElementById('aiAnswerBox');
@@ -2584,7 +2598,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     }, 160);
   }
 
-  // Свайп для переходу між рослинами в деталях
+  // Swipe to move between plants in the details view
   var touchStartX = null, touchStartY = null;
   detailPanel.addEventListener('touchstart', function(e){
     if(e.touches.length !== 1) return;
@@ -2641,7 +2655,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
     if(!iso) return;
 
     if(activeDatePopover.type === 'bulk'){
-      var effectiveWater = bulkApplyWater || bulkApplyFert; // добриво рідке — удобрення завжди означає й полив
+      var effectiveWater = bulkApplyWater || bulkApplyFert; // fertilizer is liquid — fertilizing always means watering too
       var snapshot = [];
       plants.forEach(function(p){
         if(selectedIds[p.id]){
@@ -2668,7 +2682,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
         plant.lastWatered = iso;
         flashBtnLabel(waterBtn, 'water');
       } else {
-        // добриво рідке — удобрення завжди означає й полив
+        // fertilizer is liquid — fertilizing always means watering too
         plant.lastFertilized = iso;
         plant.lastWatered = iso;
         flashBtnLabel(fertBtn, 'fert');
@@ -2696,7 +2710,7 @@ try{ ds.handle.releasePointerCapture(ds.pointerId); }catch(err){}
 var addPlantBtn = document.getElementById('addPlantBtn');
 var homeLogoBtn = document.getElementById('homeLogoBtn');
 var langSwitcherBtn = document.getElementById('langSwitcherBtn');
-// ---------- Меню мови (UA / EN) ----------
+// ---------- Language menu (UA / EN) ----------
 var langList = document.getElementById('langList');
 var langOptions = Array.prototype.slice.call(langList.querySelectorAll('[role=option]'));
 var langActiveIndex = 0;
@@ -2802,7 +2816,7 @@ if(homeLogoBtn){
   
 syncAddPlantDisabledState();
   
-  // ---------- Reorder (зміна порядку рослин) ----------
+  // ---------- Reorder (changing the plant order) ----------
   var reorderToggle = document.getElementById('reorderToggle');
   function exitReorderMode(){
     reorderMode = false;
@@ -2822,12 +2836,12 @@ syncAddPlantDisabledState();
     render();
   });
 
-  // ---------- Bulk (масове відмічання) ----------
+  // ---------- Bulk (mass marking) ----------
   var bulkToggle = document.getElementById('bulkToggle');
   var bulkBar = document.getElementById('bulkBar');
   var bulkCount = document.getElementById('bulkCount');
 
-  // ---------- Відкат останньої масової дії ----------
+  // ---------- Undo the last bulk action ----------
   var undoToast = document.getElementById('undoToast');
   var undoToastText = document.getElementById('undoToastText');
   var undoToastBtn = document.getElementById('undoToastBtn');
@@ -2886,8 +2900,8 @@ syncAddPlantDisabledState();
     render();
   });
 
-  // "Відмітити всі": якщо режим ще не увімкнено — вмикає його, і відмічає всі
-  // рослини, які зараз видно в списку (з урахуванням активного фільтра статусу)
+  // "Select all": if the mode is not on yet — turns it on, and selects all
+  // plants currently visible in the list (taking the active status filter into account)
   document.getElementById('selectAllBtn').addEventListener('click', function(){
     if(!bulkMode){
       bulkMode = true;
@@ -2928,7 +2942,7 @@ syncAddPlantDisabledState();
   bulkFertToggle.addEventListener('click', function(){
     bulkApplyFert = !bulkApplyFert;
     bulkFertToggle.classList.toggle('active', bulkApplyFert);
-    // добриво рідке — удобрення завжди означає й полив
+    // fertilizer is liquid — fertilizing always means watering too
     if(bulkApplyFert && !bulkApplyWater){
       bulkApplyWater = true;
       bulkWaterToggle.classList.add('active');
@@ -2982,9 +2996,9 @@ syncAddPlantDisabledState();
   formOverlay.addEventListener('mousedown', function(e){ formMouseDownOnBackdrop = (e.target === formOverlay); });
   formOverlay.addEventListener('click', function(e){ if(e.target === formOverlay && formMouseDownOnBackdrop) closeForm(); });
 
-  // Мова форми фіксується при відкритті (LC-021): в UA-формі редагуються name/instructions,
-  // в EN-формі — nameEn/instructionsEn (LC-020).
-  var formLang = 'uk';
+  // The form's language is locked when it opens (LC-021): the UA form edits name/instructions,
+  // the EN form edits nameEn/instructionsEn (LC-020).
+  var formLang = 'en';
   var formInitialName = '';
   var nameLangHint = document.getElementById('nameLangHint');
 
@@ -3003,7 +3017,7 @@ syncAddPlantDisabledState();
     var shownName = plant ? localizedTextFor(formLang, plant.name, plant.nameEn) : '';
     document.getElementById('nameInput').value = shownName;
     formInitialName = shownName;
-    // В англійській формі редагування назву можна очистити: тоді знову покажеться оригінал (LC-024)
+    // In the English edit form the name can be cleared: then the original is shown again (LC-024)
     document.getElementById('nameInput').required = !(plant && formLang === 'en');
     nameLangHint.hidden = true;
     document.getElementById('latinInput').value = plant ? (plant.latin || '') : '';
@@ -3061,7 +3075,7 @@ syncAddPlantDisabledState();
   function compressImage(file, maxWidth, quality){
     maxWidth = maxWidth || 500;
     quality = quality || 0.6;
-    var targetBytes = 180 * 1024; // ~180KB — з запасом під ліміт бази
+    var targetBytes = 180 * 1024; // ~180KB — leaves headroom under the database limit
     return new Promise(function(resolve, reject){
       var reader = new FileReader();
       reader.onload = function(e){
@@ -3103,7 +3117,7 @@ syncAddPlantDisabledState();
     fertFields.style.display = fertEnabledCheckbox.checked ? 'flex' : 'none';
   });
 
-  var aiAutoFillDone = false; // щоб не запускати автопідбір повторно для тієї ж форми без потреби
+  var aiAutoFillDone = false; // so autofill does not run again for the same form without need
 
   async function runAiSuggest(opts){
     var nameVal = document.getElementById('nameInput').value.trim();
@@ -3192,13 +3206,13 @@ syncAddPlantDisabledState();
       lastFertilized: document.getElementById('lastFertilizedInput').value || todayISO(),
       instructions: document.getElementById('instructionsInput').value.trim()
     };
-    // Англійська версія (LC-022 … LC-027). Інші поля цього запису форма не чіпає.
+    // English version (LC-022 … LC-027). The form does not touch the other fields of this record.
     function englishVersion(entered, original){
       return entered && entered !== String(original || '').trim() ? entered : '';
     }
     if(existing){
       if(enEdit){
-        // EN-форма: оригінал не змінюється, пишемо лише nameEn / instructionsEn
+        // EN form: the original is unchanged, we write only nameEn / instructionsEn
         var enName = englishVersion(name, existing.name);
         var enInstr = englishVersion(data.instructions, existing.instructions);
         data.name = existing.name;
@@ -3206,12 +3220,12 @@ syncAddPlantDisabledState();
         if(enName) data.nameEn = enName;
         if(enInstr) data.instructionsEn = enInstr;
       } else {
-        // UA-форма: англійська версія лишається як була
+        // UA form: the English version stays as it was
         if(existing.nameEn) data.nameEn = existing.nameEn;
         if(existing.instructionsEn) data.instructionsEn = existing.instructionsEn;
       }
     } else if(formLang === 'en'){
-      // Нова рослина в EN-інтерфейсі: введене стає і оригіналом, і англійською версією (LC-026)
+      // New plant in the EN UI: the input becomes both the original and the English version (LC-026)
       data.nameEn = name;
       if(data.instructions) data.instructionsEn = data.instructions;
     }
@@ -3256,9 +3270,9 @@ syncAddPlantDisabledState();
   });
 
 
-  // ---------- Нагадування в Telegram (Feature 9, PN-*) ----------
-  // Стан «увімкнено» зберігається в цьому браузері для цього списку (PN-006):
-  // у localStorage лежить токен вимкнення. Саме підключення зберігається на сервері.
+  // ---------- Telegram reminders (Feature 9, PN-*) ----------
+  // The "on" state is stored in this browser for this list (PN-006):
+  // localStorage holds the unsubscribe token. The connection itself is stored on the server.
   var REMINDER_KEY = 'leaflog_reminder_' + HOUSEHOLD_ID;
   var TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
   var reminderToken = null;
@@ -3273,7 +3287,7 @@ syncAddPlantDisabledState();
   var reminderTitleEl = document.getElementById('reminderTitle');
   var reminderBody = document.getElementById('reminderBody');
   var reminderActions = document.getElementById('reminderActions');
-  var reminderPending = null;   // {code, token, botUrl} поки чекаємо Start у боті
+  var reminderPending = null;   // {code, token, botUrl} while we wait for Start in the bot
   var reminderTimer = null;
   var reminderView = 'explain';
   var reminderBusy = false;
@@ -3309,7 +3323,7 @@ syncAddPlantDisabledState();
     return b;
   }
 
-  // Малює потрібний вигляд вікна. Весь текст вставляється через textContent.
+  // Draws the required view of the dialog. All text is inserted via textContent.
   function reminderShow(view, extra){
     reminderView = view;
     reminderBody.textContent = '';
@@ -3382,7 +3396,7 @@ syncAddPlantDisabledState();
     reminderBtn.focus();
   }
 
-  // PN-003/004: код просимо лише після підтвердження користувача
+  // PN-003/004: we request the code only after the user confirms
   async function reminderStart(){
     if(reminderBusy) return;
     reminderBusy = true;
@@ -3412,7 +3426,7 @@ syncAddPlantDisabledState();
     }
   }
 
-  // PN-006: перевіряємо, чи створено підключення (поки вікно відкрите й коли користувач повертається на сторінку)
+  // PN-006: check whether the connection was created (while the dialog is open and when the user comes back to the page)
   async function reminderCheck(){
     if(!reminderPending || reminderOverlay.hidden) return;
     var pending = reminderPending;
@@ -3443,7 +3457,7 @@ syncAddPlantDisabledState();
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'off', id: HOUSEHOLD_ID, token: reminderToken })
       });
-      // 403: підключення вже немає на сервері (наприклад, /stop у боті) — стан у браузері теж скидаємо
+      // 403: the connection no longer exists on the server (e.g. /stop in the bot) — reset the browser state too
       if(r.ok || r.status === 403){
         reminderStoreClear();
         reminderRenderButton();
@@ -3465,7 +3479,7 @@ syncAddPlantDisabledState();
   reminderOverlay.addEventListener('click', function(e){ if(e.target === reminderOverlay && reminderMouseDownOnBackdrop) reminderCloseDialog(); });
   window.addEventListener('focus', reminderCheck);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) reminderCheck(); });
-  // Клавіатура: Escape закриває вікно, Tab не виходить за межі вікна
+  // Keyboard: Escape closes the dialog, Tab does not leave the dialog
   reminderOverlay.addEventListener('keydown', function(e){
     if(e.key === 'Escape'){ e.stopPropagation(); reminderCloseDialog(); return; }
     if(e.key !== 'Tab') return;

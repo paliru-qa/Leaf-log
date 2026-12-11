@@ -30,20 +30,20 @@ export class PlantFormModal {
   constructor(page: Page) {
     this.root = page.locator('#formOverlay');
     this.title = this.root.getByRole('heading', { level: 2 });
-    this.nameInput = this.root.getByRole('textbox', { name: uiName('Назва рослини *', 'Plant name *') });
+    this.nameInput = this.root.getByRole('textbox', { name: uiName('Plant name *', 'Назва рослини *') });
     this.nameLangHint = this.root.getByRole('note');
-    this.latinInput = this.root.getByRole('textbox', { name: uiName('Латинська назва', 'Latin name') });
-    this.roomInput = this.root.getByRole('textbox', { name: uiName('Кімната / підвіконня', 'Room / windowsill') });
-    this.waterFreqInput = this.root.getByRole('spinbutton', { name: uiName('Полив кожні (днів)', 'Water every (days)') });
-    this.fertFreqInput = this.root.getByRole('spinbutton', { name: uiName('Добриво кожні (днів)', 'Fertilize every (days)') });
-    this.instructionsInput = this.root.getByRole('textbox', { name: uiName('Інструкції з догляду', 'Care instructions') });
-    this.aiGenerateButton = this.root.getByRole('button', { name: uiName('✨ Згенерувати ШІ', '✨ Generate with AI') });
+    this.latinInput = this.root.getByRole('textbox', { name: uiName('Latin name', 'Латинська назва') });
+    this.roomInput = this.root.getByRole('textbox', { name: uiName('Room / windowsill', 'Кімната / підвіконня') });
+    this.waterFreqInput = this.root.getByRole('spinbutton', { name: uiName('Water every (days)', 'Полив кожні (днів)') });
+    this.fertFreqInput = this.root.getByRole('spinbutton', { name: uiName('Fertilize every (days)', 'Добриво кожні (днів)') });
+    this.instructionsInput = this.root.getByRole('textbox', { name: uiName('Care instructions', 'Інструкції з догляду') });
+    this.aiGenerateButton = this.root.getByRole('button', { name: uiName('✨ Generate with AI', '✨ Згенерувати ШІ') });
     this.photoInput = page.locator('#photoInput');
     this.photoThumbs = page.locator('#photoThumbs .photo-thumb img');
-    this.saveButton = this.root.getByRole('button', { name: uiName('Зберегти', 'Save') });
-    this.deleteButton = this.root.getByRole('button', { name: uiName('Видалити рослину', 'Delete plant') });
-    this.closeButton = this.root.getByRole('button', { name: uiName('Закрити', 'Close') });
-    this.cancelButton = this.root.getByRole('button', { name: uiName('Скасувати', 'Cancel') });
+    this.saveButton = this.root.getByRole('button', { name: uiName('Save', 'Зберегти') });
+    this.deleteButton = this.root.getByRole('button', { name: uiName('Delete plant', 'Видалити рослину') });
+    this.closeButton = this.root.getByRole('button', { name: uiName('Close', 'Закрити') });
+    this.cancelButton = this.root.getByRole('button', { name: uiName('Cancel', 'Скасувати') });
   }
 
   /** Closes the form without saving: the × button, "Cancel", or a click on the backdrop. */

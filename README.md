@@ -5,7 +5,7 @@
 
 End-to-end QA work on a **live web application**: requirements reverse-engineered from the product, a test plan and checklist, a Playwright automation suite, bug reports, and a security review.
 
-**The application:** LeafLOG is a bilingual (UA/EN) plant care tracker: watering and fertilizing schedules, shared plant lists by link, a fertilizing calendar, photo before/after comparison and AI-assisted care features.
+**The application:** LeafLOG is a bilingual (EN/UA) plant care tracker: watering and fertilizing schedules, shared plant lists by link, a fertilizing calendar, photo before/after comparison and AI-assisted care features.
 
 | | |
 |---|---|
@@ -62,7 +62,7 @@ End-to-end QA work on a **live web application**: requirements reverse-engineere
 
 ## Test automation
 
-Playwright + TypeScript. Test titles and comments are in English, with stable IDs (`C1`, `W2`, `A5`, `LC-027` …) that map to the checklist and requirements. The application UI is Ukrainian, so UI labels and plant names in assertions stay in Ukrainian (titles give the English meaning, for example `"Полито" (Watered)`).
+Playwright + TypeScript. Test titles and comments are in English, with stable IDs (`C1`, `W2`, `A5`, `LC-027` …) that map to the checklist and requirements. The application is English-first with a Ukrainian UI as the second language, so tests run in the English UI by default and use English test data. Ukrainian appears only where the Ukrainian UI or Ukrainian content is what is being checked, always next to the English meaning, for example `"Watered" ("Полито")`.
 
 UI specs are in [`tests/e2e/`](tests/e2e/) (Playwright project `chromium`); specs that call the API handlers directly are in [`tests/api/`](tests/api/) (project `api`, no browser).
 
@@ -73,7 +73,7 @@ UI specs are in [`tests/e2e/`](tests/e2e/) (Playwright project `chromium`); spec
 | `e2e/watering.spec.ts` | watering and fertilizing status logic, boundary values, date popover |
 | `e2e/filters.spec.ts` | status filters and empty filter state |
 | `e2e/bulk.spec.ts`, `e2e/modes.spec.ts`, `e2e/reorder-details.spec.ts` | bulk actions with undo, Caretaker mode, reorder, mode exclusivity, details view |
-| `e2e/localization.spec.ts` | UA ⇄ EN switching across screens, persistence |
+| `e2e/localization.spec.ts` | EN ⇄ UA switching across screens, default language from the browser, persistence |
 | `e2e/localized-content*.spec.ts` | English plant name/instructions: display fallback, form saving, hint, data preserved by other actions |
 | `e2e/ai.spec.ts`, `api/api-ai-language.spec.ts` | AI generation and Q&A flows, retry, language sent to the API |
 | `e2e/shared-list.spec.ts` | list id in the URL, switching lists, copy link |

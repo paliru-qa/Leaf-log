@@ -7,7 +7,11 @@ import { makePlant, monsteraWithEnglish } from '../data/plants';
 // Feature: English version of plant name and instructions (LC-010 … LC-016, AC-LC-01 … 04, 13).
 // Stage "display": plants with nameEn / instructionsEn fields are served by the API mock;
 // the form for entering them is a separate stage.
-// Ukrainian strings in values are test data (plant names, instructions) or the app's real UI text.
+// Plants here were typed in Ukrainian (the original) and may have an English version (nameEn / instructionsEn).
+// Ukrainian values used as test data: Монстера = Monstera, Фікус = Ficus, Алоє = Aloe, Бегонія = Begonia,
+// "Монстера велика" = "Big monstera", "Монстера 2" = "Monstera 2", "Нова рослина" = "New plant", "Інша назва" = "Another name",
+// "Вітальня" = "Living room", "Не переливати" = "Do not overwater", "Рідко поливати" / "Поливати рідко" = "Water rarely",
+// "Поливати після підсихання ґрунту" = "Water when the soil is dry".
 
 test.describe('Localized content: display', () => {
   test('AC-LC-01: without English fields the EN UI shows the original', async ({ openApp, app }) => {
@@ -90,13 +94,13 @@ test.describe('Localized content: display', () => {
       ],
     });
 
-    // Фікус: name — original, instructions — English
+    // Фікус (Ficus): name — original, instructions — English
     await app.openCard('Фікус');
     await expect(app.detail.name).toHaveText('Фікус');
     await expect(app.detail.instructions).toHaveText('Do not overwater');
     await app.detail.close();
 
-    // Алоє: name — English, instructions — original
+    // Алоє (Aloe): name — English, instructions — original
     await app.openCard('Aloe');
     await expect(app.detail.name).toHaveText('Aloe');
     await expect(app.detail.instructions).toHaveText('Рідко поливати');

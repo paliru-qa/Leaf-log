@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return res.status(500).json({
-      error: 'Не знайдено GROQ_API_KEY у змінних середовища Vercel. Додай його в Project Settings → Environment Variables.'
+      error: 'GROQ_API_KEY is not set in the Vercel environment variables. Add it in Project Settings → Environment Variables.'
     });
   }
 
@@ -16,27 +16,28 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body); } catch (e) { body = {}; }
   }
   const { name, latin, room, question } = body || {};
-  // Мова відповіді = мова інтерфейсу. Усе, що не 'en', трактуємо як українську (значення за замовчуванням).
-  const lang = body && body.lang === 'en' ? 'en' : 'uk';
+  // Answer language = UI language. Anything other than 'uk' is treated as English (the default).
+  const lang = body && body.lang === 'uk' ? 'uk' : 'en';
   if (!name || !question) {
     return res.status(400).json({ error: lang === 'en' ? 'Plant name or question is missing' : 'Не вказано назву рослини або питання' });
   }
+  const answerLanguage = lang === 'en' ? 'English' : 'Ukrainian';
 
   const systemPrompt =
-    'Ти — досвідчений консультант-фітопатолог з догляду за кімнатними й балконними рослинами. ' +
-    (lang === 'en' ? 'Відповідай англійською, ' : 'Відповідай українською, ') + 'стисло і по суті, без вступів, привітань і зайвих пояснень. ' +
-    'НІКОЛИ не вигадуй факти — якщо симптом неоднозначний, чесно перерахуй 2-3 найімовірніші причини, а не стверджуй одну як точну.';
+    'You are an experienced plant pathologist who advises on the care of indoor and balcony plants. ' +
+    'Answer in ' + answerLanguage + ', concisely and to the point, without introductions, greetings or unnecessary explanations. ' +
+    'NEVER make up facts — if a symptom is ambiguous, honestly list the 2-3 most likely causes instead of presenting one as certain.';
 
   const userPrompt =
-    `Рослина: "${name}"` +
+    `Plant: "${name}"` +
     (latin ? ` (${latin})` : '') +
-    (room ? `, розташування: ${room}` : '') +
-    `.\n\nВласник описує проблему: "${question}"\n\n` +
-    'Дай коротку відповідь у два кроки:\n' +
-    '1) Що це, ймовірно, таке — 1-2 найвірогідніші причини (коротко, без розлогих пояснень).\n' +
-    '2) Що конкретно робити — 2-3 чіткі дії.\n' +
-    'Максимум 5-6 коротких речень загалом. Без списків із зірочками, просто короткі речення чи речення з номерами. Без вступних фраз типу "Дякую за питання".' +
-    (lang === 'en' ? '\n\nIMPORTANT: write the whole answer in English (the question above may be in any language).' : '');
+    (room ? `, location: ${room}` : '') +
+    `.\n\nThe owner describes the problem: "${question}"\n\n` +
+    'Give a short answer in two steps:\n' +
+    '1) What it most likely is — the 1-2 most likely causes (briefly, without lengthy explanations).\n' +
+    '2) What exactly to do — 2-3 clear actions.\n' +
+    'At most 5-6 short sentences in total. No bulleted lists with asterisks, just short sentences or numbered sentences. No opening phrases like "Thanks for the question".\n\n' +
+    'IMPORTANT: write the whole answer in ' + answerLanguage + ' (the question above may be in any language).';
 
   function sleep(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
 
@@ -67,8 +68,8 @@ export default async function handler(req, res) {
     return result.status === 503 || result.status === 429 || /overload|high demand|unavailable|rate limit/i.test(msg);
   }
 
-  // llama-3.3-70b-versatile / llama-3.1-8b-instant deprecated Groq'ом — замінено на актуальні
-  // production-моделі (openai/gpt-oss-*). Якщо задано GROQ_MODEL у Vercel — використовується лише вона.
+  // llama-3.3-70b-versatile / llama-3.1-8b-instant were deprecated by Groq — replaced with current
+  // production models (openai/gpt-oss-*). If GROQ_MODEL is set in Vercel, only that model is used.
   const modelsToTry = process.env.GROQ_MODEL
     ? [process.env.GROQ_MODEL]
     : ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
@@ -100,7 +101,7 @@ export default async function handler(req, res) {
     }
 
     if (!lastResult.ok) {
-      var errMsg = (lastResult.data && lastResult.data.error && lastResult.data.error.message) || 'Помилка Groq API';
+      var errMsg = (lastResult.data && lastResult.data.error && lastResult.data.error.message) || (lang === 'en' ? 'Groq API error' : 'Помилка Groq API');
       if (isOverloaded(lastResult)) {
         errMsg = lang === 'en'
           ? 'Groq servers are overloaded right now. Please try again in a minute or two.'

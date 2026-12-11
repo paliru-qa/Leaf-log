@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   const redis = getRedis();
   if (!redis) {
     return res.status(500).json({
-      error: 'Не знайдено змінні середовища для Upstash Redis (перевір Project Settings → Environment Variables у Vercel).'
+      error: 'Upstash Redis environment variables are not set (check Project Settings → Environment Variables in Vercel).'
     });
   }
 

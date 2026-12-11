@@ -212,7 +212,7 @@ If CodeQL does not recognise the helper as a sanitizer, the alerts can be dismis
 When the plant name is a script payload, "Generate with AI" returns no usable data and the form ends up with the raw JSON text in the **Care instructions** field.
 
 ### Steps to Reproduce
-1. Open the site and click **"Додати рослину"**.
+1. Open the site and click **"Add plant"** ("Додати рослину").
 2. Enter `<img src=x onerror=alert(1)>` in the name field.
 3. Leave the name field (or click the AI generation button).
 4. Observe the **Care instructions** field.

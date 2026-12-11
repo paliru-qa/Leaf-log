@@ -42,12 +42,16 @@
 
 ---
 
-## 3. Language Switcher (UA / EN)
+## 3. Language Switcher (EN / UA)
 
 - [ ] Language switcher is visible in header row 1, right corner
-- [ ] Switcher shows current language (UA / EN)
-- [ ] User can switch from Ukrainian to English
+- [ ] Switcher shows current language (EN / UA); the list shows EN first, then UA
+- [ ] First visit with an English browser opens the English UI
+- [ ] First visit with a browser in another language (e.g. German) opens the English UI
+- [ ] First visit with a Ukrainian browser opens the Ukrainian UI
+- [ ] A saved language choice wins over the browser language
 - [ ] User can switch from English to Ukrainian
+- [ ] User can switch from Ukrainian to English
 - [ ] Switching language updates header controls, buttons, form labels, empty states
 - [ ] Switching language updates filter labels
 - [ ] Switching language updates detail view labels
@@ -132,7 +136,7 @@
 - [ ] New plant date fields default to current date
 - [ ] User can type date manually if browser allows
 - [ ] User can pick date from date picker
-- [ ] Fertilizing checkbox label reads "Увімкнути підживлення" (UA) / "Fertilizing enabled" (EN)
+- [ ] Fertilizing checkbox label reads "Fertilizing enabled" (EN) / "Увімкнути підживлення" (UA)
 - [ ] Form closes automatically after successful save
 - [ ] Closing form without save discards unsaved changes
 - [ ] Backdrop click closes form without saving
@@ -146,7 +150,7 @@
 - [ ] Edit form is prefilled with existing data
 - [ ] User can modify editable fields
 - [ ] Edited data is saved in current shared list
-- [ ] Fertilizing checkbox label reads "Увімкнути підживлення" (UA) / "Fertilizing enabled" (EN)
+- [ ] Fertilizing checkbox label reads "Fertilizing enabled" (EN) / "Увімкнути підживлення" (UA)
 - [ ] Form closes automatically after save
 - [ ] Closing Edit form without saving discards changes
 - [ ] Native date inputs are used in Edit mode
@@ -217,10 +221,10 @@
 - [ ] Watering interval is stored for plant
 - [ ] Last watered date is stored for plant
 - [ ] Watering status is calculated from current date, last watered date, and interval
-- [ ] Status "Полито" / "Watered" is shown when interval has not yet elapsed
-- [ ] Status "Полити" / "Water" is shown when due date is today
-- [ ] Status "Полити" / "Water" is shown when due date has passed (no separate "overdue" status)
-- [ ] Missing last watered date results in "Полити" / "Water" status
+- [ ] Status "Watered" / "Полито" is shown when interval has not yet elapsed
+- [ ] Status "Water" / "Полити" is shown when due date is today
+- [ ] Status "Water" / "Полити" is shown when due date has passed (no separate "overdue" status)
+- [ ] Missing last watered date results in "Water" / "Полити" status
 - [ ] Only two watering statuses exist: Watered and Water (no Overdue badge or color)
 - [ ] Single-plant Watered action opens date picker
 - [ ] Single-plant Watered action does not save immediately
@@ -356,7 +360,7 @@
 ## 20. Fertilizing Calendar
 
 - [ ] Calendar trigger is accessible from the legend/filter area, top-right corner
-- [ ] Trigger is icon-only (no text label), pink-colored to match "Удобрити"/"Удобрено" family
+- [ ] Trigger is icon-only (no text label), pink-colored to match the "Needs fertilizer" / "Fertilized" ("Удобрити" / "Удобрено") family
 - [ ] Trigger is positioned top-right on both desktop and mobile
 - [ ] Trigger does not visually overlap or touch adjacent filter chips
 - [ ] Trigger hover behavior matches legend chip hover (darkens/increases opacity on hover, not lightens)
@@ -376,7 +380,7 @@
 - [ ] Date number text remains readable (dark/black) regardless of highlight intensity
 - [ ] Selection ring on a clicked date stays fully inside that cell and never bleeds into an adjacent cell
 - [ ] Clicking a date displays the list of plants associated with that date below the calendar
-- [ ] Plant list under a selected date uses existing app terminology ("Удобрено" / "Удобрити") rather than custom labels
+- [ ] Plant list under a selected date uses existing app terminology ("Fertilized" / "Needs fertilizer", UA: "Удобрено" / "Удобрити") rather than custom labels
 - [ ] Selecting a date with no fertilizing activity shows an appropriate empty message
 - [ ] Calendar is view-only (no care actions can be triggered from the sidebar)
 - [ ] Sidebar closes via the X icon
@@ -569,7 +573,7 @@
 - [ ] Undo regression
 - [ ] Reorder persistence and drag-handle regression
 - [ ] Caretaker restrictions regression
-- [ ] Language switch regression (UA/EN across all screens)
+- [ ] Language switch regression (EN/UA across all screens)
 - [ ] Header/footer layout stability regression (desktop and mobile)
 - [ ] AI flow regression (care suggestions, Q&A, retry-on-empty behavior)
 - [ ] Shared list persistence regression

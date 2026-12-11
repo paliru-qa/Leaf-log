@@ -6,7 +6,11 @@ import { captureDialogs } from '../helpers/dialogs';
 import { App as AppPage, type App } from '../pages/App';
 
 // Feature: English version of plant name and instructions, stage "form" (LC-020 … LC-043, AC-LC-05 … 12, 14).
-// Ukrainian strings in values are test data (plant names, instructions) or the app's real UI text.
+// Plants here were typed in Ukrainian (the original) and may have an English version (nameEn / instructionsEn).
+// Ukrainian values used as test data: Монстера = Monstera, Фікус = Ficus, Алоє = Aloe, Бегонія = Begonia,
+// "Монстера велика" = "Big monstera", "Монстера 2" = "Monstera 2", "Нова рослина" = "New plant", "Інша назва" = "Another name",
+// "Вітальня" = "Living room", "Не переливати" = "Do not overwater", "Рідко поливати" / "Поливати рідко" = "Water rarely",
+// "Поливати після підсихання ґрунту" = "Water when the soil is dry".
 
 async function saveForm(app: App, backend: { plantWrites: unknown[] }) {
   const before = backend.plantWrites.length;
@@ -143,7 +147,7 @@ test.describe('English version: other saves do not lose English fields', () => {
     await expect(app.list.cardNames).toHaveText(['Monstera']);
   });
 
-  test('LC-027: "Полито" (Watered) from the detail view does not lose English fields', async ({ openApp, backend, listId, app }) => {
+  test('LC-027: "Watered" ("Полито") from the detail view does not lose English fields', async ({ openApp, backend, listId, app }) => {
     await openApp({ lang: 'en', plants: [{ ...monsteraWithEnglish(), lastWatered: daysAgo(10) }] });
 
     await app.openCard('Monstera');

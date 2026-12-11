@@ -9,12 +9,12 @@ test.describe('Status filters', () => {
     await expect(app.list.cards).toHaveCount(3);
 
     await app.list.chip('water-today').click();
-    await expect(app.list.cardNames).toHaveText(['Спрагла']);
+    await expect(app.list.cardNames).toHaveText(['Thirsty']);
     await expect(app.list.chip('water-today')).toHaveClass(/active/);
 
     // works for fertilizer statuses too
     await app.list.chip('fert-off').click();
-    await expect(app.list.cardNames).toHaveText(['Без добрива']);
+    await expect(app.list.cardNames).toHaveText(['No fertilizer']);
   });
 
   test('F2: a second click resets; only one chip is active at a time', async ({ openApp, app }) => {
@@ -31,12 +31,12 @@ test.describe('Status filters', () => {
     await expect(app.list.cards).toHaveCount(3);
   });
 
-  test('F3: an empty result shows the empty state, "Скинути фільтр" (Reset filter) works', async ({ openApp, app }) => {
+  test('F3: an empty result shows the empty state, "Reset filter" ("Скинути фільтр") works', async ({ openApp, app }) => {
     await openApp({ plants: oneOfEachStatus() });
 
     await app.list.chip('fert-due').click(); // no plant is waiting for fertilizer
     await expect(app.list.filterEmptyState).toBeVisible();
-    await expect(app.list.filterEmptyState).toContainText(ui.uk.filterEmptyText);
+    await expect(app.list.filterEmptyState).toContainText(ui.en.filterEmptyText);
     await expect(app.list.grid).toBeHidden();
 
     await app.list.filterResetButton.click();

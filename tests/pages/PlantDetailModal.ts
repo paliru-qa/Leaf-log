@@ -30,22 +30,22 @@ export class PlantDetailModal {
   constructor(page: Page) {
     this.root = page.locator('#detailOverlay');
     this.name = this.root.getByRole('heading', { level: 2 });
-    this.closeButton = this.root.getByRole('button', { name: uiName('Закрити', 'Close') });
-    this.waterButton = this.root.getByRole('button', { name: uiName('Полито', 'Watered') });
-    this.fertButton = this.root.getByRole('button', { name: uiName('Удобрено', 'Fertilized') });
-    this.editButton = this.root.getByRole('button', { name: uiName('Редагувати', 'Edit') });
-    this.prevButton = this.root.getByRole('button', { name: uiName('Попередня рослина', 'Previous plant') });
-    this.nextButton = this.root.getByRole('button', { name: uiName('Наступна рослина', 'Next plant') });
+    this.closeButton = this.root.getByRole('button', { name: uiName('Close', 'Закрити') });
+    this.waterButton = this.root.getByRole('button', { name: uiName('Watered', 'Полито') });
+    this.fertButton = this.root.getByRole('button', { name: uiName('Fertilized', 'Удобрено') });
+    this.editButton = this.root.getByRole('button', { name: uiName('Edit', 'Редагувати') });
+    this.prevButton = this.root.getByRole('button', { name: uiName('Previous plant', 'Попередня рослина') });
+    this.nextButton = this.root.getByRole('button', { name: uiName('Next plant', 'Наступна рослина') });
     this.counter = page.locator('#swipeCounter');
     this.waterInfo = page.locator('#detailWaterInfo');
     this.fertInfo = page.locator('#detailFertInfo');
     this.instructions = page.locator('#detailInstructions');
     this.photo = page.locator('#detailPhotoWrap img');
     this.compareLink = this.root.getByRole('button', {
-      name: uiName('Порівняти фото до/після', 'Compare before/after photos'),
+      name: uiName('Compare before/after photos', 'Порівняти фото до/після'),
     });
-    this.questionInput = this.root.getByRole('textbox', { name: uiName('Питання про рослину', 'Question about the plant') });
-    this.askAiButton = this.root.getByRole('button', { name: uiName('✨ Запитати ШІ', '✨ Ask AI') });
+    this.questionInput = this.root.getByRole('textbox', { name: uiName('Question about the plant', 'Питання про рослину') });
+    this.askAiButton = this.root.getByRole('button', { name: uiName('✨ Ask AI', '✨ Запитати ШІ') });
     this.aiAnswer = page.locator('#aiAnswerBox');
   }
 

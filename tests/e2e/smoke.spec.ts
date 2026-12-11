@@ -14,7 +14,7 @@ test.describe('Smoke', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
-    await openApp({ plants: [makePlant({ name: 'Монстера' })] });
+    await openApp({ plants: [makePlant({ name: 'Monstera' })] });
     await expect(app.list.cards).toHaveCount(1);
 
     expect(errors).toEqual([]);
@@ -30,15 +30,15 @@ test.describe('Smoke', () => {
 
   test('SM3: plants from the list are rendered as cards', { tag: '@smoke' }, async ({ openApp, app }) => {
     await openApp({
-      plants: [makePlant({ name: 'Монстера' }), makePlant({ name: 'Фікус' }), makePlant({ name: 'Алое' })],
+      plants: [makePlant({ name: 'Monstera' }), makePlant({ name: 'Ficus' }), makePlant({ name: 'Aloe' })],
     });
 
     await expect(app.list.emptyState).toBeHidden();
-    await expect(app.list.cardNames).toHaveText(['Монстера', 'Фікус', 'Алое']);
+    await expect(app.list.cardNames).toHaveText(['Monstera', 'Ficus', 'Aloe']);
   });
 
   test('SM4: header buttons are in place', { tag: '@smoke' }, async ({ openApp, app }) => {
-    await openApp({ plants: [makePlant({ name: 'Монстера' })] });
+    await openApp({ plants: [makePlant({ name: 'Monstera' })] });
 
     await expect(app.header.logo).toBeVisible();
     await expect(app.header.langButton).toBeVisible();
@@ -47,7 +47,7 @@ test.describe('Smoke', () => {
     await expect(app.header.bulkToggle).toBeVisible();
   });
 
-  test('SM5: "Додати рослину" (Add plant) opens the form, closing hides it', { tag: '@smoke' }, async ({ openApp, app }) => {
+  test('SM5: "New plant" ("Нова рослина") opens the form, closing hides it', { tag: '@smoke' }, async ({ openApp, app }) => {
     await openApp();
 
     await app.header.addPlantButton.click();
@@ -59,9 +59,9 @@ test.describe('Smoke', () => {
   });
 
   test('SM6: clicking a card opens the details, closing returns to the list', { tag: '@smoke' }, async ({ openApp, app }) => {
-    await openApp({ plants: [makePlant({ name: 'Монстера' })] });
+    await openApp({ plants: [makePlant({ name: 'Monstera' })] });
 
-    await app.openCard('Монстера');
+    await app.openCard('Monstera');
     await app.detail.close();
 
     await expect(app.detail.root).toBeHidden();
